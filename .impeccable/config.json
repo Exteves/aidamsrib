@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "**"
+        ],
+        "createdAt": "2026-11-28T00:28:20.425Z",
+        "reason": "Marfim da marca: prata heráldica e Brasil imperial, registrados no PRODUCT.md e no DESIGN.md"
+      }
+    ]
+  }
+}

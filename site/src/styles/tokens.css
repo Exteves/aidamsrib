@@ -1,0 +1,78 @@
+/* AIdam's Rib tokens. The palette is the one DESIGN.md records, read as heraldic tinctures:
+   vert (deep green) carries the structure, or (gold) marks selection, gules (dark red) marks doubt,
+   argent (ivory) is the paper, brass draws the fillets. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 1.8rem; --text-3xl: 2.16rem;
+  --text-display-s: 1.8rem; --text-display: 2.592rem; --text-section: 1.8rem; --text-title: 1.25rem; --text-lead: 1.1875rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(41.2% 0.104 18); --color-success: oklch(33.6% 0.049 174);
+  --container: 1440px; --gutter: 64px; --gap-columns: 48px; --section-gap-s: 64px; --section-gap: 96px; --section-gap-l: 144px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Argent: paper and its wells. */
+  --color-paper: oklch(96.6% 0.015 94);
+  --color-surface: oklch(99.4% 0.009 94);
+  --color-paper-2: oklch(94.8% 0.015 111);
+  --color-paper-3: oklch(93.3% 0.015 111);
+  --color-hover: oklch(93.8% 0.023 118);
+  --color-selected-row: oklch(93.5% 0.018 127);
+  /* Ink and neutrals, tinted toward vert. */
+  --color-ink: oklch(32.9% 0.035 166);
+  --color-ink-2: oklch(33.6% 0.049 174);
+  --color-muted: oklch(47.8% 0.024 132);
+  --color-rule: oklch(87.3% 0.022 113);
+  --color-edge: oklch(62.8% 0.033 130);
+  --color-scroll: oklch(59.4% 0.031 137);
+  --color-disabled: oklch(91.7% 0.011 101);
+  --color-disabled-ink: oklch(49.1% 0.016 116);
+  --color-disabled-edge: oklch(67.3% 0.019 121);
+  /* Vert: structure, links, the primary action. */
+  --color-field: oklch(33.6% 0.049 174);
+  --color-field-deep: oklch(30.7% 0.046 175);
+  --color-accent: oklch(33.6% 0.049 174);
+  --color-accent-hover: oklch(41.7% 0.061 170);
+  --color-accent-deep: oklch(30.7% 0.046 175);
+  --color-accent-ink: oklch(96.6% 0.015 94);
+  --color-on-field: oklch(96.6% 0.015 94);
+  --color-on-field-muted: oklch(89.0% 0.026 136);
+  --color-field-edge: oklch(74.5% 0.029 140);
+  --color-field-rule: oklch(71.5% 0.046 153);
+  /* Or: selection and the current place. */
+  --color-or: oklch(86.6% 0.125 93);
+  --color-or-wash: oklch(94.1% 0.053 96);
+  --color-focus: oklch(50.0% 0.100 81);
+  /* Gules: doubt, divergence, hover on links. */
+  --color-gules: oklch(41.2% 0.104 18);
+  /* Brass fillets. */
+  --color-brass: oklch(69.7% 0.091 87);
+  --color-brass-light: oklch(87.8% 0.054 89);
+  --color-brass-ink: oklch(52.4% 0.080 84);
+  /* Evidence states: the words carry the meaning, the tincture repeats it. */
+  --color-doc-bg: oklch(93.3% 0.023 129); --color-doc-edge: oklch(71.1% 0.046 138);
+  --color-rel-bg: oklch(92.3% 0.076 95); --color-rel-ink: oklch(42.5% 0.082 81); --color-rel-edge: oklch(65.1% 0.108 88);
+  --color-hyp-bg: oklch(91.5% 0.024 40); --color-hyp-edge: oklch(64.0% 0.080 26);
+  --color-badge-edge: oklch(76.4% 0.035 130);
+  /* The tree canvas: branch tints by generation side, the root, empty and unknown slots. */
+  --color-tree-branch-1: oklch(87.6% 0.025 147);
+  --color-tree-branch-2: oklch(90.3% 0.085 94);
+  --color-tree-branch-3: oklch(85.0% 0.036 37);
+  --color-tree-branch-4: oklch(87.0% 0.055 92);
+  --color-tree-root: oklch(79.0% 0.128 94);
+  --color-tree-empty: oklch(91.2% 0.014 97);
+  --color-tree-unknown: oklch(84.3% 0.019 145);
+  --color-tree-unknown-line: oklch(81.1% 0.026 145);
+  --color-tree-unknown-border: oklch(84.7% 0.020 140);
+  --color-tree-label-muted: oklch(46.4% 0.024 145);
+  --color-shadow: oklch(33.6% 0.049 174 / 0.08);
+  --color-tap: oklch(86.6% 0.125 93 / 0.33);
+
+  --font-display: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+  --display-weight: 500;
+  --radius-card: 4px; --radius-control: 3px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.025em;
+  --fillet: 3px double var(--color-brass);
+}

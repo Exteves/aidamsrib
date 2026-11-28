@@ -1,0 +1,7 @@
+---
+import { sourceUrl } from '../lib/sources.js';
+import { sourceLinks } from '../../plugins/local-documents.js';
+const { tree, source } = Astro.props;
+const links = sourceLinks(tree.root, source, tree.slug);
+---
+<span class="source-links">{source && <a href={sourceUrl(tree, source.id)}>Ficha da fonte</a>}{links.map((link) => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<span class="sr-only">: {source.id}, abre em outra aba</span></a>)}{!links.length && <small>Documento sem link disponível.</small>}</span>

@@ -1,0 +1,26 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import SourceLinks from '../../../../components/SourceLinks.astro';
+import { allTrees } from '../../../../../lib/genealogies.js';
+import { sourcePeople, sourceUrl } from '../../../../lib/sources.js';
+export function getStaticPaths() { return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } })); }
+const { tree } = Astro.props;
+const format = new Intl.NumberFormat('pt-BR');
+const rows = tree.fontes.map((f) => ({ f, ...sourcePeople(tree, f.id) }));
+---
+<Base tree={tree} title="Catálogo de fontes">
+  <div class="page-head">
+    <div><h1>Catálogo de fontes</h1><p>Documentos compartilhados entre pessoas e relações. Abra uma fonte para ler o conteúdo disponível e consultar os nomes registrados.</p></div>
+    <dl class="figures" aria-label="Números do catálogo"><div><dt>Fontes</dt><dd>{format.format(rows.length)}</dd></div><div><dt>Menções sem identidade</dt><dd>{format.format(rows.reduce((sum, row) => sum + row.unresolved.length, 0))}</dd></div></dl>
+  </div>
+  {!rows.length && <p class="note">Nenhuma fonte catalogada.</p>}
+  {rows.length > 0 && <div class="table-scroll" role="region" aria-label="Catálogo de fontes" tabindex="0"><table class="register-table source-catalog">
+    <thead><tr><th scope="col">Fonte</th><th scope="col" class="num">Pessoas vinculadas</th><th scope="col" class="num">Menções sem identidade confirmada</th><th scope="col">Acesso</th></tr></thead>
+    <tbody>{rows.map(({ f, people, unresolved }) => <tr>
+      <th scope="row"><a href={sourceUrl(tree, f.id)}>{f.titulo ?? 'Fonte catalogada'}</a><small>{f.id}</small></th>
+      <td class="num" data-label="Pessoas vinculadas">{people.length}</td>
+      <td class="num" data-label="Menções sem identidade confirmada">{unresolved.length}</td>
+      <td><SourceLinks tree={tree} source={f} /></td>
+    </tr>)}</tbody>
+  </table></div>}
+</Base>

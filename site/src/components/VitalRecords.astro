@@ -1,0 +1,63 @@
+---
+import { profileUrl } from '../lib/model.js';
+import { treeUrl, scopeLocalHref } from '../lib/routes.js';
+import ReportSources from './ReportSources.astro';
+const { tree, inventory } = Astro.props;
+const types = [['nascimento', 'Nascimento'], ['casamento', 'Casamento'], ['obito', 'Óbito']];
+const groups = [
+  { id: 'com_registro', title: 'Com registro próprio no acervo', count: inventory.com_registro, open: true },
+  { id: 'sem_registro', title: 'Sem registro próprio identificado no acervo', count: inventory.sem_registro, open: false },
+];
+---
+<section id="documentos" class="report-section" aria-labelledby="vital-records-title">
+  <div class="report-section-heading"><h2 id="vital-records-title">Registros que temos e que faltam</h2><a href="#proximos-documentos">Planejar os próximos documentos</a></div>
+  <p class="report-method">Um registro pertence ao seu titular: aparecer como pai, mãe ou avó em outra certidão não significa que já temos seu nascimento, casamento ou óbito. Um casamento é compartilhado pelos dois cônjuges.</p>
+  <p>{inventory.com_registro} pessoas com pelo menos um registro próprio, completo ou parcial; {inventory.sem_registro} sem registro próprio identificado neste inventário.</p>
+  {inventory.posse_informada > 0 && <p>{inventory.posse_informada} pessoas têm certidões informadas como em posse do usuário, ainda pendentes de envio e análise. Essas certidões estão identificadas nas colunas abaixo.</p>}
+  {groups.map((group) => {
+    const rows = inventory.pessoas.filter((p) => p.grupo === group.id);
+    return <details class="vital-group report-history" data-report-history open={group.open}>
+      <summary><strong>{group.title}</strong><span>{group.count} pessoas</span></summary>
+      <div data-report-list>
+        {rows.length > 0 && <p class="vital-table-hint">Role a tabela para os lados para consultar nascimento, casamento e óbito.</p>}
+        {rows.length > 0 && <div class="vital-table-scroll" role="region" aria-label={group.title} tabindex="0">
+          <table class="vital-table"><caption>{group.title}. Nascimento, casamento e óbito por pessoa.</caption>
+            <thead><tr><th scope="col">Pessoa</th>{types.map(([, label]) => <th scope="col">{label}</th>)}</tr></thead>
+            <tbody>{rows.map((row) => <tr data-report-row data-search={[row.nome, row.pessoa, ...types.flatMap(([kind]) => [kind, row.documentos[kind].rotulo, ...row.documentos[kind].registros.map((r) => r.fonte), ...row.documentos[kind].candidatos.map((r) => r.fonte)])].join(' ')}>
+              <th scope="row"><a href={profileUrl(row.pessoa, tree.slug)}>{row.nome}</a><small>{row.geracao === 0 ? 'Pessoa raiz' : row.geracao === null ? 'Ramo contextual' : `Geração ${row.geracao}`}</small>
+                {row.tarefas.length > 0 && <a class="vital-action-link" href={treeUrl(tree.slug, `research/#${row.tarefas[0].id}`)}>Ver próxima ação</a>}
+              </th>
+              {types.map(([kind]) => {
+                const cell = row.documentos[kind];
+                const entries = [...cell.registros, ...cell.candidatos];
+                return <td data-state={cell.estado}><span class="vital-state">{cell.rotulo}</span>
+                  {entries.length > 0 && <details class="vital-evidence"><summary>Ver documento e limites</summary>{entries.map((entry) => <div>
+                    <a href={treeUrl(tree.slug, `documents/${entry.fonte}${entry.pagina_pdf ? `#page=${entry.pagina_pdf}` : ''}`)}>{entry.fonte} · {entry.natureza === 'relato_posse' ? 'Relato de posse; certidão ainda não recebida' : entry.pagina_pdf ? `PDF, página ${entry.pagina_pdf}` : 'Imagem ou captura catalogada'}</a>
+                    <p>{entry.localizador}</p><p>{entry.limites}</p>
+                  </div>)}</details>}
+                </td>;
+              })}
+            </tr>)}</tbody>
+          </table>
+        </div>}
+        <p data-report-empty hidden={rows.length > 0}>Nenhuma pessoa neste grupo para o escopo e a busca selecionados.</p>
+      </div>
+    </details>;
+  })}
+  <details class="report-methodology"><summary>Como interpretar a cobertura</summary><p>{inventory.limite}</p><p>“Completo” descreve a reprodução disponível do documento, não a confirmação de todas as informações nele. Para pessoas vivas ou de estado civil desconhecido, a ausência de casamento ou óbito não cria automaticamente uma tarefa.</p></details>
+
+  <h3 id="proximos-documentos" class="report-subheading">Próximos documentos a obter</h3>
+  <p class="report-method">Plano salvo na pesquisa. Cada ação indica onde procurar e o que esperamos descobrir. Consulte as demais pessoas na tabela para preparar etapas posteriores.</p>
+  <div data-report-list>
+    {inventory.proximos_documentos.map((action) => <article class="report-entry" data-report-row data-search={[action.pergunta, action.proximo_passo, ...action.destinos.map((d) => d.plataforma)].join(' ')}>
+      <div class="report-entry-content"><h4><a href={treeUrl(tree.slug, `research/#${action.id}`)}>{action.pergunta}</a></h4>
+        <p class="report-entry-meta">Prioridade {action.prioridade}{action.ascendente && ' · Ascendência registrada'}</p>
+        <p>{action.proximo_passo}</p>
+        <ul class="vital-destinations">{action.destinos.map((destination) => <li><strong>{destination.plataforma}</strong><span>{destination.caminho}</span>
+          {destination.url && <a href={scopeLocalHref(destination.url, tree.slug)}>Abrir destino</a>}
+        </li>)}</ul>
+      </div><aside class="report-entry-evidence"><ReportSources tree={tree} ids={action.fontes} /></aside>
+    </article>)}
+    <p data-report-empty hidden={inventory.proximos_documentos.length > 0}>Ainda não há documento alvo planejado para este escopo. Use a cobertura acima para delimitar a próxima tarefa.</p>
+  </div>
+</section>

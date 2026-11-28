@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  privacidade:
+    name: Dados privados fora do Git
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/guarda_privacidade.py --todos
+
+  harness:
+    name: Testes e lint do harness
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ferramentas documentais
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-por ocrmypdf
+      - name: Dependências de análise
+        run: pip install -r requirements-analysis.txt ruff==0.14.2
+      - run: ruff check .
+      - run: python3 scripts/avaliar_harness.py validar
+      - run: npm test
+
+  site:
+    name: Site com a genealogia de exemplo
+    runs-on: ubuntu-24.04
+    env:
+      AIDAMS_TREES_DIR: ${{ github.workspace }}/examples
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      # The build renders the analytical reports, which pandas computes.
+      - name: Dependências de análise
+        run: pip install -r requirements-analysis.txt
+      - run: npm run site:install
+      - run: npm --prefix site run lint
+      - run: npm run site:test
+      - run: npm run site:build

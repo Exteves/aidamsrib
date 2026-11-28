@@ -1,0 +1,28 @@
+---
+import { profileUrl } from '../lib/model.js';
+import ReportSources from './ReportSources.astro';
+const { tree, row, kind } = Astro.props;
+const people = (row.pessoas || (row.pessoa ? [row.pessoa] : [])).map((id) => tree.pessoas.find((p) => p.id === id)).filter(Boolean);
+const names = people.map((p) => p.nome.valor).join(' ');
+const labels = { nascimento: 'Nascimento', obito: 'Óbito', batismo: 'Batismo', sepultamento: 'Sepultamento', casamento: 'Casamento', registro_nascimento: 'Registro de nascimento', registro_obito: 'Registro de óbito', residencia: 'Residência', documentado: 'Documentado', relato: 'Relato', hipotese: 'Hipótese', nao_avaliada: 'Não avaliado', sem_revisao: 'Sem revisão registrada', revisada: 'Revisada', pendente: 'Pendente', em_revisao: 'Em revisão', desatualizada: 'Desatualizada', inconclusiva: 'Inconclusiva' };
+const label = (value) => labels[value] || String(value || '').replaceAll('_', ' ');
+const field = (value) => ({ '/nascimento/data': 'Data de nascimento', '/nascimento/local': 'Local de nascimento', '/nome': 'Nome', 'obito.local': 'Local de óbito', 'filiacao': 'Filiação', 'nascimento.data': 'Data de nascimento' })[value] || (value === '/' ? 'Registro completo' : String(value || '').replaceAll('/', ' › ').replaceAll('_', ' '));
+const literal = (value) => value == null ? 'Não informado' : typeof value === 'object' ? value.valor ?? JSON.stringify(value) : String(value);
+const heading = kind === 'place' ? row.local : kind === 'source' ? row.titulo : kind === 'alert' ? row.justificativa : kind === 'event' ? label(row.tipo) : kind === 'fact' ? field(row.campo) : kind === 'conflict' ? field(row.campo) : row.nome || names;
+const search = [names, heading, row.local, row.tipo, row.justificativa, row.data?.literal, row.antes?.local, row.depois?.local, row.antes?.data.literal, row.depois?.data.literal, ...(row.periodos || []), ...(row.lacunas || []), ...(row.fontes || [])].filter(Boolean).join(' ');
+---
+<article class:list={['report-entry', { 'report-entry-alert': kind === 'alert' || kind === 'conflict' && row.aberta }]} data-report-row data-search={search}>
+  <div class="report-entry-content">
+    <h3>{kind === 'gaps' ? <a href={profileUrl(row.pessoa, tree.slug)}>{row.nome}</a> : heading}</h3>
+    {kind !== 'gaps' && kind !== 'source' && kind !== 'place' && people.length > 0 && <p class="report-person-links">{people.map((p, i) => <>{i > 0 && ', '}<a href={profileUrl(p.id, tree.slug)}>{p.nome.valor}</a></>)}</p>}
+    {kind === 'gaps' && <><p class="report-entry-meta">{row.geracao === 0 ? 'Pessoa raiz' : row.geracao == null ? 'Fora da ascendência aceita' : `Geração ${row.geracao} a partir da raiz`}{row.revisoes_pendentes > 0 && `, ${row.revisoes_pendentes} revisões pendentes`}</p>{row.lacunas.length ? <ul class="report-findings">{row.lacunas.map((gap) => <li>{gap}</li>)}</ul> : <p>Sem pendências nos critérios deste relatório.</p>}<small>Natureza das filiações: {row.naturezas_filiacao.join(', ') || 'sem vínculo aceito registrado'}.</small></>}
+    {kind === 'event' && <><p><time>{row.data.literal || 'Data não informada'}</time>, {row.local || 'Local não informado'}</p><small>{label(row.estado)}, Precisão: {row.data.precisao}. {row.data.inicio && row.data.inicio !== row.data.fim && `Intervalo considerado: ${row.data.inicio} a ${row.data.fim}.`}</small></>}
+    {kind === 'alert' && <><p>Alerta de triagem, {row.nivel === 'informacao' ? 'informação' : 'conferência necessária'}.</p><small>{row.proximo_passo}</small></>}
+    {kind === 'conflict' && <><p class="report-entry-meta">{row.aberta ? 'Investigação ou sincronização pendente' : 'Decisão registrada'}, Observação histórica</p><dl class="report-values"><div><dt>Valor local registrado</dt><dd>{literal(row.atual)}</dd></div><div><dt>Valor observado anteriormente</dt><dd>{literal(row.importado)}</dd></div></dl><p>{row.decisao}</p>{row.proximo_passo && <small>Próximo passo: {row.proximo_passo}</small>}</>}
+    {kind === 'fact' && <><p class="report-entry-meta">{label(row.evidencia)}, Revisão: {label(row.revisao)}</p><p>{row.fontes.length === 0 ? 'Afirmação sem fonte vinculada.' : `${row.fontes.length} fontes em ${row.grupos_fontes} ${row.grupos_fontes === 1 ? 'grupo conhecido' : 'grupos conhecidos'} de dependência.`}</p><small>{row.colecao === 'relacoes' ? 'Afirmação sobre um vínculo familiar.' : row.colecao === 'eventos' ? 'Afirmação sobre um evento.' : 'Afirmação sobre uma pessoa.'} Grupos distintos não comprovam independência.</small></>}
+    {kind === 'source' && <p>{row.afirmacoes} afirmações vinculadas, {row.captura ? 'Captura histórica de portal' : label(row.tipo)}.</p>}
+    {kind === 'place' && <><p>{row.eventos} eventos, {row.pessoas.length} pessoas, {row.referencias_nao_resolvidas} referências de lugar não resolvidas.</p><small>{row.tipos.map(label).join(', ')}<br />{row.periodos.join(', ')}</small><p class="report-person-links">{people.map((p, i) => <>{i > 0 && ', '}<a href={profileUrl(p.id, tree.slug)}>{p.nome.valor}</a></>)}</p></>}
+    {kind === 'sequence' && <><ol class="report-sequence"><li><strong>{row.antes.local}</strong><span>{row.antes.data.literal}, {label(row.antes.tipo)}</span></li><li><strong>{row.depois.local}</strong><span>{row.depois.data.literal}, {label(row.depois.tipo)}</span></li></ol><small>Conferir se os topônimos representam localidades distintas e o que os eventos permitem concluir sobre presença ou residência.</small></>}
+  </div>
+  <aside class="report-entry-evidence"><ReportSources tree={tree} ids={kind === 'source' ? [row.fonte] : row.fontes} citations={row.citacoes || []} /></aside>
+</article>

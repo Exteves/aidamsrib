@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { discoverTrees, loadTree } from '../../lib/genealogies.js';
+import { treeUrl } from '../lib/routes.js';
+const format = new Intl.NumberFormat('pt-BR');
+// Each genealogy's own counts, read from its data; nothing here is estimated.
+const trees = discoverTrees().map(({ slug }) => {
+  const data = loadTree(slug);
+  return {
+    slug,
+    nome: data.pessoas.find((pessoa) => pessoa.id === data.arvore.raiz).nome.valor,
+    pessoas: data.pessoas.length,
+    relacoes: data.relacoes.length,
+    fontes: data.fontes.length,
+  };
+});
+---
+<Base title="Genealogias">
+  <div class="catalog">
+    <div class="catalog-intro">
+      <h1>Em nós, vivem os que vieram antes.</h1>
+      <p>Tem documentos para uma nova pesquisa familiar? <a href="/inbox/">Envie-os pela caixa de entrada inicial</a>.</p>
+    </div>
+    <section class="catalog-register" aria-labelledby="genealogias">
+      <h2 id="genealogias">Genealogias</h2>
+      {trees.length > 0 ? <>
+        <p id="catalog-names" class="catalog-note">O nome de cada árvore é o da pessoa escolhida como ponto de partida da pesquisa.</p>
+        <div class="table-scroll" role="region" aria-label="Genealogias" tabindex="0"><table class="register-table" aria-describedby="catalog-names">
+        <thead><tr><th scope="col">Nome</th><th scope="col" class="num">Pessoas</th><th scope="col" class="num">Relações</th><th scope="col" class="num">Fontes</th></tr></thead>
+        <tbody>{trees.map((tree) => <tr>
+          <th scope="row"><a href={treeUrl(tree.slug)}>{tree.nome}</a></th>
+          <td class="num" data-label="Pessoas">{format.format(tree.pessoas)}</td>
+          <td class="num" data-label="Relações">{format.format(tree.relacoes)}</td>
+          <td class="num" data-label="Fontes">{format.format(tree.fontes)}</td>
+        </tr>)}</tbody>
+      </table></div></> : <p class="note catalog-empty">Nenhuma genealogia cadastrada ainda. Converse com o agente para começar pela entrevista; se já tiver documentos, <a href="/inbox/">envie-os para a caixa de entrada</a> antes.</p>}
+    </section>
+  </div>
+</Base>

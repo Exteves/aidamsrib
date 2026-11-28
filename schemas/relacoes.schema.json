@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Exteves/aidams-rib/schemas/relacoes.schema.json",
+  "title": "Relações",
+  "description": "data/relacoes.json: filiações (progenitor → filho) e uniões entre pessoas, com evidência e fontes.",
+  "type": "array",
+  "items": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "progenitor",
+          "filho"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "tipo": {
+            "const": "filiacao"
+          },
+          "progenitor": {
+            "$ref": "#/$defs/id"
+          },
+          "filho": {
+            "$ref": "#/$defs/id"
+          },
+          "papel": {
+            "enum": [
+              "pai",
+              "mae",
+              null
+            ]
+          },
+          "natureza": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estado": {
+            "$ref": "#/$defs/evidencia"
+          },
+          "fontes": {
+            "$ref": "#/$defs/fontes"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "pessoas"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "tipo": {
+            "$ref": "#/$defs/texto"
+          },
+          "pessoas": {
+            "$ref": "#/$defs/ids"
+          },
+          "data": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "local": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estado": {
+            "$ref": "#/$defs/evidencia"
+          },
+          "fontes": {
+            "$ref": "#/$defs/fontes"
+          }
+        }
+      }
+    ]
+  },
+  "$defs": {
+    "evidencia": {
+      "enum": [
+        "documentado",
+        "relato",
+        "hipotese",
+        "nao_avaliada"
+      ]
+    },
+    "fontes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/referencia"
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$"
+      }
+    },
+    "referencia": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            },
+            "localizador": {
+              "type": "string"
+            },
+            "pagina_pdf": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    },
+    "texto": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

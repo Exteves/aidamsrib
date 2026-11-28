@@ -1,0 +1,63 @@
+---
+import { allTrees } from '../../../../../lib/genealogies.js';
+import { loadReports } from '../../../../../lib/reports.js';
+import Base from '../../../../layouts/Base.astro';
+import { treeUrl } from '../../../../lib/routes.js';
+import ReportList from '../../../../components/ReportList.astro';
+import ReportBars from '../../../../components/ReportBars.astro';
+import VitalRecords from '../../../../components/VitalRecords.astro';
+import '../../../../styles/reports.css';
+export function getStaticPaths() {
+  return allTrees().flatMap((tree) => {
+    const report = loadReports(tree);
+    return [{ params: { tree: tree.slug, scope: undefined }, props: { tree, report, scope: 'ascendentes' } }, { params: { tree: tree.slug, scope: 'all' }, props: { tree, report, scope: 'todos' } }];
+  });
+}
+const { tree, report, scope } = Astro.props;
+const data = report.escopos[scope];
+const rootPerson = tree.pessoas.find((p) => p.id === tree.arvore.raiz);
+const { lacunas, cronologia, evidencias, geografia, documentos } = data;
+const reportRoot = treeUrl(tree.slug, 'reports/');
+const format = new Intl.NumberFormat('pt-BR');
+const generated = new Date(report.gerado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
+const activeConflicts = cronologia.divergencias.filter((row) => row.aberta);
+const resolvedConflicts = cronologia.divergencias.filter((row) => !row.aberta);
+const gaps = lacunas.pessoas.filter((row) => row.quantidade > 0);
+const contents = [{ id: 'documentos', title: 'Registros próprios', detail: `${documentos.com_registro} pessoas com registros · ${documentos.sem_registro} sem registro identificado` }, { id: 'lacunas', title: 'Lacunas', detail: `${lacunas.com_lacunas} pessoas com pendências` }, { id: 'cronologia', title: 'Cronologia e conflitos', detail: `${cronologia.alertas.length} alertas · ${activeConflicts.length} divergências em aberto` }, { id: 'evidencias', title: 'Cobertura das evidências', detail: `${evidencias.fontes_citadas} fontes citadas` }, { id: 'geografia', title: 'Distribuição geográfica', detail: `${geografia.locais_citados.length} topônimos citados` }];
+---
+<Base tree={tree} title="Relatórios de investigação" reports>
+  <div class="report-heading"><div><h1>Relatórios de investigação</h1><p>Onde falta evidência, o que precisa ser conferido e quais conexões merecem a próxima pesquisa.</p></div><div class="report-scope"><span>Escopo da análise</span><div><a href={reportRoot} aria-current={scope === 'ascendentes' ? 'page' : undefined}>Ascendência registrada</a><a href={reportRoot + 'all/'} aria-current={scope === 'todos' ? 'page' : undefined}>Árvore inteira</a></div></div></div>
+  <nav class="report-index" aria-label="Índice dos relatórios">{contents.map((item) => <a href={`#${item.id}`}><strong>{item.title}</strong><span>{item.detail}</span></a>)}</nav>
+  <p class="report-provenance">{scope === 'ascendentes' ? `${data.total_pessoas} pessoas: ${rootPerson.nome.valor} e seus ascendentes nos vínculos aceitos.` : `${data.total_pessoas} pessoas da genealogia, incluindo ramos colaterais.`} Análise de {generated}, horário de Brasília.</p>
+  <p class="report-scope-note">Filiações por relato e vínculos registrais ou adotivos permanecem identificados. Esta seleção não certifica ascendência biológica.</p>
+  <form class="report-search field" role="search" aria-label="Filtrar listas do relatório" id="report-search" hidden><label for="report-query">Filtrar pessoas, locais e pendências nas listas</label><div class="field-row"><span class="search-control"><input id="report-query" type="search" placeholder="Nome, local, data ou fonte" /></span><button type="reset">Limpar busca</button></div><p id="report-search-status" class="field-status" role="status" aria-live="polite">Os totais representam o escopo escolhido; a busca filtra as listas abaixo.</p></form>
+
+  <VitalRecords tree={tree} inventory={documentos} />
+
+  <section id="lacunas" class="report-section" aria-labelledby="lacunas-title"><div class="report-section-heading"><h2 id="lacunas-title">{scope === 'ascendentes' ? 'Lacunas dos ascendentes' : 'Lacunas da genealogia'}</h2><a href={treeUrl(tree.slug, 'research/')}>Consultar próximas ações</a></div><p>{lacunas.com_lacunas} de {data.total_pessoas} pessoas apresentam ao menos uma pendência nos critérios avaliados. {scope === 'todos' && 'Nesta visão, a lista também inclui pessoas fora da ascendência aceita.'} Gerações mais antigas aparecem primeiro.</p><p class="report-method">{lacunas.limite}</p>
+    <ReportList tree={tree} rows={gaps} kind="gaps" label="pessoas com pendências" />
+  </section>
+
+  <section id="cronologia" class="report-section" aria-labelledby="cronologia-title"><div class="report-section-heading"><h2 id="cronologia-title">Cronologia e conflitos</h2><span>{cronologia.eventos.length} eventos no escopo</span></div><p>Datas preservadas com sua precisão original. Alertas sinalizam o que conferir; decisões e divergências refletem o estado salvo no acervo, sem nova consulta ao FamilySearch.</p>
+    <h3 class="report-subheading">Alertas para conferir <span>{cronologia.alertas.length}</span></h3><ReportList tree={tree} rows={cronologia.alertas} kind="alert" label="alertas" />
+    <h3 class="report-subheading">Divergências em aberto <span>{activeConflicts.length}</span></h3><ReportList tree={tree} rows={activeConflicts} kind="conflict" label="divergências" />
+    {resolvedConflicts.length > 0 && <details class="report-history" data-report-history><summary>Consultar decisões já registradas ({resolvedConflicts.length})</summary><ReportList tree={tree} rows={resolvedConflicts} kind="conflict" label="decisões" /></details>}
+    <h3 class="report-subheading">Linha do tempo</h3><ReportList tree={tree} rows={cronologia.eventos} kind="event" label="eventos" />
+    <p class="report-method">{cronologia.datas_nao_avaliadas.length} campos de data ficaram fora das comparações heurísticas por precisão ou formato. Datas ausentes não permitem concluir que um evento não ocorreu.</p>
+  </section>
+
+  <section id="evidencias" class="report-section" aria-labelledby="evidencias-title"><div class="report-section-heading"><h2 id="evidencias-title">Cobertura das evidências</h2><span>{format.format(evidencias.total_afirmacoes)} afirmações estruturadas</span></div><p>O catálogo contém {evidencias.fontes_catalogadas} fontes; {evidencias.fontes_citadas} sustentam afirmações deste escopo. A quantidade de capturas não corresponde à quantidade de provas independentes.</p>
+    <dl class="report-coverage"><div><dt>Documentadas, com revisão concluída</dt><dd>{format.format(evidencias.documentadas_revisadas)} <span>de {format.format(evidencias.documentadas)} documentadas</span></dd></div><div><dt>Documentadas, com revisão pendente</dt><dd>{format.format(evidencias.documentadas_pendentes)}</dd></div><div><dt>Afirmações sem fonte vinculada</dt><dd>{format.format(evidencias.sem_fonte)}</dd></div><div><dt>Apoio em um único grupo conhecido</dt><dd>{format.format(evidencias.apoio_em_um_grupo)}</dd></div></dl>
+    <p class="report-method">{evidencias.limite}</p>
+    <h3 class="report-subheading">Afirmações que merecem atenção</h3><ReportList tree={tree} rows={evidencias.afirmacoes} kind="fact" label="afirmações" />
+    <h3 class="report-subheading">Fontes utilizadas no escopo</h3><ReportList tree={tree} rows={evidencias.fontes} kind="source" label="fontes" />
+  </section>
+
+  <section id="geografia" class="report-section" aria-labelledby="geografia-title"><div class="report-section-heading"><h2 id="geografia-title">Distribuição geográfica</h2><span>{geografia.eventos_com_local} eventos com local informado</span></div><p>Os lugares citados nos eventos ajudam a delimitar a próxima busca por território e época. {geografia.eventos_sem_local} eventos estão sem local e {geografia.eventos_sem_periodo} sem período delimitado.</p>
+    <div class="report-distributions"><ReportBars rows={geografia.por_pais_citado} field="pais_citado" title="Países identificados nos locais citados" /><ReportBars rows={[...geografia.por_periodo].sort((a, b) => a.decada.localeCompare(b.decada))} field="decada" title="Períodos dos eventos com local" /></div>
+    <h3 class="report-subheading">Topônimos citados</h3><p class="report-method">{geografia.limite}</p><ReportList tree={tree} rows={geografia.locais_citados} kind="place" label="locais" />
+    <h3 class="report-subheading">Sequências de locais para investigar</h3><p>Eventos da mesma pessoa em locais citados diferentes e períodos sem sobreposição. A sequência sugere uma pergunta de pesquisa; não comprova deslocamento ou residência.</p><ReportList tree={tree} rows={geografia.sequencias} kind="sequence" label="sequências" />
+  </section>
+  <details class="report-methodology"><summary>Como interpretar estes relatórios</summary><p>Os relatórios são derivados dos registros locais e podem mudar quando novas evidências forem incorporadas. Uma hipótese não é promovida a fato pelo cálculo. Uma pessoa compartilhada entre ramos mantém o mesmo ID; eventos com vários participantes são contados uma vez nos totais geográficos.</p><p>As fontes permanecem vinculadas por ID. Confira os documentos, suas páginas e as revisões antes de transformar um achado em conclusão. Nenhuma correção, busca externa ou pedido de certidão é executado por esta página.</p></details>
+  <script>import '../../../../scripts/reports.js';</script>
+</Base>

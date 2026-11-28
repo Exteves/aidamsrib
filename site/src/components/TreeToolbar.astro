@@ -1,0 +1,29 @@
+---
+import { profileUrl } from '../lib/model.js';
+const { tree } = Astro.props;
+---
+<div class="toolbar" role="group" aria-label="Controles da árvore genealógica">
+  <div class="toolbar-primary">
+    <div class="toolbar-mode">
+      <span class="tool-label" id="tree-view-label">Visualização</span>
+      <div class="views" role="group" aria-labelledby="tree-view-label">
+        <button id="landscape" type="button" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M8 12h4V5h4M12 12v7h4"/></svg><span>Landscape</span></button>
+        <button id="fan" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 18a10 10 0 0 1 20 0H2Zm5 0a5 5 0 0 1 10 0M12 8v10M5 11l7 7 7-7"/></svg><span>Fan Chart</span></button>
+      </div>
+    </div>
+    <div class="toolbar-person">
+      <div class="tool-label-row"><label class="tool-label" for="central">Pessoa central</label><a id="perfil-central" href={profileUrl(tree.arvore.raiz, tree.slug)}>Ver perfil<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+      <span class="select-control"><select id="central">{tree.pessoas.map((person) => <option value={person.id} selected={person.id === tree.arvore.raiz}>{person.nome.valor}</option>)}</select></span>
+    </div>
+    <details class="toolbar-settings" id="tree-settings">
+      <summary>Ajustes <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg></summary>
+      <div class="toolbar-settings-content">
+        <div class="toolbar-generations">
+          <label class="tool-label" for="geracoes">Gerações</label>
+          <span class="select-control"><select id="geracoes">{[3,4,5,6,7].map((count) => <option value={count} selected={count === 4}>{count}</option>)}</select></span>
+        </div>
+        <label class="check-field" for="descendentes"><input id="descendentes" type="checkbox" checked /><span>Mostrar filhos e uniões</span></label>
+      </div>
+    </details>
+  </div>
+</div>

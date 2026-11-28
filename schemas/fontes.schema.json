@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Exteves/aidams-rib/schemas/fontes.schema.json",
+  "title": "Fontes",
+  "description": "data/fontes.json: documentos, relatos e consultas, com ID estável, procedência e caminho do original quando há arquivo.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/id"
+      },
+      "tipo": {
+        "type": "string"
+      },
+      "titulo": {
+        "type": "string"
+      },
+      "procedencia": {
+        "type": "string"
+      },
+      "caminho": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "url": {
+        "type": "string"
+      },
+      "dependente_de": {
+        "type": [
+          "array",
+          "string"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    }
+  }
+}

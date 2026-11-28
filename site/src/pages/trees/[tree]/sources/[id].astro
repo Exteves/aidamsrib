@@ -1,0 +1,36 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import SourceLinks from '../../../../components/SourceLinks.astro';
+import { allTrees } from '../../../../../lib/genealogies.js';
+import { sourceContent } from '../../../../../lib/source-content.js';
+import { sourcePeople, mentionUrl } from '../../../../lib/sources.js';
+import { treeUrl } from '../../../../lib/routes.js';
+import { profileUrl } from '../../../../lib/model.js';
+export function getStaticPaths() { return allTrees().flatMap((tree) => tree.fontes.map((source) => ({ params: { tree: tree.slug, id: source.id }, props: { tree, source } }))); }
+const { tree, source } = Astro.props;
+const { people, mentions, unresolved } = sourcePeople(tree, source.id);
+const { blocks, warnings } = sourceContent(tree, source);
+---
+<Base tree={tree} title={source.titulo ?? source.id}>
+  <nav class="crumbs" aria-label="Voltar"><a href={treeUrl(tree.slug, 'sources/')}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>Catálogo de fontes</a></nav>
+  <div class="page-head">
+    <div><h1>{source.titulo ?? 'Fonte catalogada'}</h1><p class="facts-line"><span>{source.id}</span><span>{source.tipo}</span><span>{source.estado_analise ?? 'Análise pendente'}</span></p><SourceLinks tree={tree} source={source} /></div>
+    <dl class="figures" aria-label="Registros desta fonte"><div><dt>Pessoas vinculadas</dt><dd>{people.length}</dd></div><div><dt>Menções sem identidade</dt><dd>{unresolved.length}</dd></div></dl>
+  </div>
+  <p class="muted">Contagens dos registros catalogados, não de todas as pessoas do documento. Menções distintas podem representar a mesma pessoa.</p>
+  <div class="columns"><section class="panel"><h2>Conteúdo escrito</h2>
+    {warnings.map((w) => <p>{w}</p>)}
+    {!blocks.length && <p>Transcrição ainda não disponível. Consulte o documento original; a leitura e a conferência visual estão pendentes.</p>}
+    {blocks.map((b) => <article><h3>{b.label || 'Trecho transcrito'}</h3><p class="muted">{b.state}</p><pre class="document-text">{b.text}</pre></article>)}
+  </section><aside>
+    <section class="panel"><h2>Pessoas vinculadas</h2><p>Vínculos registrados por citações, relações, eventos, observações importadas ou identificação confirmada de menções. Uma observação importada não confirma identidade ou parentesco.</p>
+      {!people.length && <p>Nenhuma pessoa vinculada até o momento.</p>}
+      <ul>{people.map((p) => <li><a href={profileUrl(p.id, tree.slug)}>{p.nome.valor}</a></li>)}</ul>
+    </section>
+    <section class="panel"><h2>Menções no documento</h2>
+      {!mentions.length && <p>Os nomes mencionados ainda não foram catalogados individualmente.</p>}
+      <ul>{mentions.map((m) => <li><a href={mentionUrl(tree, m.id)}>{m.nome_original}</a><small>{m.candidatos?.some((c) => c.estado === 'confirmada') ? 'Identidade confirmada' : 'Identidade não confirmada'}</small></li>)}</ul>
+    </section>
+  </aside></div>
+</Base>
+<style>.document-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; max-width: 75ch; } article + article { margin-top: var(--space-xl); }</style>

@@ -1,0 +1,425 @@
+[
+  {
+    "id": "p001",
+    "nome": {
+      "valor": "Lívia Andrade Moreira",
+      "estado": "relato",
+      "fontes": [
+        {
+          "id": "f001",
+          "localizador": "entrevista.md, Quem fala"
+        }
+      ]
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1990",
+        "estado": "relato",
+        "fontes": [
+          {
+            "id": "f001",
+            "localizador": "entrevista.md, Quem fala"
+          }
+        ]
+      },
+      "local": {
+        "valor": "São Paulo, SP, Brasil",
+        "estado": "relato",
+        "fontes": [
+          {
+            "id": "f001",
+            "localizador": "entrevista.md, Quem fala"
+          }
+        ]
+      }
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p002",
+    "nome": {
+      "valor": "Paulo Moreira",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f002",
+          "localizador": "certidão, livro A-12, fl. 88, termo 4.417"
+        }
+      ]
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1962-03-14",
+        "estado": "documentado",
+        "fontes": [
+          {
+            "id": "f002",
+            "localizador": "certidão, livro A-12, fl. 88, termo 4.417"
+          }
+        ]
+      },
+      "local": {
+        "valor": "Belo Horizonte, MG, Brasil",
+        "estado": "documentado",
+        "fontes": [
+          {
+            "id": "f002",
+            "localizador": "certidão, livro A-12, fl. 88, termo 4.417"
+          }
+        ]
+      }
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p003",
+    "nome": {
+      "valor": "Teresa Andrade",
+      "estado": "relato",
+      "fontes": [
+        {
+          "id": "f001",
+          "localizador": "entrevista.md, Pais e avós"
+        }
+      ]
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1964",
+        "estado": "relato",
+        "fontes": [
+          {
+            "id": "f001",
+            "localizador": "entrevista.md, Pais e avós"
+          }
+        ]
+      },
+      "local": {
+        "valor": "Salvador, BA, Brasil",
+        "estado": "relato",
+        "fontes": [
+          {
+            "id": "f001",
+            "localizador": "entrevista.md, Pais e avós"
+          }
+        ]
+      }
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p004",
+    "nome": {
+      "valor": "Caio Moreira",
+      "estado": "relato",
+      "fontes": [
+        {
+          "id": "f001",
+          "localizador": "entrevista.md, Pais e avós"
+        }
+      ]
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1993",
+        "estado": "relato",
+        "fontes": [
+          {
+            "id": "f001",
+            "localizador": "entrevista.md, Pais e avós"
+          }
+        ]
+      }
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p005",
+    "nome": {
+      "valor": "Joaquim Moreira",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f003",
+          "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+        }
+      ]
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1930",
+        "estado": "relato",
+        "fontes": [
+          {
+            "id": "f001",
+            "localizador": "entrevista.md, Pais e avós"
+          }
+        ]
+      },
+      "local": {
+        "valor": "Juiz de Fora, MG, Brasil",
+        "estado": "documentado",
+        "fontes": [
+          {
+            "id": "f003",
+            "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+          }
+        ]
+      }
+    },
+    "eventos": [
+      {
+        "tipo": "casamento_registrado",
+        "data": "1956-06-02",
+        "local": "Juiz de Fora, MG, Brasil",
+        "estado": "documentado",
+        "fontes": [
+          {
+            "id": "f003",
+            "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+          }
+        ]
+      }
+    ],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p006",
+    "nome": {
+      "valor": "Aurora Lopes",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f003",
+          "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+        }
+      ]
+    },
+    "nascimento": {
+      "local": {
+        "valor": "Juiz de Fora, MG, Brasil",
+        "estado": "documentado",
+        "fontes": [
+          {
+            "id": "f003",
+            "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+          }
+        ]
+      }
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p007",
+    "nome": {
+      "valor": "Antônio Andrade",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f004",
+          "localizador": "livro 31 de batismos, fl. 15v"
+        }
+      ]
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1935-08-02",
+        "estado": "documentado",
+        "fontes": [
+          {
+            "id": "f004",
+            "localizador": "livro 31 de batismos, fl. 15v"
+          }
+        ]
+      },
+      "local": {
+        "valor": "Cachoeira, BA, Brasil",
+        "estado": "documentado",
+        "fontes": [
+          {
+            "id": "f004",
+            "localizador": "livro 31 de batismos, fl. 15v"
+          }
+        ]
+      }
+    },
+    "eventos": [
+      {
+        "tipo": "batismo",
+        "data": "1935-08-20",
+        "local": "Cachoeira, BA, Brasil",
+        "estado": "documentado",
+        "fontes": [
+          {
+            "id": "f004",
+            "localizador": "livro 31 de batismos, fl. 15v"
+          }
+        ]
+      }
+    ],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p008",
+    "nome": {
+      "valor": "Benedita Santos",
+      "estado": "relato",
+      "fontes": [
+        {
+          "id": "f001",
+          "localizador": "entrevista.md, Pais e avós"
+        }
+      ]
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p009",
+    "nome": {
+      "valor": "Manuel Moreira",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f003",
+          "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+        }
+      ]
+    },
+    "nascimento": {
+      "local": {
+        "valor": "Viseu, Portugal",
+        "estado": "relato",
+        "fontes": [
+          {
+            "id": "f001",
+            "localizador": "entrevista.md, Origens e migrações"
+          }
+        ]
+      }
+    },
+    "eventos": [
+      {
+        "tipo": "trajetoria_relatada",
+        "data": "c. 1920",
+        "local": "Viseu, Portugal → Juiz de Fora, MG, Brasil",
+        "estado": "relato",
+        "fontes": [
+          {
+            "id": "f001",
+            "localizador": "entrevista.md, Origens e migrações"
+          }
+        ]
+      }
+    ],
+    "observacoes": [
+      "Origem portuguesa apenas relatada; o registro de entrada ainda não foi localizado."
+    ]
+  },
+  {
+    "id": "p010",
+    "nome": {
+      "valor": "Rosa Fernandes",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f003",
+          "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+        }
+      ]
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p011",
+    "nome": {
+      "valor": "Sebastião Lopes",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f003",
+          "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+        }
+      ]
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p012",
+    "nome": {
+      "valor": "Ana Ribeiro",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f003",
+          "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+        }
+      ]
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p013",
+    "nome": {
+      "valor": "Francisco Andrade",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f004",
+          "localizador": "livro 31 de batismos, fl. 15v"
+        }
+      ]
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  },
+  {
+    "id": "p014",
+    "nome": {
+      "valor": "Josefa Santos",
+      "estado": "documentado",
+      "fontes": [
+        {
+          "id": "f004",
+          "localizador": "livro 31 de batismos, fl. 15v"
+        }
+      ]
+    },
+    "eventos": [],
+    "observacoes": [
+      "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+    ]
+  }
+]

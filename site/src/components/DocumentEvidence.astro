@@ -1,0 +1,26 @@
+---
+import { treeUrl } from '../lib/routes.js';
+import { evidenceForPerson } from '../../plugins/local-documents.js';
+const { tree, personId, relations } = Astro.props;
+const { fontes, pessoas } = tree;
+const name = (id) => pessoas.find((person) => person.id === id)?.nome.valor ?? id;
+const records = evidenceForPerson(tree.root, personId, relations);
+---
+<section class="panel document-evidence" aria-labelledby="trechos-titulo">
+  <h2 id="trechos-titulo">Trechos dos documentos</h2>
+  {!records.length && <p class="muted">Nenhum recorte revisado disponível para este perfil. Consulte as fontes citadas.</p>}
+  {records.map((record) => <article>
+    <h3>{fontes.find((f) => f.id === record.fonte)?.titulo ?? 'Documento familiar'} <span class="record-id">{record.fonte}</span></h3>
+    {record.estado === 'revisado' ? <figure>
+      <a href={treeUrl(tree.slug, `excerpts/${record.id}`)} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar recorte: ${record.descricao}`}>
+        <img src={treeUrl(tree.slug, `excerpts/${record.id}`)} width={record.regiao_pixels[2]} height={record.regiao_pixels[3]} loading={records.indexOf(record) === 0 ? 'eager' : 'lazy'} fetchpriority={records.indexOf(record) === 0 ? 'high' : undefined} decoding="async" alt={record.descricao} />
+      </a>
+      <figcaption>{record.descricao}<small>PDF, página {record.pagina_pdf}; {record.localizador}.</small><small>Recorte conferido visualmente em {record.revisao_visual}. Selecione a imagem para ampliar.</small></figcaption>
+    </figure> : <p class="muted">{record.descricao}</p>}
+    <ul>{relations.filter((r) => record.relacoes.includes(r.id) && (r.progenitor === personId || r.filho === personId || r.pessoas?.includes(personId))).map((r) => <li>
+      {r.tipo === 'filiacao' ? `${name(r.progenitor)} → ${name(r.filho)}` : r.pessoas.map(name).join(' + ')}
+      <span class:list={['badge',r.estado]}>{r.estado}{r.natureza ? `, ${r.natureza}` : ''}</span>
+    </li>)}</ul>
+    <a href={`${treeUrl(tree.slug)}documents/${record.fonte}${record.pagina_pdf ? `#page=${record.pagina_pdf}` : ''}`} target="_blank" rel="noopener noreferrer">Abrir PDF completo{record.pagina_pdf ? `, página ${record.pagina_pdf}` : ''}</a>
+  </article>)}
+</section>

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Exteves/aidams-rib/schemas/registro-civil.schema.json",
+  "title": "Histórico do Registro Civil",
+  "description": "data/registro-civil.json: buscas e pedidos de certidão feitos pelo usuário no portal, como capturados.",
+  "type": "object",
+  "required": [
+    "buscas",
+    "pedidos"
+  ],
+  "properties": {
+    "atualizado_em": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fontes": {
+      "$ref": "#/$defs/ids"
+    },
+    "buscas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "data",
+          "tipo"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "data": {
+            "$ref": "#/$defs/texto"
+          },
+          "tipo": {
+            "$ref": "#/$defs/texto"
+          },
+          "fonte": {
+            "$ref": "#/$defs/id"
+          },
+          "retornados": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "visualizados": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "pedidos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "pessoa": {
+            "$ref": "#/$defs/id"
+          },
+          "tipo": {
+            "$ref": "#/$defs/texto"
+          },
+          "status": {
+            "$ref": "#/$defs/texto"
+          },
+          "fonte": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$"
+      }
+    },
+    "texto": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

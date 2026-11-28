@@ -1,0 +1,6 @@
+---
+import SourceLinks from './SourceLinks.astro';
+const { tree, ids = [], citations = [] } = Astro.props;
+const sources = [...new Set(ids)].map((id) => tree.fontes.find((source) => source.id === id)).filter(Boolean);
+---
+{sources.length ? <details class="report-sources"><summary>Consultar {sources.length === 1 ? 'a fonte' : `${sources.length} fontes`}</summary><ul>{sources.map((source) => <li><strong>{source.id} · {source.titulo || 'Fonte catalogada'}</strong><SourceLinks tree={tree} source={source} />{citations.filter((c) => c.fonte === source.id).map((citation) => <div class="report-citation"><small>{citation.pagina_pdf ? `PDF, página ${citation.pagina_pdf}. ` : ''}{citation.localizador}</small>{citation.transcricao && <blockquote>{citation.transcricao}</blockquote>}<small>Conferência visual: {citation.revisao_visual?.estado === 'conferida' ? 'registrada' : 'pendente'}.</small></div>)}</li>)}</ul></details> : <p class="report-no-source">Fonte não vinculada a este item.</p>}

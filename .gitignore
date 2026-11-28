@@ -1,0 +1,40 @@
+# Histórico e planos contêm dados familiares privados.
+trees/*/.history/
+trees/*/data/
+trees/*/sources/
+trees/*/inbox/*
+!trees/*/inbox/.gitkeep
+trees/*/entrevista.md
+trees/*/pesquisa.md
+trees/*/.archive/
+trees/*/research/
+__pycache__/
+.venv/
+.impeccable/review/
+.playwright-mcp/
+
+# Acervos de backup e respostas de avaliação ficam privados.
+.backups/
+.evaluations/
+
+# Cópias para publicação são repositórios independentes.
+/.exports/
+
+# Tree directories are private, including identifying folder names.
+/trees/
+
+# Initial inbox: documents dropped before a genealogy exists stay private.
+/inbox/*
+!/inbox/.gitkeep
+!/inbox/LEIA-ME.md
+
+# Configurações locais do Claude Code.
+.claude/settings.local.json
+
+# Hallmark design runs: screenshots and records of the fictional example.
+/.hallmark/
+
+# Design tools run from the user's own installation, never from the repository or GitHub hooks.
+/.agents/skills/impeccable/
+/.github/hooks/
+/.codex/hooks.json

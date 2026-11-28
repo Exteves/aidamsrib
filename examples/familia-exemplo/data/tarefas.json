@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t001",
+    "pergunta": "Manuel Moreira veio mesmo de Viseu, Portugal, por volta de 1920?",
+    "pessoas": [
+      "p009"
+    ],
+    "fontes": [
+      "f001",
+      "f003"
+    ],
+    "estado": "aberta",
+    "prioridade": "alta",
+    "acervo": "Registros de entrada de imigrantes e registros paroquiais de Viseu",
+    "periodo": "1915–1925",
+    "proximo_passo": "Procurar o registro de entrada de Manuel no Brasil e, com a data, o batismo em Viseu.",
+    "buscas": [],
+    "destinos": [
+      {
+        "plataforma": "FamilySearch",
+        "canal": "online",
+        "caminho": "Catálogo → Brasil, Minas Gerais → Imigração",
+        "objetivo": "Localizar coleções de entrada de imigrantes"
+      }
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+pandas==3.1.0
+numpy==2.5.4
+python-dateutil==3.0.0
+six==1.17.0
+tzdata==2026.6
+# Fixture visual de OCR usada nos testes do harness.
+Pillow==13.0.0

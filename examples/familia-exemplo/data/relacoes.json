@@ -1,0 +1,244 @@
+[
+  {
+    "id": "r001",
+    "tipo": "filiacao",
+    "progenitor": "p002",
+    "filho": "p001",
+    "natureza": null,
+    "estado": "relato",
+    "fontes": [
+      {
+        "id": "f001",
+        "localizador": "entrevista.md, Pais e avós"
+      }
+    ],
+    "papel": "pai"
+  },
+  {
+    "id": "r002",
+    "tipo": "filiacao",
+    "progenitor": "p003",
+    "filho": "p001",
+    "natureza": null,
+    "estado": "relato",
+    "fontes": [
+      {
+        "id": "f001",
+        "localizador": "entrevista.md, Pais e avós"
+      }
+    ],
+    "papel": "mae"
+  },
+  {
+    "id": "r003",
+    "tipo": "filiacao",
+    "progenitor": "p002",
+    "filho": "p004",
+    "natureza": null,
+    "estado": "relato",
+    "fontes": [
+      {
+        "id": "f001",
+        "localizador": "entrevista.md, Pais e avós"
+      }
+    ],
+    "papel": "pai"
+  },
+  {
+    "id": "r004",
+    "tipo": "filiacao",
+    "progenitor": "p003",
+    "filho": "p004",
+    "natureza": null,
+    "estado": "relato",
+    "fontes": [
+      {
+        "id": "f001",
+        "localizador": "entrevista.md, Pais e avós"
+      }
+    ],
+    "papel": "mae"
+  },
+  {
+    "id": "r005",
+    "tipo": "filiacao",
+    "progenitor": "p005",
+    "filho": "p002",
+    "natureza": null,
+    "estado": "documentado",
+    "fontes": [
+      {
+        "id": "f002",
+        "localizador": "certidão, livro A-12, fl. 88, termo 4.417"
+      }
+    ],
+    "papel": "pai"
+  },
+  {
+    "id": "r006",
+    "tipo": "filiacao",
+    "progenitor": "p006",
+    "filho": "p002",
+    "natureza": null,
+    "estado": "documentado",
+    "fontes": [
+      {
+        "id": "f002",
+        "localizador": "certidão, livro A-12, fl. 88, termo 4.417"
+      }
+    ],
+    "papel": "mae"
+  },
+  {
+    "id": "r007",
+    "tipo": "filiacao",
+    "progenitor": "p007",
+    "filho": "p003",
+    "natureza": null,
+    "estado": "relato",
+    "fontes": [
+      {
+        "id": "f001",
+        "localizador": "entrevista.md, Pais e avós"
+      }
+    ],
+    "papel": "pai"
+  },
+  {
+    "id": "r008",
+    "tipo": "filiacao",
+    "progenitor": "p008",
+    "filho": "p003",
+    "natureza": null,
+    "estado": "relato",
+    "fontes": [
+      {
+        "id": "f001",
+        "localizador": "entrevista.md, Pais e avós"
+      }
+    ],
+    "papel": "mae"
+  },
+  {
+    "id": "r009",
+    "tipo": "filiacao",
+    "progenitor": "p009",
+    "filho": "p005",
+    "natureza": null,
+    "estado": "documentado",
+    "fontes": [
+      {
+        "id": "f003",
+        "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+      }
+    ],
+    "papel": "pai"
+  },
+  {
+    "id": "r010",
+    "tipo": "filiacao",
+    "progenitor": "p010",
+    "filho": "p005",
+    "natureza": null,
+    "estado": "documentado",
+    "fontes": [
+      {
+        "id": "f003",
+        "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+      }
+    ],
+    "papel": "mae"
+  },
+  {
+    "id": "r011",
+    "tipo": "filiacao",
+    "progenitor": "p011",
+    "filho": "p006",
+    "natureza": null,
+    "estado": "documentado",
+    "fontes": [
+      {
+        "id": "f003",
+        "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+      }
+    ],
+    "papel": "pai"
+  },
+  {
+    "id": "r012",
+    "tipo": "filiacao",
+    "progenitor": "p012",
+    "filho": "p006",
+    "natureza": null,
+    "estado": "documentado",
+    "fontes": [
+      {
+        "id": "f003",
+        "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+      }
+    ],
+    "papel": "mae"
+  },
+  {
+    "id": "r013",
+    "tipo": "filiacao",
+    "progenitor": "p013",
+    "filho": "p007",
+    "natureza": null,
+    "estado": "documentado",
+    "fontes": [
+      {
+        "id": "f004",
+        "localizador": "livro 31 de batismos, fl. 15v"
+      }
+    ],
+    "papel": "pai"
+  },
+  {
+    "id": "r014",
+    "tipo": "filiacao",
+    "progenitor": "p014",
+    "filho": "p007",
+    "natureza": null,
+    "estado": "documentado",
+    "fontes": [
+      {
+        "id": "f004",
+        "localizador": "livro 31 de batismos, fl. 15v"
+      }
+    ],
+    "papel": "mae"
+  },
+  {
+    "id": "r015",
+    "tipo": "casamento",
+    "pessoas": [
+      "p005",
+      "p006"
+    ],
+    "data": "1956-06-02",
+    "local": "Juiz de Fora, MG, Brasil",
+    "estado": "documentado",
+    "fontes": [
+      {
+        "id": "f003",
+        "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+      }
+    ]
+  },
+  {
+    "id": "r016",
+    "tipo": "uniao_familiar",
+    "pessoas": [
+      "p002",
+      "p003"
+    ],
+    "estado": "relato",
+    "fontes": [
+      {
+        "id": "f001",
+        "localizador": "entrevista.md, Pais e avós"
+      }
+    ]
+  }
+]

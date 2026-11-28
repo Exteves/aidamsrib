@@ -1,0 +1,32 @@
+---
+import { treeUrl } from '../lib/routes.js';
+const { trees, selected } = Astro.props;
+---
+<details class="genealogy-switcher" data-genealogy-switcher>
+  <summary aria-label={`Escolher genealogia. Atual: ${selected.arvore.titulo}`}>
+    <span class="switcher-title"><span class="switcher-label">Genealogia atual</span><strong>{selected.arvore.titulo}</strong></span>
+    <svg class="switcher-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+  </summary>
+  <div class="genealogy-menu">
+    <p class="genealogy-menu-heading">Escolher genealogia</p>
+    <ul aria-label="Genealogias disponíveis">{trees.map((item) => <li><a href={treeUrl(item.slug)} aria-current={item.slug === selected.slug ? 'true' : undefined}>
+      <span><strong>{item.titulo}</strong><small>{item.escopo ?? 'Pesquisa familiar'}</small></span>
+      {item.slug === selected.slug && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}
+    </a></li>)}</ul>
+    <a class="genealogy-menu-all" href="/">Ver todas as genealogias</a>
+  </div>
+</details>
+<script>
+  for (const disclosure of document.querySelectorAll<HTMLDetailsElement>('[data-genealogy-switcher]')) {
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !disclosure.contains(event.target)) disclosure.open = false;
+    });
+    disclosure.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && disclosure.open) {
+        disclosure.open = false;
+        disclosure.querySelector('summary')?.focus();
+        event.preventDefault();
+      }
+    });
+  }
+</script>

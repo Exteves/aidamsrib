@@ -1,0 +1,38 @@
+[
+  {
+    "id": "f001",
+    "tipo": "entrevista",
+    "titulo": "Entrevista inicial com Lívia (fictícia)",
+    "procedencia": "Relato da raiz da árvore",
+    "caminho": "entrevista.md",
+    "observacao": "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados.",
+    "sha256": "f45094146935ce804e08a6c9802362baebe0e3b0c5c5bf1f0335361c58683bcc"
+  },
+  {
+    "id": "f002",
+    "tipo": "certidao_nascimento",
+    "titulo": "Certidão de nascimento de Paulo Moreira (transcrição)",
+    "procedencia": "Documento fictício",
+    "caminho": "sources/f002/certidao-nascimento-paulo-moreira.txt",
+    "observacao": "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados.",
+    "sha256": "5288a2db83e23f5285bef4e5bbff9de16bede5a28a2df96e3ea1412fe50d7dcf"
+  },
+  {
+    "id": "f003",
+    "tipo": "certidao_casamento",
+    "titulo": "Certidão de casamento de Joaquim Moreira e Aurora Lopes (transcrição)",
+    "procedencia": "Documento fictício",
+    "caminho": "sources/f003/certidao-casamento-joaquim-aurora.txt",
+    "observacao": "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados.",
+    "sha256": "7f2d36009bfa9fe3118b4b6092ba3b9ffb19de5380e78a6d8abe6840b1136448"
+  },
+  {
+    "id": "f004",
+    "tipo": "assento_batismo",
+    "titulo": "Batismo de Antônio Andrade (transcrição)",
+    "procedencia": "Documento fictício",
+    "caminho": "sources/f004/batismo-antonio-andrade.txt",
+    "observacao": "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados.",
+    "sha256": "2dda25e130e0ce0909c2e25d5c01c148877f2485a2227601e6cda6bccaa2bee4"
+  }
+]

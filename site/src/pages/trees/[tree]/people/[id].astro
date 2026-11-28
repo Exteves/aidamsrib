@@ -1,0 +1,50 @@
+---
+import { sourceUrl } from '../../../../lib/sources.js';
+import Base from '../../../../layouts/Base.astro';
+import DocumentEvidence from '../../../../components/DocumentEvidence.astro';
+import SourceLinks from '../../../../components/SourceLinks.astro';
+import { reconciliationSummary, citations } from '../../../../lib/data.js';
+import { allTrees } from '../../../../../lib/genealogies.js';
+import { treeUrl } from '../../../../lib/routes.js';
+import { familyRelations, profileUrl, formatDate, birthSummary } from '../../../../lib/model.js';
+export function getStaticPaths() { return allTrees().flatMap((tree) => tree.pessoas.map((p) => ({ params: { tree: tree.slug, id: p.id }, props: { tree, p } }))); }
+const { tree, p } = Astro.props;
+const { pessoas, relacoes, fontes, hipoteses, divergencias } = tree;
+const name = (id) => pessoas.find((person) => person.id === id)?.nome.valor ?? id;
+const family = familyRelations(p.id,relacoes);
+const parents = family.filter((r) => r.tipo === 'filiacao' && r.filho === p.id);
+const children = family.filter((r) => r.tipo === 'filiacao' && r.progenitor === p.id);
+const unions = family.filter((r) => r.pessoas?.includes(p.id));
+// One line per source and locator: the same citation reached through several facts is listed once.
+const refs = citations([p,...family]).filter((c, i, all) => all.findIndex((o) => o.id === c.id && o.localizador === c.localizador) === i);
+const claims = [ ['Nome',p.nome],['Estado vital',p.estado_vital],['Nascimento — data',p.nascimento?.data],['Nascimento — local',p.nascimento?.local],['Naturalidade',p.naturalidade],['Ocupação',p.ocupacao],...(p.nomes_alternativos ?? []).map((n) => ['Nome alternativo',n]) ].filter(([,v]) => v);
+const citationText = (refs=[]) => refs.map((c) => `${c.id}: ${c.localizador ?? ''}`).join('; ');
+const birth = birthSummary(p);
+// birthSummary joins the value and its evidence state with a dot; the page sets the state in parentheses.
+const plain = (text) => text.replace(/ · (\S+)$/, ' ($1)');
+const role = (r) => r.papel === 'pai' ? 'Pai' : r.papel === 'mae' ? 'Mãe' : 'Papel não identificado';
+const chevron = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>';
+---
+<Base tree={tree} title={p.nome.valor}>
+  <nav class="crumbs" aria-label="Voltar"><a href={treeUrl(tree.slug, "#pessoas")}><Fragment set:html={chevron} />Todas as pessoas</a></nav>
+  <div class="page-head">
+    <div><h1>{p.nome.valor}</h1><p class="facts-line"><span class:list={['badge',p.nome.estado]}>{p.nome.estado}</span><span>Perfil individual {p.id}</span>{birth.place && <span data-birth-flag={birth.flag} data-birth-country={birth.country}>{plain(birth.place)}</span>}{birth.date && <span>{plain(birth.date)}</span>}</p></div>
+    <div class="head-actions"><a class="button-link" href={`${treeUrl(tree.slug)}?pessoa=${p.id}&visao=landscape`}>Abrir em Landscape</a><a class="button-link" href={`${treeUrl(tree.slug)}?pessoa=${p.id}&visao=fan`}>Abrir em Fan Chart</a></div>
+  </div>
+  <div class="columns"><div>
+    <section class="panel"><h2>Dados e evidências</h2><dl>{claims.map(([label,c]) => <><dt>{label}</dt><dd>{label.includes('data') ? formatDate(c.valor) : c.valor} <span class:list={['badge',c.estado]}>{c.estado}</span><small>{citationText(c.fontes)}</small></dd></>)}</dl></section>
+    <section class="panel"><h2>Família</h2><div class="family-grid">
+      <div><h3>Pais e filiações</h3>{!parents.length && <p>Filiação ainda não identificada.</p>}<ul>{parents.map((r) => <li><a href={profileUrl(r.progenitor, tree.slug)}>{name(r.progenitor)}</a><span class="relation-role">{role(r)}{r.natureza ? `, ${r.natureza}` : ''}</span><span class:list={['badge',r.estado]}>{r.estado}</span><small>{citationText(r.fontes)}</small></li>)}</ul></div>
+      <div><h3>Uniões</h3>{!unions.length && <p>Nenhuma união registrada.</p>}<ul>{unions.map((r) => <li>{r.pessoas.filter((id) => id!==p.id).map((id) => <a href={profileUrl(id, tree.slug)}>{name(id)}</a>)}<span class="relation-role">{r.tipo.replaceAll('_',' ')}{r.data && `, ${typeof r.data === 'string' ? formatDate(r.data) : r.data.valor}`}</span><span class:list={['badge',r.estado]}>{r.estado}</span><small>{citationText(r.fontes)}</small></li>)}</ul></div>
+      <div><h3>Filhos</h3>{!children.length && <p>Nenhum filho registrado.</p>}<ul>{children.map((r) => <li><a href={profileUrl(r.filho, tree.slug)}>{name(r.filho)}</a>{r.natureza && <span class="relation-role">{r.natureza}</span>}<span class:list={['badge',r.estado]}>{r.estado}</span><small>{citationText(r.fontes)}</small></li>)}</ul></div>
+    </div></section>
+    <DocumentEvidence tree={tree} personId={p.id} relations={relacoes} />
+    <section class="panel"><h2>Eventos</h2>{!p.eventos?.length && <p>Nenhum evento adicional registrado.</p>}{p.eventos?.map((e) => <article><h3>{e.tipo.replaceAll('_',' ')}</h3><p>{formatDate(e.data)}{e.local ? `, ${e.local}` : ''} <span class:list={['badge',e.estado]}>{e.estado}</span></p><small>{citationText(e.fontes)}</small></article>)}</section>
+    {p.afirmacoes_importadas?.length > 0 && <section class="panel"><h2>Alternativas importadas</h2><p>Informações da árvore de terceiros; aguardam comprovação documental.</p>{p.afirmacoes_importadas.map((a) => <p>{a.tipo}: {a.data_literal ?? (a.ocorrido_sem_data ? 'Ocorrência indicada sem data' : 'Data não informada')}{a.local_literal ? `, ${a.local_literal}` : ''} <span class:list={['badge',a.estado]}>{a.estado}</span><small>{citationText(a.fontes)}</small></p>)}</section>}
+  </div><aside>
+    {p.observacoes?.length > 0 && <section class="panel"><h2>Notas de pesquisa</h2>{p.observacoes.map((o) => <p>{o}</p>)}</section>}
+    {hipoteses.some((h) => h.pessoas?.includes(p.id)) && <section class="panel"><h2>Questões deste ramo</h2>{hipoteses.filter((h) => h.pessoas?.includes(p.id)).map((h) => <p>{h.descricao}<small>{h.acao}</small></p>)}</section>}
+    {divergencias.some((d) => d.pessoa===p.id) && <section class="panel"><h2>Divergências</h2>{divergencias.filter((d) => d.pessoa===p.id).map((d) => <p>{d.decisao}<small>{reconciliationSummary(d)}</small><small>Alternativa: {d.importado}{d.xref && ` (${d.xref})`}</small></p>)}</section>}
+    <section class="panel"><h2>Fontes citadas</h2><ul>{refs.map((c) => <li><a href={sourceUrl(tree, c.id)}>{fontes.find((f) => f.id===c.id)?.titulo ?? 'Entrevista inicial'}</a><small>{c.id}: {c.localizador}</small><SourceLinks tree={tree} source={fontes.find((f) => f.id===c.id)} /></li>)}</ul></section>
+  </aside></div>
+</Base>

@@ -1,0 +1,11 @@
+---
+import { allTrees } from '../../../../lib/genealogies.js';
+import Base from '../../../layouts/Base.astro';
+import InboxUpload from '../../../components/InboxUpload.astro';
+export function getStaticPaths() { return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } })); }
+const { tree } = Astro.props;
+---
+<Base tree={tree} title="Enviar documentos">
+  <div class="page-head"><div><h1>Enviar documentos</h1><p>Os arquivos entram na caixa de entrada de {tree.arvore.titulo}. O agente cataloga, lê e propõe o que cada documento comprova; nada é gravado na árvore sem a sua confirmação.</p></div></div>
+  <InboxUpload target={tree.slug} destination={`trees/${tree.slug}/inbox/`} request="Catalogue os documentos novos." />
+</Base>

@@ -1,0 +1,10 @@
+{
+  "id": "familia-exemplo",
+  "raiz": "p001",
+  "titulo": "Família Exemplo (fictícia)",
+  "escopo": "Demonstração do harness com dados inventados",
+  "publicacao_autorizada": false,
+  "formato_dados": 3,
+  "atualizado_em": "2026-11-24",
+  "observacao": "Genealogia fictícia de demonstração: pessoas, datas e documentos foram inventados."
+}

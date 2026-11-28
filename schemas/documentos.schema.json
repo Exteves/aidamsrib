@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Exteves/aidams-rib/schemas/documentos.schema.json",
+  "title": "Registro de importação de documentos",
+  "description": "data/documentos.json: cada arquivo recebido em inbox/, com hash, situação e fonte resultante.",
+  "type": "object",
+  "required": [
+    "versao",
+    "entradas"
+  ],
+  "properties": {
+    "versao": {
+      "const": 1
+    },
+    "entradas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entrada",
+          "sha256",
+          "estado"
+        ],
+        "properties": {
+          "entrada": {
+            "$ref": "#/$defs/texto"
+          },
+          "nome_entrada": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "estado": {
+            "enum": [
+              "catalogado",
+              "pendente_identificacao",
+              "duplicata_preservada",
+              "falhou"
+            ]
+          },
+          "fonte": {
+            "$ref": "#/$defs/id"
+          },
+          "caminho_final": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string",
+            "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?([T ][0-9:.+Z-]+)?$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "texto": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

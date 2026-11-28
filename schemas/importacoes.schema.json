@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Exteves/aidams-rib/schemas/importacoes.schema.json",
+  "title": "Importações de árvores de terceiros",
+  "description": "data/importacoes.json: registro de cada GEDCOM ou exportação importada como fonte de pistas.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "fonte",
+      "formato"
+    ],
+    "properties": {
+      "fonte": {
+        "$ref": "#/$defs/id"
+      },
+      "formato": {
+        "$ref": "#/$defs/texto"
+      },
+      "individuos": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "familias": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "texto": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,17 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import { allTrees } from '../../../../../lib/genealogies.js';
+import { sourceUrl } from '../../../../lib/sources.js';
+import { profileUrl } from '../../../../lib/model.js';
+export function getStaticPaths() { return allTrees().flatMap((tree) => tree.mencoes.map((mention) => ({ params: { tree: tree.slug, id: mention.id }, props: { tree, mention } }))); }
+const { tree, mention: m } = Astro.props;
+const source = tree.fontes.find((f) => f.id === m.fonte);
+---
+<Base tree={tree} title={m.nome_original}>
+  <nav class="crumbs" aria-label="Voltar"><a href={sourceUrl(tree, m.fonte)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>{source?.titulo ?? m.fonte}</a></nav><h1>{m.nome_original}</h1>
+  <p>Menção documental {m.id}. Este registro preserva o nome encontrado; não cria uma pessoa ou parentesco na árvore.</p>
+  <section class="panel"><h2>Trecho registrado</h2><blockquote>{m.trecho}</blockquote><dl>{Object.entries(m.localizador ?? {}).map(([k,v]) => <><dt>{k.replaceAll('_', ' ')}</dt><dd>{typeof v === 'object' ? JSON.stringify(v) : v}</dd></>)}</dl>{m.limite && <p>{m.limite}</p>}</section>
+  <section class="panel"><h2>Identificação</h2>{!m.candidatos?.length && <p>Nenhuma identidade proposta. A pessoa pode ainda não estar na árvore.</p>}
+    {m.candidatos?.map((c) => <article><h3><a href={profileUrl(c.pessoa, tree.slug)}>{tree.pessoas.find((p) => p.id === c.pessoa)?.nome.valor ?? c.pessoa}</a></h3><p>{c.estado === 'confirmada' ? 'Identidade confirmada' : c.estado === 'descartada' ? 'Candidatura descartada' : 'Identidade candidata, não confirmada'}</p>{c.justificativa && <p>{c.justificativa}</p>}<h4>Argumentos favoráveis</h4><ul>{c.favor?.map((s) => <li>{s}</li>)}</ul><h4>Argumentos contrários</h4><ul>{c.contra?.map((s) => <li>{s}</li>)}</ul></article>)}
+  </section>
+</Base>

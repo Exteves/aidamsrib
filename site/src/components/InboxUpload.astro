@@ -1,0 +1,30 @@
+---
+// Upload form for an inbox. The browser sends each file to /api/inbox/<target>, served only by the local site.
+const { target, destination, request } = Astro.props;
+---
+<section class="inbox-upload" data-inbox-target={target} aria-labelledby="inbox-send-title">
+  <h2 id="inbox-send-title" class="sr-only">Enviar arquivos</h2>
+  <div class="inbox-drop" id="inbox-drop">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4" /><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
+    <p class="inbox-drop-title">Arraste arquivos ou pastas para cá</p>
+    <p class="muted">Certidões, fotos, PDFs, documentos escaneados, áudios, árvores exportadas (GEDCOM), cartas e anotações. Nomes e subpastas são mantidos, e nenhum arquivo existente é substituído.</p>
+    <div class="inbox-actions">
+      <label class="inbox-pick">Escolher arquivos<input id="inbox-files" type="file" multiple /></label>
+      <label class="inbox-pick">Escolher uma pasta<input id="inbox-folder" type="file" webkitdirectory /></label>
+    </div>
+  </div>
+  <p id="inbox-unavailable" class="inbox-unavailable" hidden>O envio só funciona com o site aberto neste computador pelo agente. Peça: “Abra o site da árvore.” Esta cópia não tem servidor local para receber arquivos.</p>
+  <p id="inbox-status" role="status" aria-live="polite"></p>
+  <ul id="inbox-progress" class="inbox-list" aria-label="Arquivos enviados agora"></ul>
+  <div class="inbox-next" id="inbox-next" hidden>
+    <p><strong>Pronto.</strong> Agora volte à conversa com o agente e peça:</p>
+    <p class="inbox-request">“{request}”</p>
+  </div>
+  <section aria-labelledby="inbox-current-title" class="inbox-current">
+    <h2 id="inbox-current-title">Na caixa de entrada</h2>
+    <p class="muted">Pasta <code>{destination}</code>, somente neste computador. Nada daqui vai para o GitHub nem é publicado.</p>
+    <p id="inbox-summary">Carregando…</p>
+    <ul id="inbox-current" class="inbox-list"></ul>
+  </section>
+</section>
+<script>import '../scripts/inbox.js';</script>

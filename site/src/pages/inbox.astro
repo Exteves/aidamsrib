@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import InboxUpload from '../components/InboxUpload.astro';
+import { discoverTrees } from '../../lib/genealogies.js';
+import { treeUrl } from '../lib/routes.js';
+const trees = discoverTrees();
+---
+<Base title="Enviar documentos">
+  <div class="page-head"><div><h1>Enviar documentos para começar</h1><p>Coloque aqui tudo o que você tem sobre a família, do jeito que estiver. Quando a genealogia for criada, o agente transfere os arquivos para ela, sem alterar o conteúdo.</p></div></div>
+  {trees.length > 0 && <p class="inbox-existing">Já existe {trees.length === 1 ? 'uma genealogia' : `${trees.length} genealogias`}. Para documentos de uma família já cadastrada, envie pela página dela: {trees.map((tree, index) => <>{index ? ', ' : ''}<a href={treeUrl(tree.slug, 'inbox/')}>{tree.titulo}</a></>)}.</p>}
+  <InboxUpload target="inicial" destination="inbox/" request="Quero criar a árvore genealógica da minha família. Coloquei meus documentos na pasta inbox." />
+</Base>

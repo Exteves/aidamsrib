@@ -1,0 +1,28 @@
+[
+  {
+    "id": "d001",
+    "pessoa": "p005",
+    "campo": "nascimento.data",
+    "atual": "1930",
+    "importado": "c. 1931",
+    "decisao": "A família relata 1930, mas a idade de 25 anos no casamento de 02/06/1956 indica nascimento entre 06/1930 e 06/1931. Manter 1930 como relato até obter o registro de nascimento.",
+    "estado": "aberta",
+    "proximo_passo": "Pedir a certidão de nascimento de Joaquim em Juiz de Fora.",
+    "fontes": [
+      {
+        "id": "f001",
+        "localizador": "entrevista.md, Pais e avós"
+      },
+      {
+        "id": "f003",
+        "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+      }
+    ],
+    "situacao": {
+      "identidade": "nao_avaliada",
+      "evidencia": "nao_avaliada",
+      "pesquisa": "aberta",
+      "sincronizacao": "nao_verificada"
+    }
+  }
+]

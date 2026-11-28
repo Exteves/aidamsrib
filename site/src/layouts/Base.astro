@@ -1,0 +1,43 @@
+---
+import '../styles/theme.css';
+import GenealogySwitcher from '../components/GenealogySwitcher.astro';
+import { discoverTrees } from '../../lib/genealogies.js';
+import { treeUrl } from '../lib/routes.js';
+const { title, tree, explorer = false, reports = false } = Astro.props;
+const trees = discoverTrees();
+// The genealogy's destinations sit on their own tab row; the catalog is the wordmark's link.
+const navigation = tree ? [{ label: 'Árvore', href: treeUrl(tree.slug) }, { label: 'Pessoas', href: treeUrl(tree.slug, '#pessoas') }, { label: 'Fontes', href: treeUrl(tree.slug, 'sources/') }, { label: 'Próximas ações', href: treeUrl(tree.slug, 'research/') }, { label: 'Relatórios', href: treeUrl(tree.slug, 'reports/') }, { label: 'Registro Civil', href: treeUrl(tree.slug, 'civil-registry/') }, { label: 'Enviar documentos', href: treeUrl(tree.slug, 'inbox/') }] : [];
+const current = (href) => Astro.url.pathname === href || (href.endsWith('/reports/') || href.endsWith('/sources/')) && Astro.url.pathname.startsWith(href);
+const description = tree ? `${title}: ${tree.arvore.titulo}, consulta local da genealogia com evidências por afirmação.` : 'Genealogias brasileiras com evidências por afirmação, consultadas localmente.';
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#173f35" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>{title}, AIdam’s Rib</title>
+  </head>
+  <body class:list={{ "explorer-page": explorer, "reports-page": reports }}>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="site-bar">
+      <div class="site-bar-top">
+        <a class="brand" href="/" aria-label="AIdam’s Rib, todas as genealogias">
+          <img src="/brand/aidams-rib-symbol-or.svg" width="32" height="32" alt="" />
+          AIdam’s Rib
+        </a>
+        {tree ? <nav class="tree-context" aria-label="Genealogia atual"><GenealogySwitcher trees={trees} selected={tree} /></nav> : <nav class="site-links" aria-label="Principal"><a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Genealogias</a><a href="/inbox/" aria-current={Astro.url.pathname === '/inbox/' ? 'page' : undefined}>Enviar documentos</a></nav>}
+      </div>
+      {tree && <nav class="tree-tabs" aria-label="Principal">{navigation.map((item) => <a href={item.href} aria-current={current(item.href) ? 'page' : undefined}>{item.label}</a>)}</nav>}
+    </header>
+    <main id="conteudo" tabindex="-1"><slot /></main>
+    <footer class="site-foot"><p>Genealogias brasileiras</p><p>Pesquisa em andamento</p><p>Consulta local; publicação não autorizada</p></footer>
+  </body>
+</html>
+<style is:global>html, body { overflow-x: clip; }</style>

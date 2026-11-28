@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Exteves/aidams-rib/schemas/pessoas.schema.json",
+  "title": "Pessoas",
+  "description": "data/pessoas.json: cada pessoa com ID estável, nome e fatos com grau de evidência e fontes.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "nome"
+    ],
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/id"
+      },
+      "nome": {
+        "$ref": "#/$defs/fato"
+      },
+      "nomes_alternativos": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/fato"
+        }
+      },
+      "nascimento": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              {
+                "$ref": "#/$defs/fato"
+              }
+            ]
+          },
+          "local": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              {
+                "$ref": "#/$defs/fato"
+              }
+            ]
+          }
+        }
+      },
+      "eventos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "tipo"
+          ],
+          "properties": {
+            "tipo": {
+              "$ref": "#/$defs/texto"
+            },
+            "estado": {
+              "$ref": "#/$defs/evidencia"
+            },
+            "fontes": {
+              "$ref": "#/$defs/fontes"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/fato"
+                }
+              ]
+            },
+            "local": {
+              "anyOf": [
+                {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/fato"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "observacoes": {
+        "type": "array",
+        "items": {
+          "type": [
+            "string",
+            "object"
+          ]
+        }
+      },
+      "identificadores_externos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "sistema"
+          ],
+          "properties": {
+            "sistema": {
+              "$ref": "#/$defs/texto"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidencia": {
+      "enum": [
+        "documentado",
+        "relato",
+        "hipotese",
+        "nao_avaliada"
+      ]
+    },
+    "fato": {
+      "type": "object",
+      "required": [
+        "valor",
+        "estado",
+        "fontes"
+      ],
+      "properties": {
+        "valor": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        },
+        "estado": {
+          "$ref": "#/$defs/evidencia"
+        },
+        "fontes": {
+          "$ref": "#/$defs/fontes"
+        },
+        "observacao": {
+          "type": "string"
+        }
+      }
+    },
+    "fontes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/referencia"
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "referencia": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            },
+            "localizador": {
+              "type": "string"
+            },
+            "pagina_pdf": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    },
+    "texto": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,35 @@
+---
+import { treeUrl, scopeLocalHref } from '../lib/routes.js';
+
+import { profileUrl } from '../lib/model.js';
+import { priorityLabels, statusLabels, isActive, channelLabels, destinationHref } from '../lib/research.js';
+import SourceLinks from './SourceLinks.astro';
+const { tree, task, ancestor = false, preview = false } = Astro.props;
+const { fontes, pessoas } = tree;
+const name = (id) => pessoas.find((person) => person.id === id)?.nome.valor ?? id;
+const lastSearch = task.buscas?.at(-1);
+const sourceIds = [...new Set((task.fontes ?? []).map((ref) => typeof ref === 'string' ? ref : ref.id))];
+const destinations = task.destinos ?? [];
+const search = [task.pergunta, task.proximo_passo, task.acervo, task.periodo, task.id, ...(task.pessoas ?? []).map(name), ...destinations.flatMap((d) => [d.plataforma, d.caminho, d.objetivo])].join(' ');
+---
+<article class="research-task" id={preview ? undefined : task.id} data-research-task={!preview || undefined} data-priority={task.prioridade} data-status={task.estado} data-active={String(isActive(task))} data-ancestor={String(ancestor)} data-search={search} hidden={!preview && !isActive(task)}>
+  <div class="research-task-meta"><span class:list={['research-priority', task.prioridade]}>Prioridade {priorityLabels[task.prioridade] ?? task.prioridade}</span><span>{statusLabels[task.estado] ?? task.estado}</span>{ancestor && <span>Ascendência registrada</span>}</div>
+  <h3>{preview ? <a href={treeUrl(tree.slug, `research/#${task.id}`)}>{task.pergunta}</a> : task.pergunta}</h3>
+  <p class="research-people">{(task.pessoas ?? []).map((id, index) => <>{index > 0 && ', '}<a href={profileUrl(id, tree.slug)}>{name(id)}</a></>)}</p>
+  <div class="research-destinations"><h4>Onde agir</h4>
+    {destinations.length ? <ul>{destinations.map((destination) => <li>
+      <div class="research-destination-title"><strong>{destination.plataforma}</strong><span>{channelLabels[destination.canal] ?? 'Acesso a confirmar'}</span></div>
+      <p class="research-destination-path">{destination.caminho}</p>
+      <p>{destination.objetivo}</p>
+      {destinationHref(destination.url) && <a href={scopeLocalHref(destinationHref(destination.url), tree.slug)} target={destination.canal === 'online' ? '_blank' : undefined} rel={destination.canal === 'online' ? 'noopener noreferrer' : undefined}>Abrir {destination.plataforma}{destination.canal === 'online' && <span class="sr-only">, em outra aba</span>}</a>}
+    </li>)}</ul> : <p>Destino ainda não delimitado. Identificar o portal, a instituição ou o documento antes de iniciar esta ação.</p>}
+  </div>
+  <p class="research-next"><strong>Próxima ação</strong>{task.proximo_passo ?? 'Delimitar o documento e a localidade antes de iniciar a busca.'}</p>
+  {!preview && <details><summary>Ver acervo, fontes e última busca</summary>
+    <dl class="research-context"><dt>Onde procurar</dt><dd>{task.acervo ?? 'Acervo ainda não delimitado.'}</dd><dt>Período</dt><dd>{task.periodo ?? 'Período ainda não delimitado.'}</dd></dl>
+    {lastSearch ? <div class="research-history"><h4>Última busca registrada</h4>{lastSearch.data && <p><time datetime={lastSearch.data}>{Number.isNaN(Date.parse(lastSearch.data)) ? lastSearch.data : new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(lastSearch.data))}</time></p>}<p>{lastSearch.resultado}</p><p><strong>Cobertura:</strong> {lastSearch.cobertura}</p></div> : <p>Ainda não há busca registrada para esta tarefa.</p>}
+    {task.conclusao && <p><strong>Conclusão registrada:</strong> {task.conclusao}</p>}
+    <h4>Fontes relacionadas</h4>{sourceIds.length ? <ul class="research-sources">{sourceIds.map((id) => <li><a href={treeUrl(tree.slug, `#${id}`)}>{fontes.find((source) => source.id === id)?.titulo ?? 'Consultar catálogo'} ({id})</a><SourceLinks tree={tree} source={fontes.find((source) => source.id === id)} /></li>)}</ul> : <p>Nenhuma fonte vinculada até o momento.</p>}
+    <small>Referência da tarefa: {task.id}</small>
+  </details>}
+</article>

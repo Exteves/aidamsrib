@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Exteves/aidams-rib/schemas/recortes.schema.json",
+  "title": "Recortes de evidência",
+  "description": "data/recortes.json: regiões de páginas de documentos que sustentam relações, com hashes do original e do recorte e estado da revisão visual.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "fonte",
+      "pagina_pdf",
+      "relacoes",
+      "descricao",
+      "estado"
+    ],
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/id"
+      },
+      "fonte": {
+        "$ref": "#/$defs/id"
+      },
+      "pagina_pdf": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "description": "Página física no PDF; null enquanto o recorte não foi capturado (estado pendente_revisao)."
+      },
+      "relacoes": {
+        "$ref": "#/$defs/ids"
+      },
+      "pessoas": {
+        "$ref": "#/$defs/ids"
+      },
+      "descricao": {
+        "$ref": "#/$defs/texto"
+      },
+      "estado": {
+        "enum": [
+          "revisado",
+          "pendente_revisao",
+          "rejeitado"
+        ]
+      },
+      "caminho": {
+        "type": "string"
+      },
+      "regiao_pixels": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "dimensoes_origem": {
+        "type": "object",
+        "required": [
+          "largura",
+          "altura"
+        ],
+        "properties": {
+          "largura": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "altura": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "sha256_original": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "sha256_imagem_origem": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "sha256_recorte": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "revisao_visual": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$"
+      }
+    },
+    "texto": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

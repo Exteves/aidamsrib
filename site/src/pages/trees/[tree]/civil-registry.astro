@@ -1,0 +1,101 @@
+---
+import { allTrees } from '../../../../lib/genealogies.js';
+import { treeUrl } from '../../../lib/routes.js';
+export function getStaticPaths() { return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } })); }
+const { tree } = Astro.props;
+const { pessoas, relacoes, fontes, hipoteses, divergencias, arvore, tarefas, historico } = tree;
+import Base from '../../../layouts/Base.astro';
+
+const date = (value) => value ? value.split('-').reverse().join('/') : 'Não informada';
+const status = [...new Set([...historico.pedidos.map(p => p.status), ...historico.buscas.map(b => b.pagamento)])].sort();
+const tone = (value) => value.includes('Rejeitado') ? 'hipotese' : value.includes('pagamento') || value === 'Pendente' ? 'relato' : 'documentado';
+const counts = (items, field) => [...new Set(items.map(item => item[field]))].map(value => `${value}: ${items.filter(item => item[field] === value).length}`).join('; ');
+const accessible = historico.buscas.filter((b) => b.retornados !== null && b.retornados !== undefined);
+const empty = accessible.filter((b) => b.retornados === 0).length;
+const sections = [...new Set(historico.pedidos.map(p => p.secao ?? 'arquivados'))];
+---
+<Base tree={tree} title="Buscas e certidões, Registro Civil">
+  <h1>Buscas e certidões</h1>
+  <p>O histórico da sua pesquisa no Registro Civil, reunido para acompanhar tentativas, resultados e pedidos de documentos.</p>
+  <p class="muted">{!historico.atualizado_em && "Nenhuma consulta ao Registro Civil registrada nesta genealogia. "}Última consulta: <time datetime={historico.atualizado_em}>{date(historico.atualizado_em)}</time>. Os status refletem essa data; esta página não atualiza a conta automaticamente.</p>
+  <div class="history-links"><a href="#pedidos">Pedidos de certidão ({historico.pedidos.length})</a><a href="#buscas">Buscas ({historico.buscas.length})</a><a href="https://www.registrocivil.org.br/meus-pedidos" target="_blank" rel="noopener noreferrer">Abrir minha conta no Registro Civil</a></div>
+  <form class="filter-fields" role="search" aria-label="Filtrar histórico do Registro Civil" id="filtros-historico" hidden>
+    <label class="field">Pesquisar no histórico<span class="search-control"><input id="historico-busca" type="search" placeholder="Nome, número, cartório ou cidade" /></span></label>
+    <label class="field">Status<span class="select-control"><select id="historico-status"><option value="">Todos os status</option>{status.map(s => <option value={s}>{s}</option>)}</select></span></label>
+    <label class="field">Tipo de registro<span class="select-control"><select id="historico-tipo"><option value="">Todos os tipos</option>{['Nascimento', 'Casamento', 'Óbito'].map(t => <option value={t}>{t}</option>)}</select></span></label>
+    <button type="reset">Limpar filtros</button>
+  </form>
+  <p id="historico-contagem" class="field-status" role="status" aria-live="polite">{historico.pedidos.length} pedidos e {historico.buscas.length} buscas.</p>
+  <p id="historico-vazio" hidden>Nenhum registro corresponde aos filtros. Altere a pesquisa ou limpe os filtros.</p>
+  <section id="pedidos" aria-labelledby="titulo-pedidos">
+    <h2 id="titulo-pedidos">Pedidos de certidão <span class="record-id">{historico.pedidos.length} pedidos</span></h2>
+    <p class="muted">{counts(historico.pedidos, 'status')}. Seções consultadas: {sections.join(' e ')}.</p>
+    <div class="history-list">
+      {[...historico.pedidos].sort((a, b) => b.data.localeCompare(a.data) || Number(b.id) - Number(a.id)).map(p => (
+        <article class="history-entry" data-history="pedido" data-status={p.status} data-tipo={p.tipo}>
+          <div class="history-main"><span class={`badge ${tone(p.status)}`}>{p.status}</span><h3>{p.nome}</h3><p class="muted">{[p.tipo, p.modalidade ?? 'Modalidade não informada', p.formato ?? 'Formato não informado'].join(', ')}</p>{p.pessoa && <a href={treeUrl(tree.slug, `people/${p.pessoa}/`)}>Ver pessoa na árvore</a>}</div>
+          <div class="history-info"><p><strong>Pedido nº {p.id}</strong>, <time datetime={p.data}>{date(p.data)}</time></p><p>{p.cartorio}</p><p class="muted">{p.atualizacao}</p>
+            <details><summary>Dados e referências do pedido</summary><dl><dt>Data informada no pedido</dt><dd>{date(p.data_informada_no_pedido)}; critério informado, não comprovação do nascimento.</dd><dt>Referência registral</dt><dd>{p.livro ? `Livro ${p.livro}, folha ${p.folha}, termo ${p.termo}` : 'Livro, folha e termo não exibidos.'}</dd><dt>Total exibido no portal</dt><dd>R$ {p.total}{p.devolvido_carteira ? '. Devolvido para a carteira virtual.' : ''}</dd>{p.observacao_cartorio && <><dt>Observação do cartório</dt><dd>{p.observacao_cartorio}</dd></>}</dl></details>
+            <a class="history-external" href={p.url} target="_blank" rel="noopener noreferrer">Abrir pedido nº {p.id} no portal</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section id="buscas" aria-labelledby="titulo-buscas">
+    <h2 id="titulo-buscas">Buscas realizadas <span class="record-id">{historico.buscas.length} consultas</span></h2>
+    <p class="muted">{counts(historico.buscas, 'pagamento')}. Pagamento confirmado não significa registro encontrado.</p>
+    {accessible.length > 0 && <p>{accessible.length === 1 ? 'A busca' : `As ${accessible.length} buscas`} com resultados acessíveis {empty === accessible.length ? (accessible.length === 1 ? 'retornou zero registros' : 'retornaram zero registros') : `retornaram registros em ${accessible.length - empty} casos`}. Isso se refere aos filtros e à base consultada; o assento pode existir no cartório competente.</p>}
+    <div class="history-list">
+      {historico.buscas.map(b => (
+        <article class="history-entry" data-history="busca" data-status={b.pagamento} data-tipo={b.tipo}>
+          <div class="history-main"><span class={`badge ${tone(b.pagamento)}`}>Pagamento: {b.pagamento.toLocaleLowerCase('pt-BR')}</span><h3>{b.nome ?? 'Nome não disponível na listagem'}</h3><p class="muted">{b.tipo}, busca nº {b.id}</p></div>
+          <div class="history-info"><p><time datetime={b.data}>{date(b.data)}</time>, {b.retornados === null ? 'Resultado não disponibilizado' : `${b.retornados} registros retornados, ${b.visualizados} visualizados`}</p>
+            {b.detalhes_disponiveis ? <><p>{[b.filtros.Cidade, b.filtros.Estado].filter(Boolean).join(', ')}{b.filtros['Data do registro'] && `, registro ${b.filtros['Data do registro']}`}</p><details><summary>Filtros utilizados na busca</summary><dl>{Object.entries(b.filtros).map(([key, value]) => <><dt>{key}</dt><dd>{value}</dd></>)}</dl></details></> : <p class="muted">O portal não exibiu um link de detalhes para esta busca. Nome e filtros permanecem desconhecidos.</p>}
+            {b.url && <a class="history-external" href={b.url} target="_blank" rel="noopener noreferrer">Abrir busca nº {b.id} no portal</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section aria-labelledby="cobertura-historico"><h2 id="cobertura-historico">Cobertura da consulta</h2><p>{historico.cobertura}</p><p>{historico.limites}</p><p class="muted">Fontes {(historico.fontes ?? [historico.fonte]).filter(Boolean).join(', ')}. Os links abrem o portal e dependem da sua sessão autenticada. Datas de solicitação e atualização de status são distintas.</p></section>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#filtros-historico');
+  const search = document.querySelector<HTMLInputElement>('#historico-busca');
+  const status = document.querySelector<HTMLSelectElement>('#historico-status');
+  const type = document.querySelector<HTMLSelectElement>('#historico-tipo');
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+  function filter() {
+    const terms = normalize(search?.value.trim() ?? '').split(/\s+/).filter(Boolean);
+    const counts = { pedido: 0, busca: 0 };
+    document.querySelectorAll<HTMLElement>('[data-history]').forEach(entry => {
+      const text = normalize(entry.textContent ?? '');
+      entry.hidden = !terms.every(term => text.includes(term)) || !!status?.value && entry.dataset.status !== status.value || !!type?.value && entry.dataset.tipo !== type.value;
+      if (!entry.hidden) counts[entry.dataset.history as keyof typeof counts]++;
+    });
+    document.querySelector('#historico-contagem')!.textContent = `${counts.pedido} ${counts.pedido === 1 ? 'pedido' : 'pedidos'} e ${counts.busca} ${counts.busca === 1 ? 'busca' : 'buscas'} correspondem aos filtros.`;
+    (document.querySelector('#historico-vazio') as HTMLElement).hidden = counts.pedido + counts.busca > 0;
+  }
+  form!.hidden = false;
+  form!.addEventListener('submit', event => event.preventDefault());
+  form!.addEventListener('input', filter);
+  form!.addEventListener('change', filter);
+  form!.addEventListener('reset', () => requestAnimationFrame(filter));
+</script>
+<style>
+  h2 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+  .history-links { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); margin: var(--space-lg) 0 var(--space-xl); }
+  .history-entry { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: var(--space-lg) var(--space-xl); border-top: 1px solid var(--color-rule); padding: var(--space-lg) 0; }
+  .history-entry h3 { font: 500 var(--text-xl)/1.25 var(--font-display); margin: var(--space-sm) 0 var(--space-xs); text-wrap: balance; }
+  .history-entry p { margin: 0 0 var(--space-xs); }
+  .history-entry .badge { margin-left: 0; }
+  .history-info { min-width: 0; overflow-wrap: anywhere; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+  .history-external { display: inline-block; padding: var(--space-sm) 0; }
+  summary { cursor: pointer; padding: var(--space-xs) 0; color: var(--color-accent); text-decoration: underline; text-underline-offset: .23em; }
+  summary:hover { color: var(--color-gules); }
+  details dl { margin: var(--space-sm) 0 0; padding: var(--space-md) var(--space-md); background: var(--color-surface); }
+  details dd { margin-bottom: var(--space-sm); }
+  #historico-vazio { color: var(--color-gules); }
+  @media (max-width: 720px) { .history-entry { grid-template-columns: 1fr; gap: var(--space-md); } }
+</style>

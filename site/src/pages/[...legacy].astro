@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { allTrees } from '../../lib/genealogies.js';
+import { treeUrl } from '../lib/routes.js';
+export function getStaticPaths() {
+  const trees = allTrees();
+  const entries = new Map();
+  const aliases = { pesquisa: 'research', research: 'research', 'registro-civil': 'civil-registry', 'civil-registry': 'civil-registry' };
+  for (const [old, current] of Object.entries(aliases)) entries.set(old, trees.length === 1 ? treeUrl(trees[0].slug, `${current}/`) : '/');
+  for (const tree of trees) {
+    entries.set(`arvores/${tree.slug}`, treeUrl(tree.slug));
+    for (const [old, current] of Object.entries(aliases)) {
+      entries.set(`arvores/${tree.slug}/${old}`, treeUrl(tree.slug, `${current}/`));
+      if (old !== current) entries.set(`trees/${tree.slug}/${old}`, treeUrl(tree.slug, `${current}/`));
+    }
+    for (const person of tree.pessoas) {
+      const target = treeUrl(tree.slug, `people/${person.id}/`);
+      entries.set(`pessoas/${person.id}`, trees.length === 1 ? target : '/');
+      entries.set(`people/${person.id}`, trees.length === 1 ? target : '/');
+      entries.set(`arvores/${tree.slug}/pessoas/${person.id}`, target);
+      entries.set(`trees/${tree.slug}/pessoas/${person.id}`, target);
+    }
+  }
+  return [...entries].map(([legacy, target]) => ({ params: { legacy }, props: { target } }));
+}
+const { target } = Astro.props;
+---
+<Base title="Endereço atualizado"><h1>Endereço atualizado</h1><p>Os perfis e pesquisas fazem parte do site compartilhado. Selecione a genealogia quando o endereço anterior não indicar uma árvore.</p><a id="legacy-target" href={target}>Continuar para o endereço atual</a><script>
+  const link = document.querySelector('#legacy-target');
+  if (link instanceof HTMLAnchorElement && link.getAttribute('href') !== '/') window.location.replace(link.href + location.search + location.hash);
+</script></Base>

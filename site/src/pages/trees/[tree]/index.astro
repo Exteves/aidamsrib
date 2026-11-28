@@ -1,0 +1,87 @@
+---
+import { sourcePeople, sourceUrl } from '../../../lib/sources.js';
+import { allTrees } from '../../../../lib/genealogies.js';
+import { treeUrl } from '../../../lib/routes.js';
+export function getStaticPaths() { return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } })); }
+const { tree } = Astro.props;
+const { pessoas, relacoes, fontes, hipoteses, divergencias, arvore, tarefas } = tree;
+import Base from '../../../layouts/Base.astro';
+import TreeToolbar from '../../../components/TreeToolbar.astro';
+import FamilyContext from '../../../components/FamilyContext.astro';
+import SourceLinks from '../../../components/SourceLinks.astro';
+import ResearchTask from '../../../components/ResearchTask.astro';
+import { reconciliationSummary } from '../../../lib/data.js';
+import { ancestorIds, concernsAncestors, rankTasks, isActive } from '../../../lib/research.js';
+import { profileUrl, birthSummary } from '../../../lib/model.js';
+const ancestors = ancestorIds(arvore.raiz, relacoes);
+const suggestions = rankTasks(tarefas.filter(isActive), ancestors).slice(0, 3);
+const format = new Intl.NumberFormat('pt-BR');
+// birthSummary joins the value and its evidence state with a dot; the register sets the state in parentheses.
+const plain = (text) => text.replace(/ · (\S+)$/, ' ($1)');
+const payload = JSON.stringify({ pessoas: pessoas.map((p) => ({ id:p.id, nome:p.nome.valor, estado:p.nome.estado, nascimento:p.nascimento, local:p.nascimento?.local?.valor })), relacoes, arvore: tree.slug, raiz:arvore.raiz }).replace(/</g,'\\u003c');
+---
+<Base tree={tree} title={arvore.titulo} explorer>
+  <div class="page-head explorer-heading">
+    <div><h1>{arvore.titulo}</h1><p>Relatos e hipóteses permanecem identificados.</p></div>
+    <dl class="figures" aria-label="Números da genealogia"><div><dt>Pessoas</dt><dd>{format.format(pessoas.length)}</dd></div><div><dt>Relações</dt><dd>{format.format(relacoes.length)}</dd></div><div><dt>Fontes</dt><dd>{format.format(fontes.length)}</dd></div></dl>
+  </div>
+  <section aria-label="Explorar árvore">
+    <TreeToolbar tree={tree} />
+    <div class="zoom-guide" aria-label="Zoom e orientação">
+      <div class="zoom-actions"><button type="button" id="zoom-out" disabled aria-label="Afastar a árvore" title="Afastar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14" /></svg></button><button type="button" id="zoom-in" disabled aria-label="Aproximar a árvore" title="Aproximar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button><button type="button" id="zoom-person" disabled>Ler pessoa</button><button type="button" id="reenquadrar" disabled>Visão completa</button></div>
+      <p id="zoom-hint" aria-live="polite">Visão completa. Use “Ler pessoa” para aproximar.</p>
+    </div>
+    <p id="mapa-status" role="status" class="muted">Preparando visualização. Os perfis e vínculos em texto estão disponíveis abaixo.</p>
+    <div class="tree-shell"><div id="mapa" role="application" tabindex="0" aria-roledescription="árvore interativa" aria-label="Árvore genealógica. Setas deslocam, + e − ampliam, 0 reenquadra." aria-describedby="zoom-hint mapa-status"></div></div>
+    <div class="tree-foot">
+      <ul class="legend" aria-label="Legenda"><li><span class="key documentado" aria-hidden="true"></span>Documentado</li><li><span class="key relato" aria-hidden="true"></span>Relato</li><li><span class="key hipotese" aria-hidden="true"></span>Hipótese</li><li><span class="key desconhecido" aria-hidden="true"></span>Desconhecido ou filiação ambígua</li><li><span class="key linhagem" aria-hidden="true"></span>Caminho até a pessoa selecionada</li></ul>
+      <p class="tree-gestures">Arraste para navegar ou, com o gráfico em foco, use as setas, + e − e 0. No celular, use pinça para ampliar; no computador, use a roda ou os botões de zoom. Selecione uma pessoa no gráfico ou nos vínculos abaixo.</p>
+    </div>
+    <aside id="pessoa-painel" class="panel person-preview" hidden aria-labelledby="painel-nome">
+      <div><p class="record-id" id="painel-id"></p><h2 id="painel-nome" tabindex="-1"></h2><p id="painel-detalhes"></p></div>
+      <div><h3>Vínculo selecionado</h3><p id="painel-vinculo"></p><p id="painel-visibilidade" class="muted"></p></div>
+      <div class="person-actions"><a id="painel-perfil">Ver página da pessoa</a><button type="button" id="mudar-centro">Colocar no centro</button><button type="button" id="fechar-painel">Fechar resumo</button></div>
+    </aside>
+    <FamilyContext tree={tree} />
+    <noscript><p>A visualização requer JavaScript. Consulte os vínculos e os perfis pelos links desta página.</p></noscript>
+  </section>
+  <div class="explorer-lower">
+    <section id="pessoas" class="register-section">
+      <h2>Pessoas da árvore</h2>
+      <p class="muted">Cada pessoa tem seu próprio perfil, com eventos, parentescos e evidências.</p>
+      <div class="people-search field" role="search" aria-label="Buscar pessoas"><label for="busca">Buscar por nome ou identificador</label><div class="field-row"><span class="search-control"><input id="busca" type="search" aria-describedby="people-count" /></span><button type="button" id="clear-search" hidden>Limpar busca</button></div></div>
+      <p id="people-count" class="field-status" role="status" aria-live="polite">{pessoas.length} pessoas disponíveis.</p>
+      <p id="people-empty" hidden>Nenhuma pessoa encontrada para <strong id="people-query"></strong>. Limpe a busca para ver todas as pessoas.</p>
+      <ul class="register">{pessoas.map((p) => { const birth = birthSummary(p); return <li class="register-row" data-person-name={`${p.nome.valor} ${p.id}`}>
+        <a class="register-name" href={profileUrl(p.id, tree.slug)}>{p.nome.valor}</a>
+        <span class:list={['badge', p.nome.estado]}>{p.nome.estado}</span>
+        <span class="register-place"><small data-birth-flag={birth.flag} data-birth-country={birth.country}>{plain(birth.place)}</small><small>{plain(birth.date)}</small></span>
+        <span class="record-id">{p.id}</span>
+      </li>; })}</ul>
+    </section>
+    <div class="explorer-side">
+      <section id="proximas-acoes" class="research-preview">
+        <div class="research-heading"><h2>Por onde continuar</h2><a class="research-all" href={treeUrl(tree.slug, "research/")}>Ver todas as ações</a></div>
+        <p class="muted">Próximos passos registrados para investigar a ascendência e conferir as conexões da árvore.</p>
+        {suggestions.length ? suggestions.map((task) => <ResearchTask tree={tree} task={task} ancestor={concernsAncestors(task, ancestors)} preview />) : <p>Nenhuma tarefa em aberto. Registre uma nova pergunta de pesquisa para orientar os próximos passos.</p>}
+      </section>
+      <section><h2>Perguntas da pesquisa</h2>{!hipoteses.length && <p class="muted">Nenhuma hipótese registrada.</p>}{hipoteses.map((h) => <p class="note divergence"><span class:list={['badge',h.estado]}>{h.estado}</span>{h.descricao}</p>)}</section>
+      <section><h2>Divergências preservadas</h2>{!divergencias.length && <p class="muted">Nenhuma divergência registrada.</p>}{divergencias.map((d) => <p class="note divergence">{d.decisao}<small>{reconciliationSummary(d)}</small><small>Alternativa importada: {d.importado}{d.xref && ` (${d.xref})`}</small></p>)}</section>
+    </div>
+  </div>
+  <section id="fontes">
+    <h2>Catálogo de fontes</h2>
+    <p class="muted">Os originais permanecem no acervo local. Gravações pendentes não foram transcritas.</p>
+    <div class="table-scroll" role="region" aria-label="Catálogo de fontes" tabindex="0"><table class="register-table">
+      <thead><tr><th scope="col">Fonte</th><th scope="col" class="num">Pessoas vinculadas</th><th scope="col" class="num">Menções sem identidade</th><th scope="col">Análise</th><th scope="col">Acesso</th></tr></thead>
+      <tbody>{fontes.map((f) => { const linked = sourcePeople(tree, f.id); return <tr id={f.id}>
+        <th scope="row"><a href={sourceUrl(tree, f.id)}>{f.titulo ?? 'Entrevista inicial'}</a><small>{f.id}</small></th>
+        <td class="num" data-label="Pessoas vinculadas">{linked.people.length}</td>
+        <td class="num" data-label="Menções sem identidade">{linked.unresolved.length}</td>
+        <td data-label="Análise">{f.estado_analise ?? 'relato'}</td>
+        <td><SourceLinks tree={tree} source={f} /></td>
+      </tr>; })}</tbody>
+    </table></div>
+  </section>
+  <script id="tree-data" type="application/json" set:html={payload} /><script>import '../../../scripts/tree.js';</script>
+</Base>

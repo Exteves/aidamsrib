@@ -1,0 +1,37 @@
+---
+import { allTrees } from '../../../../lib/genealogies.js';
+import { treeUrl } from '../../../lib/routes.js';
+export function getStaticPaths() { return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } })); }
+const { tree } = Astro.props;
+const { pessoas, relacoes, fontes, hipoteses, divergencias, arvore, tarefas, historico } = tree;
+import Base from '../../../layouts/Base.astro';
+import ResearchTask from '../../../components/ResearchTask.astro';
+import { reconciliationSummary } from '../../../lib/data.js';
+import { ancestorIds, concernsAncestors, rankTasks, isActive } from '../../../lib/research.js';
+const ancestors = ancestorIds(arvore.raiz, relacoes);
+const ordered = rankTasks(tarefas, ancestors);
+const activeCount = tarefas.filter(isActive).length;
+---
+<Base tree={tree} title="Próximas ações">
+  <div class="page-head">
+    <div><h1>Próximas ações</h1><p>Documentos a localizar, identidades a conferir e lacunas a investigar para avançar na árvore.</p><p><a href={treeUrl(tree.slug, 'reports/#documentos')}>Conferir registros disponíveis e planejar os documentos que faltam</a></p></div>
+    <dl class="figures" aria-label="Tarefas"><div><dt>Em aberto</dt><dd>{activeCount}</dd></div><div><dt>Registradas</dt><dd>{tarefas.length}</dd></div></dl>
+  </div>
+  <p class="muted">{activeCount} {activeCount === 1 ? 'tarefa em aberto' : 'tarefas em aberto'}. Primeiro aparecem as que envolvem a ascendência registrada da pessoa raiz, seguidas pela prioridade de pesquisa. Esses vínculos incluem relações de criação e hipóteses; não comprovam ascendência biológica.</p>
+  <form class="filter-fields" id="research-filters" role="search" aria-label="Filtrar tarefas" hidden>
+    <label class="field">Buscar pessoa, documento ou local<span class="search-control"><input type="search" name="query" placeholder="Ex.: Benedita, batismo, Bahia" /></span></label>
+    <label class="field">Prioridade<span class="select-control"><select name="priority"><option value="">Todas</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></span></label>
+    <label class="field">Situação<span class="select-control"><select name="status"><option value="ativas">Em aberto</option><option value="aberta">A fazer</option><option value="em_andamento">Em andamento</option><option value="bloqueada">Bloqueadas</option><option value="concluida">Concluídas</option><option value="cancelada">Canceladas</option><option value="todas">Todas</option></select></span></label>
+    <label class="check-field"><input type="checkbox" name="ancestorsOnly" /> Somente ascendência registrada</label>
+    <button type="reset">Limpar filtros</button>
+  </form>
+  <p id="research-count" class="field-status" role="status" aria-live="polite">{activeCount} {activeCount === 1 ? 'tarefa em aberto' : 'tarefas em aberto'} de {tarefas.length} {tarefas.length === 1 ? 'registrada' : 'registradas'}.</p>
+  <section class="research-list" aria-labelledby="research-list-title">
+    <h2 id="research-list-title" class="sr-only">Tarefas de investigação</h2>
+    {ordered.map((task) => <ResearchTask tree={tree} task={task} ancestor={concernsAncestors(task, ancestors)} />)}
+    <p id="research-empty" hidden={activeCount > 0}>Nenhuma tarefa para mostrar. Se houver filtros ativos, limpe-os para consultar outras ações.</p>
+  </section>
+  <noscript><p>As tarefas em aberto estão disponíveis acima. Ative JavaScript para filtrar e consultar as tarefas encerradas.</p></noscript>
+  <p class="research-disclaimer">Esta lista reflete a pesquisa salva no acervo local. Para atualizar o andamento, registre o resultado da investigação no repositório. Uma sugestão não confirma parentescos nem executa buscas, pedidos de certidão ou alterações no FamilySearch.</p>
+  <script>import '../../../scripts/research.js';</script>
+</Base>

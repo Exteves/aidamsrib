@@ -1,0 +1,17 @@
+[
+  {
+    "id": "h001",
+    "estado": "hipotese",
+    "descricao": "Manuel Moreira seria natural de Viseu, Portugal; a origem consta apenas do relato familiar.",
+    "pessoas": [
+      "p009"
+    ],
+    "acao": "Localizar o registro de entrada no Brasil antes de pesquisar em Portugal.",
+    "fontes": [
+      {
+        "id": "f001",
+        "localizador": "entrevista.md, Origens e migrações"
+      }
+    ]
+  }
+]

@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:26:14.912181+00:00",
+  "title": "Design System: AIdam’s Rib",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Prata (papel)",
+        "canonical": "oklch(96.6% 0.015 94)",
+        "tonalRamp": [
+          "oklch(15% 0.005 94)",
+          "oklch(25% 0.009 94)",
+          "oklch(35% 0.012 94)",
+          "oklch(48% 0.015 94)",
+          "oklch(60% 0.015 94)",
+          "oklch(72% 0.013 94)",
+          "oklch(84% 0.009 94)",
+          "oklch(95% 0.005 94)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Superfície",
+        "canonical": "oklch(99.4% 0.009 94)",
+        "tonalRamp": [
+          "oklch(15% 0.003 94)",
+          "oklch(25% 0.005 94)",
+          "oklch(35% 0.007 94)",
+          "oklch(48% 0.009 94)",
+          "oklch(60% 0.009 94)",
+          "oklch(72% 0.008 94)",
+          "oklch(84% 0.005 94)",
+          "oklch(95% 0.003 94)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "oklch(32.9% 0.035 166)",
+        "tonalRamp": [
+          "oklch(15% 0.013 166)",
+          "oklch(25% 0.020 166)",
+          "oklch(35% 0.028 166)",
+          "oklch(48% 0.035 166)",
+          "oklch(60% 0.035 166)",
+          "oklch(72% 0.031 166)",
+          "oklch(84% 0.021 166)",
+          "oklch(95% 0.013 166)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Tinta secundária",
+        "canonical": "oklch(47.8% 0.024 132)",
+        "tonalRamp": [
+          "oklch(15% 0.009 132)",
+          "oklch(25% 0.014 132)",
+          "oklch(35% 0.019 132)",
+          "oklch(48% 0.024 132)",
+          "oklch(60% 0.024 132)",
+          "oklch(72% 0.021 132)",
+          "oklch(84% 0.015 132)",
+          "oklch(95% 0.009 132)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "oklch(87.3% 0.022 113)",
+        "tonalRamp": [
+          "oklch(15% 0.008 113)",
+          "oklch(25% 0.013 113)",
+          "oklch(35% 0.018 113)",
+          "oklch(48% 0.022 113)",
+          "oklch(60% 0.022 113)",
+          "oklch(72% 0.019 113)",
+          "oklch(84% 0.013 113)",
+          "oklch(95% 0.008 113)"
+        ]
+      },
+      "field": {
+        "role": "primary",
+        "displayName": "Sinople (campo)",
+        "canonical": "oklch(33.6% 0.049 174)",
+        "tonalRamp": [
+          "oklch(15% 0.018 174)",
+          "oklch(25% 0.029 174)",
+          "oklch(35% 0.039 174)",
+          "oklch(48% 0.049 174)",
+          "oklch(60% 0.049 174)",
+          "oklch(72% 0.043 174)",
+          "oklch(84% 0.030 174)",
+          "oklch(95% 0.018 174)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Sinople (ação e links)",
+        "canonical": "oklch(33.6% 0.049 174)",
+        "tonalRamp": [
+          "oklch(15% 0.018 174)",
+          "oklch(25% 0.029 174)",
+          "oklch(35% 0.039 174)",
+          "oklch(48% 0.049 174)",
+          "oklch(60% 0.049 174)",
+          "oklch(72% 0.043 174)",
+          "oklch(84% 0.030 174)",
+          "oklch(95% 0.018 174)"
+        ]
+      },
+      "or": {
+        "role": "secondary",
+        "displayName": "Ouro (seleção)",
+        "canonical": "oklch(86.6% 0.125 93)",
+        "tonalRamp": [
+          "oklch(15% 0.045 93)",
+          "oklch(25% 0.073 93)",
+          "oklch(35% 0.101 93)",
+          "oklch(48% 0.125 93)",
+          "oklch(60% 0.125 93)",
+          "oklch(72% 0.109 93)",
+          "oklch(84% 0.076 93)",
+          "oklch(95% 0.045 93)"
+        ]
+      },
+      "gules": {
+        "role": "tertiary",
+        "displayName": "Goles (dúvida)",
+        "canonical": "oklch(41.2% 0.104 18)",
+        "tonalRamp": [
+          "oklch(15% 0.038 18)",
+          "oklch(25% 0.061 18)",
+          "oklch(35% 0.084 18)",
+          "oklch(48% 0.104 18)",
+          "oklch(60% 0.104 18)",
+          "oklch(72% 0.091 18)",
+          "oklch(84% 0.063 18)",
+          "oklch(95% 0.038 18)"
+        ]
+      },
+      "brass": {
+        "role": "secondary",
+        "displayName": "Latão (filetes)",
+        "canonical": "oklch(69.7% 0.091 87)",
+        "tonalRamp": [
+          "oklch(15% 0.033 87)",
+          "oklch(25% 0.053 87)",
+          "oklch(35% 0.073 87)",
+          "oklch(48% 0.091 87)",
+          "oklch(60% 0.091 87)",
+          "oklch(72% 0.079 87)",
+          "oklch(84% 0.055 87)",
+          "oklch(95% 0.033 87)"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Ouro escuro (foco)",
+        "canonical": "oklch(50.0% 0.100 81)",
+        "tonalRamp": [
+          "oklch(15% 0.036 81)",
+          "oklch(25% 0.058 81)",
+          "oklch(35% 0.081 81)",
+          "oklch(48% 0.100 81)",
+          "oklch(60% 0.100 81)",
+          "oklch(72% 0.087 81)",
+          "oklch(84% 0.061 81)",
+          "oklch(95% 0.036 81)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "H1 de cada página."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "H2 de seção."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "H3 e nomes nos registros."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Números reais do registro, algarismos tabulares."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "micro",
+        "value": "120ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Cor e borda dos controles."
+      },
+      {
+        "name": "short",
+        "value": "220ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Rotação do indicador do seletor e da área de envio."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition: none",
+        "purpose": "Movimento reduzido: estados mudam sem transição; o gráfico desliga o amortecimento da câmera."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "explorer-stack",
+        "value": "75rem"
+      },
+      {
+        "name": "columns-stack",
+        "value": "60rem"
+      },
+      {
+        "name": "tables-restack",
+        "value": "40rem"
+      },
+      {
+        "name": "catalog-text",
+        "value": "20em + 32em (flex basis em em)"
+      },
+      {
+        "name": "toolbar-container",
+        "value": "65rem / 43rem / 18rem (container)"
+      },
+      {
+        "name": "touch-targets",
+        "value": "(pointer: coarse)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Ação comum: superfície clara, borda de campo, 44px.",
+      "html": "<button class=\"ds-btn\">Limpar busca</button>",
+      "css": ".ds-btn { font: 600 1.0625rem/1.6 \"Source Sans 3\", system-ui, sans-serif; min-height: 44px; padding: 8px 16px; color: var(--color-ink); background: var(--color-surface); border: 1px solid var(--color-edge); border-radius: 3px; cursor: pointer; transition: background-color 120ms cubic-bezier(0.16,1,0.3,1), border-color 120ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover { background: var(--color-hover); border-color: var(--color-accent); } .ds-btn:active, .ds-btn[aria-pressed=true] { background: var(--color-or); color: var(--color-accent); border-color: var(--color-or); } .ds-btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }"
+    },
+    {
+      "name": "Ação principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A única ação principal da tela, em sinople.",
+      "html": "<button class=\"ds-btn-primary\">Ler pessoa</button>",
+      "css": ".ds-btn-primary { font: 600 1.0625rem/1.6 \"Source Sans 3\", system-ui, sans-serif; min-height: 44px; padding: 8px 16px; color: var(--color-accent-ink); background: var(--color-accent); border: 1px solid var(--color-accent); border-radius: 3px; cursor: pointer; } .ds-btn-primary:hover { background: var(--color-accent-hover); } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }"
+    },
+    {
+      "name": "Etiquetas de evidência",
+      "kind": "chip",
+      "refersTo": "badge-documentado",
+      "description": "Documentado, relato e hipótese: a palavra primeiro, a cor repete.",
+      "html": "<span class=\"ds-badge ds-doc\">documentado</span> <span class=\"ds-badge ds-rel\">relato</span> <span class=\"ds-badge ds-hyp\">hipotese</span>",
+      "css": ".ds-badge { font: 500 0.8125rem/1.5 \"Source Sans 3\", system-ui, sans-serif; padding: 2px 8px; border: 1px solid; border-radius: 3px; } .ds-doc { background: var(--color-doc-bg); color: var(--color-accent); border-color: var(--color-doc-edge); } .ds-rel { background: var(--color-rel-bg); color: var(--color-rel-ink); border-color: var(--color-rel-edge); } .ds-hyp { background: var(--color-hyp-bg); color: var(--color-gules); border-color: var(--color-hyp-edge); }"
+    },
+    {
+      "name": "Barra do site",
+      "kind": "nav",
+      "refersTo": "site-bar",
+      "description": "Sinople com a marca, o seletor de genealogia e as abas; filete duplo de latão embaixo.",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-brand\" href=\"#\">AIdam’s Rib</a><nav class=\"ds-tabs\"><a href=\"#\" aria-current=\"page\">Árvore</a><a href=\"#\">Pessoas</a><a href=\"#\">Fontes</a></nav></header>",
+      "css": ".ds-bar { background: var(--color-field); color: var(--color-on-field); padding: 12px 24px 0; border-bottom: 3px double var(--color-brass); font-family: \"Source Sans 3\", system-ui, sans-serif; } .ds-brand { color: var(--color-on-field); font: 600 1.75rem/1.1 \"Source Sans 3\", system-ui, sans-serif; letter-spacing: -0.035em; text-decoration: none; } .ds-tabs { display: flex; gap: 24px; font-size: 0.9375rem; } .ds-tabs a { color: var(--color-on-field); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; border-bottom: 2px solid transparent; } .ds-tabs a:hover { color: var(--color-or); } .ds-tabs a[aria-current=page] { color: var(--color-or); border-bottom-color: var(--color-or); } .ds-tabs a:focus-visible { outline: 3px solid var(--color-or); outline-offset: 4px; }"
+    },
+    {
+      "name": "Livro de registro",
+      "kind": "custom",
+      "refersTo": "register",
+      "description": "Linhas com filete, nome em destaque, estado e identificador; aberto pelo filete duplo de latão.",
+      "html": "<ul class=\"ds-register\"><li><a href=\"#\">Paulo Moreira</a><span>Belo Horizonte, MG, Brasil (documentado)</span><span class=\"ds-id\">p002</span></li><li><a href=\"#\">Teresa Andrade</a><span>Salvador, BA, Brasil (relato)</span><span class=\"ds-id\">p003</span></li></ul>",
+      "css": ".ds-register { list-style: none; margin: 0; padding: 0; border-top: 3px double var(--color-brass); font-family: \"Source Sans 3\", system-ui, sans-serif; } .ds-register li { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1.2fr) 4.5rem; gap: 4px 24px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--color-rule); } .ds-register a { color: var(--color-accent); font-size: 1.25rem; font-weight: 500; text-underline-offset: .23em; } .ds-register a:hover { color: var(--color-gules); } .ds-register span { color: var(--color-muted); font-size: 0.9375rem; } .ds-id { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.8125rem; }"
+    },
+    {
+      "name": "Números do registro",
+      "kind": "custom",
+      "refersTo": "figures",
+      "description": "Contagens reais à direita do título da página, separadas por filetes verticais.",
+      "html": "<dl class=\"ds-figures\"><div><dt>Pessoas</dt><dd>14</dd></div><div><dt>Relações</dt><dd>16</dd></div><div><dt>Fontes</dt><dd>4</dd></div></dl>",
+      "css": ".ds-figures { display: flex; margin: 0; font-family: \"Source Sans 3\", system-ui, sans-serif; } .ds-figures div { padding: 0 24px; border-left: 1px solid var(--color-rule); } .ds-figures div:first-child { padding-left: 0; border-left: 0; } .ds-figures dt { color: var(--color-muted); font-size: 0.8125rem; } .ds-figures dd { margin: 0; color: var(--color-accent); font-size: 1.8rem; line-height: 1.15; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "overview": "A linguagem existente combina títulos editoriais, leitura documental e navegação de acervo. A hierarquia vem de tipografia, espaço e divisórias; os documentos e suas incertezas continuam centrais. Este registro descreve o código compartilhado em `site/`, sem propor uma identidade nova.",
+    "keyCharacteristics": [
+      "Source Sans 3 em todos os títulos, textos e controles.",
+      "Papel claro com estrutura verde escura e acentos amarelos e vermelhos.",
+      "Listas abertas, divisórias discretas e navegação textual.",
+      "Leitura heráldica da paleta: sinople (verde) é o campo, ouro marca a seleção, goles (vermelho) marca a dúvida, prata (marfim) é o papel e o latão traça os filetes."
+    ],
+    "rules": [
+      {
+        "name": "The Reading Rule",
+        "body": "Use Source Sans 3 em títulos, corpo, controles e informação documental; estabeleça hierarquia por peso, tamanho e espaço.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** reutilizar o layout compartilhado e os tokens existentes para novas páginas.",
+      "**Do** manter fontes locais, foco visível e redução de movimento.",
+      "**Do** distinguir evidências, relatos e hipóteses também por texto."
+    ],
+    "donts": [
+      "**Don't** substituir links documentais por informação disponível apenas no gráfico.",
+      "**Don't** introduzir uma fonte diferente por página ou transformar o seletor de genealogias em formulário sem necessidade funcional."
+    ]
+  }
+}

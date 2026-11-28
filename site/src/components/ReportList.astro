@@ -1,0 +1,9 @@
+---
+import ReportEntry from './ReportEntry.astro';
+const { tree, rows, kind, label, initial = 6 } = Astro.props;
+---
+<div class="report-list" data-report-list>
+  {rows.slice(0, initial).map((row) => <ReportEntry tree={tree} row={row} kind={kind} />)}
+  {rows.length > initial && <details class="report-more" data-report-more><summary>Ver {label} restantes ({rows.length - initial})</summary>{rows.slice(initial).map((row) => <ReportEntry tree={tree} row={row} kind={kind} />)}</details>}
+  <p data-report-empty hidden={rows.length > 0}>Nenhum item nesta lista para o escopo e a busca selecionados.</p>
+</div>

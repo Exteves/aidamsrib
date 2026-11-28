@@ -1,0 +1,28 @@
+{
+  "name": "aidams-rib-site",
+  "private": true,
+  "license": "SEE LICENSE IN ../LICENSE",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build",
+    "preview": "node scripts/preview.mjs",
+    "test": "node --test tests/*.test.js",
+    "lint": "eslint .",
+    "update:astro": "npm install --save-exact astro@latest",
+    "evidence:generate": "node scripts/generate-evidence.mjs",
+    "validate:data": "node scripts/validate-data.mjs",
+    "prebuild": "npm run validate:data"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "5.3.1",
+    "astro": "7.4.13",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.14.0",
+    "globals": "17.14.0",
+    "sharp": "0.35.5"
+  }
+}

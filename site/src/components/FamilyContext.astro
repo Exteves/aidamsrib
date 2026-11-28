@@ -1,0 +1,15 @@
+---
+import { connectionsFor } from '../lib/tree-navigation.js';
+import { profileUrl } from '../lib/model.js';
+const { tree } = Astro.props;
+const records = connectionsFor(tree.arvore.raiz, tree.relacoes);
+---
+<details class="family-context" id="family-context" open>
+  <summary>Família da pessoa central <span>Explorar vínculos por texto e teclado</span></summary>
+  <p class="muted" id="family-context-name">{tree.pessoas.find((person) => person.id === tree.arvore.raiz)?.nome.valor}</p>
+  <ul id="family-connections">{records.map(({ id, relation, role }) => <li>
+    <div><span class="connection-role">{role}</span><button type="button" disabled data-person-id={id} data-relation-id={relation.id} aria-controls="pessoa-painel" aria-pressed="false">{tree.pessoas.find((person) => person.id === id)?.nome.valor ?? id}</button><small>{relation.estado}{relation.natureza ? `, ${relation.natureza}` : ''}</small></div>
+    <a href={profileUrl(id, tree.slug)}>Ver perfil<span class="sr-only"> de {tree.pessoas.find((person) => person.id === id)?.nome.valor ?? id}</span></a>
+  </li>)}</ul>
+  <p id="family-context-empty" hidden={records.length > 0}>Nenhum vínculo registrado para esta pessoa. Consulte o perfil para acompanhar a pesquisa.</p>
+</details>

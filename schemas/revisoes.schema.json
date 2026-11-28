@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Exteves/aidams-rib/schemas/revisoes.schema.json",
+  "title": "Revisões autorizadas",
+  "description": "data/revisoes.json: correções autorizadas pelo usuário, com estado anterior e motivo.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "data",
+      "motivo",
+      "antes"
+    ],
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/id"
+      },
+      "data": {
+        "$ref": "#/$defs/texto"
+      },
+      "motivo": {
+        "$ref": "#/$defs/texto"
+      },
+      "antes": {
+        "type": "object"
+      },
+      "apos": {
+        "type": "object"
+      },
+      "fontes": {
+        "$ref": "#/$defs/fontes"
+      }
+    }
+  },
+  "$defs": {
+    "fontes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/referencia"
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "referencia": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            },
+            "localizador": {
+              "type": "string"
+            },
+            "pagina_pdf": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    },
+    "texto": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

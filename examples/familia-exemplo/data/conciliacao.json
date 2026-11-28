@@ -1,0 +1,136 @@
+{
+  "versao": 1,
+  "correspondencias": [
+    {
+      "id": "fs-p001",
+      "pessoa": "p001",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p002",
+      "pessoa": "p002",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p003",
+      "pessoa": "p003",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p004",
+      "pessoa": "p004",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p005",
+      "pessoa": "p005",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p006",
+      "pessoa": "p006",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p007",
+      "pessoa": "p007",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p008",
+      "pessoa": "p008",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p009",
+      "pessoa": "p009",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p010",
+      "pessoa": "p010",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p011",
+      "pessoa": "p011",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p012",
+      "pessoa": "p012",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p013",
+      "pessoa": "p013",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    },
+    {
+      "id": "fs-p014",
+      "pessoa": "p014",
+      "ids_familysearch": [],
+      "identidade": "nao_avaliada",
+      "fontes": []
+    }
+  ],
+  "divergencias": [
+    {
+      "id": "d001",
+      "pessoa": "p005",
+      "campo": "nascimento.data",
+      "atual": "1930",
+      "importado": "c. 1931",
+      "decisao": "A família relata 1930, mas a idade de 25 anos no casamento de 02/06/1956 indica nascimento entre 06/1930 e 06/1931. Manter 1930 como relato até obter o registro de nascimento.",
+      "estado": "aberta",
+      "proximo_passo": "Pedir a certidão de nascimento de Joaquim em Juiz de Fora.",
+      "fontes": [
+        {
+          "id": "f001",
+          "localizador": "entrevista.md, Pais e avós"
+        },
+        {
+          "id": "f003",
+          "localizador": "certidão, livro B-7, fl. 120, termo 2.031"
+        }
+      ],
+      "situacao": {
+        "identidade": "nao_avaliada",
+        "evidencia": "nao_avaliada",
+        "pesquisa": "aberta",
+        "sincronizacao": "nao_verificada"
+      }
+    }
+  ],
+  "cobertura": {
+    "descricao": "Exemplo fictício: nenhuma consulta ao FamilySearch foi feita.",
+    "consulta_historica": null,
+    "perfis_na_consulta_historica": null
+  }
+}

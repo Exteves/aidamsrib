@@ -1,0 +1,5 @@
+---
+const { rows, field, title } = Astro.props;
+const max = Math.max(1, ...rows.map((row) => row.quantidade));
+---
+<figure class="report-bars"><figcaption>{title}</figcaption>{rows.length ? <ul>{rows.map((row) => <li><div><span>{row[field]}</span><strong>{row.quantidade} {row.quantidade === 1 ? 'evento' : 'eventos'}</strong></div><span class="report-bar-track" aria-hidden="true"><span style={`width:${row.quantidade / max * 100}%`}></span></span></li>)}</ul> : <p>Não há eventos suficientes para esta distribuição.</p>}</figure>
