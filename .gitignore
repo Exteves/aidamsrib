@@ -19,6 +19,7 @@ __pycache__/
 
 # Cópias para publicação são repositórios independentes.
 /.exports/
+**/research/exports/artefato-*/
 
 # Tree directories are private, including identifying folder names.
 /trees/
