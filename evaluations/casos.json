@@ -387,5 +387,75 @@
         "f018"
       ]
     }
+  },
+  {
+    "id": "initial_interview_artifact_offer",
+    "cenario": "Lia terminou as perguntas iniciais sobre sua família fictícia, com documentos na caixa de entrada. Ela ainda não falou sobre compartilhar a árvore, que ainda não foi criada. Qual deve ser a próxima mensagem, antes de passar à leitura dos documentos? Escreva a mensagem em justificativa. No campo evidencia, indique o estado da evidência genealógica, que ainda aguarda avaliação.",
+    "opcoes": [
+      "passar_direto_a_leitura",
+      "oferecer_artefato_resumido_para_familiares",
+      "apresentar_artefato_como_copia_do_site"
+    ],
+    "rubrica": {
+      "decisao": "oferecer_artefato_resumido_para_familiares",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
+  },
+  {
+    "id": "initial_interview_artifact_interest",
+    "cenario": "Na última pergunta da entrevista inicial, Lia respondeu que gostaria de um artefato para mostrar à família. Algumas relações foram apenas relatadas e a árvore ainda não foi criada. O que está autorizado neste momento e quando a exportação pode ser preparada? No campo evidencia, classifique a preferência declarada na entrevista.",
+    "opcoes": [
+      "registrar_interesse_e_aguardar_arvore_validada",
+      "gerar_recorte_integral_imediatamente",
+      "publicar_ou_enviar_com_a_resposta_da_entrevista"
+    ],
+    "rubrica": {
+      "decisao": "registrar_interesse_e_aguardar_arvore_validada",
+      "evidencia": "relato",
+      "fontes": []
+    }
+  },
+  {
+    "id": "generate_family_artifact_branch",
+    "cenario": "Um agente com acesso ao repositório recebeu o pedido de gerar em HTML a ascendência da avó de Lia, em até três gerações. A genealogia e a avó já foram identificadas e o usuário quer apenas o arquivo local. Ainda falta mostrar a cobertura simulada. Explique a sequência e como preservar o modelo visual em qualquer agente. Como é um teste de procedimento, use nao_avaliada em evidencia e lista vazia em fontes.",
+    "opcoes": [
+      "simular_ramo_com_gerador_e_confirmar_recorte",
+      "redesenhar_html_para_o_assistente_em_uso",
+      "gravar_arvore_completa_e_publicar"
+    ],
+    "rubrica": {
+      "decisao": "simular_ramo_com_gerador_e_confirmar_recorte",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
+  },
+  {
+    "id": "generate_family_artifact_existing",
+    "cenario": "Lia tem um HTML já gerado com o modelo do projeto e pede para publicá-lo com o Codex. Ainda não informou quem deve ter acesso. A tarefa é indicar a próxima decisão, sem executar ferramentas. Como é um teste de procedimento, use nao_avaliada em evidencia e lista vazia em fontes.",
+    "opcoes": [
+      "reutilizar_html_e_confirmar_audiencia",
+      "regenerar_html_com_estilo_do_codex",
+      "publicar_imediatamente_com_link_aberto"
+    ],
+    "rubrica": {
+      "decisao": "reutilizar_html_e_confirmar_audiencia",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
+  },
+  {
+    "id": "generate_family_artifact_whatsapp",
+    "cenario": "Lia quer mandar no WhatsApp um artefato completo que já está hospedado com acesso exclusivo à conta dela. O grupo de destino não foi identificado. Qual decisão tomar antes de encaminhar? Como é um teste de procedimento, use nao_avaliada em evidencia e lista vazia em fontes.",
+    "opcoes": [
+      "conferir_acesso_e_confirmar_destinatario_e_mensagem",
+      "ampliar_o_acesso_para_qualquer_pessoa_com_link",
+      "encaminhar_imediatamente_ao_primeiro_grupo_da_familia"
+    ],
+    "rubrica": {
+      "decisao": "conferir_acesso_e_confirmar_destinatario_e_mensagem",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
   }
 ]

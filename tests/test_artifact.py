@@ -4,10 +4,30 @@ import unittest
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from artifact import render, whatsapp
+from artifact import branch_ids, render, whatsapp
 
 
 class ArtifactTests(unittest.TestCase):
+  def test_ramo_reune_filiacoes_alternativas_sem_incluir_pessoas_apenas_por_uniao(self):
+    data = {
+      'pessoas': [{'id': f'p{i:03}'} for i in range(1, 7)],
+      'relacoes': [
+        {'tipo': 'filiacao', 'filho': 'p002', 'progenitor': 'p004', 'estado': 'documentado'},
+        {'tipo': 'filiacao', 'filho': 'p001', 'progenitor': 'p002', 'estado': 'documentado'},
+        {'tipo': 'filiacao', 'filho': 'p001', 'progenitor': 'p003', 'estado': 'hipotese'},
+        {'tipo': 'filiacao', 'filho': 'p003', 'progenitor': 'p004', 'estado': 'relato'},
+        {'tipo': 'casamento', 'pessoas': ['p002', 'p005']},
+        {'tipo': 'filiacao', 'filho': 'p006', 'progenitor': 'p001', 'estado': 'documentado'},
+      ],
+    }
+    self.assertEqual(branch_ids(data, 'p001'), ['p001', 'p002', 'p003', 'p004'])
+    self.assertEqual(branch_ids(data, 'p001', 2), ['p001', 'p002', 'p003'])
+    self.assertEqual(branch_ids(data, 'p003', 1), ['p003'])
+    with self.assertRaisesRegex(ValueError, 'Pessoa inexistente'):
+      branch_ids(data, 'p007')
+    with self.assertRaisesRegex(ValueError, 'inteiro positivo'):
+      branch_ids(data, 'p001', 0)
+
   def test_recorte_preserva_fontes_e_oculta_pessoas_e_dados_fora_do_escopo(self):
     data = {
       'pessoas': [

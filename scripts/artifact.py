@@ -1,6 +1,8 @@
 """Gera HTML de uma genealogia e prepara uma mensagem com o link hospedado."""
 
 import argparse
+from base64 import b64encode
+from collections import deque
 from hashlib import sha256
 from html import escape
 from ipaddress import ip_address
@@ -12,7 +14,8 @@ import sys
 
 import genealogia as g
 
-TEMPLATE = Path(__file__).resolve().parents[1] / 'site/artifact/index.html'
+SITE = Path(__file__).resolve().parents[1] / 'site'
+TEMPLATE = SITE / 'artifact/index.html'
 EVIDENCE = {
   'documentado': 'Documentado', 'relato': 'Relato',
   'hipotese': 'Hipótese', 'nao_avaliada': 'Não avaliado',
@@ -27,6 +30,12 @@ def fact(value):
   return value if isinstance(value, dict) else {'valor': value}
 
 
+def display_date(value):
+  if isinstance(value, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', value):
+    return '/'.join(reversed(value.split('-')))
+  return value
+
+
 def source_links(refs, cited):
   links = []
   for ref in refs or []:
@@ -37,20 +46,26 @@ def source_links(refs, cited):
     cited.add(sid)
     text = f'Fonte {sid}' + (f' ({locator})' if locator else '')
     links.append(f'<a href="#fonte-{html(sid)}">{html(text)}</a>')
-  return ' · '.join(links)
+  return ' '.join(links)
 
 
 def annotation(record, cited):
   state = EVIDENCE.get(record.get('estado'), 'Não avaliado')
   links = source_links(record.get('fontes'), cited)
-  return f'<small>{state}' + (f' · {links}' if links else '') + '</small>'
+  return f'<small class="evidence">{state}' + (f' <span>{links}</span>' if links else '') + '</small>'
 
 
-def item(label, value, cited):
+def item(label, value, cited, date=False):
   record = fact(value)
-  if record.get('valor') in (None, ''):
+  content = record.get('valor')
+  if content in (None, ''):
     return ''
-  return f'<li>{html(label)}: {html(record["valor"])}{annotation(record, cited)}</li>'
+  if date:
+    content = display_date(content)
+  return (
+    f'<li><span class="fact-label">{html(label)}</span>'
+    f'<span class="fact-value">{html(content)}</span>{annotation(record, cited)}</li>'
+  )
 
 
 def render(data, ids, title):
@@ -59,6 +74,8 @@ def render(data, ids, title):
   if unknown:
     raise ValueError('Pessoas inexistentes: ' + ', '.join(sorted(unknown)))
   people = {pid: all_people[pid] for pid in dict.fromkeys(ids)}
+  if not people:
+    raise ValueError('Escolha ao menos uma pessoa para o recorte.')
   names = {pid: fact(person['nome'])['valor'] for pid, person in people.items()}
   cited = set()
   connections = {pid: {'Pais': [], 'Filhos': [], 'Uniões': []} for pid in people}
@@ -75,33 +92,49 @@ def render(data, ids, title):
         for pid in members:
           connections[pid]['Uniões'].extend((other, relation) for other in members if other != pid)
 
-  def person_link(pid, parent=False):
-    marker = ' data-parent' if parent else ''
+  def person_link(pid, parent=None):
+    marker = ''
+    if parent is not None:
+      evidence = parent.get('estado')
+      state = evidence if evidence in EVIDENCE else 'nao_avaliada'
+      role = {'pai': 0, 'mae': 1}.get(parent.get('papel'), 2)
+      marker = f' data-parent data-evidence="{state}" data-role="{role}"'
     return f'<a href="#{html(pid)}"{marker}>{html(names[pid])}</a>'
 
   profiles = []
   for pid, person in people.items():
     birth = person.get('nascimento') or {}
-    facts = item('Nascimento', birth.get('data'), cited) + item('Local de nascimento', birth.get('local'), cited)
+    birth_date = display_date(fact(birth.get('data')).get('valor'))
+    birth_place = fact(birth.get('local')).get('valor')
+    birth_summary = f'Nasc. {birth_date}' if birth_date else birth_place or ''
+    facts = item('Nascimento', birth.get('data'), cited, date=True)
+    facts += item('Local de nascimento', birth.get('local'), cited)
     for event in person.get('eventos', []):
       label = event['tipo'].replace('_', ' ').capitalize()
       for key, prefix in [('data', label), ('local', f'{label} (local)')]:
         if event.get(key):
           field = {'estado': event.get('estado'), 'fontes': event.get('fontes'), **fact(event[key])}
-          facts += item(prefix, field, cited)
+          facts += item(prefix, field, cited, date=key == 'data')
     groups = []
     for heading, relations in connections[pid].items():
       rows = []
       for other, relation in relations:
         nature = relation.get('natureza')
         role = {'pai': 'Pai', 'mae': 'Mãe'}.get(relation.get('papel')) if heading == 'Pais' else None
-        detail = ' · '.join(html(field) for field in (role, nature) if field)
-        rows.append(f'<li>{person_link(other, parent=heading == "Pais")}{f"<small>{detail}</small>" if detail else ""}{annotation(relation, cited)}</li>')
+        detail = ', '.join(html(field) for field in (role, nature) if field)
+        rows.append(
+          f'<li>{person_link(other, parent=relation if heading == "Pais" else None)}'
+          f'{f"<small>{detail}</small>" if detail else ""}{annotation(relation, cited)}</li>'
+        )
       if rows:
-        groups.append(f'<section><h3>{heading}</h3><ul>{"".join(rows)}</ul></section>')
-    facts_html = f'<ul>{facts}</ul>' if facts else ''
+        groups.append(f'<section><h4>{heading}</h4><ul>{"".join(rows)}</ul></section>')
+    facts_html = f'<ul class="facts">{facts}</ul>' if facts else ''
     groups_html = f'<div class="connections">{"".join(groups)}</div>' if groups else '<p>Sem vínculos neste recorte.</p>'
-    profiles.append(f'<article id="{html(pid)}"><h2>{html(names[pid])}</h2>{annotation(fact(person["nome"]), cited)}{facts_html}<div data-ancestry></div>{groups_html}</article>')
+    profiles.append(
+      f'<article class="profile" id="{html(pid)}" data-birth="{html(birth_summary)}"><div class="profile-body">'
+      f'<div><h3 tabindex="-1">{html(names[pid])}</h3>{annotation(fact(person["nome"]), cited)}{facts_html}</div>'
+      f'{groups_html}</div></article>'
+    )
 
   bibliography = {entry['id']: entry for entry in data['fontes']}
   rows = []
@@ -111,10 +144,18 @@ def render(data, ids, title):
       raise ValueError(f'Fonte referenciada inexistente: {sid}')
     label = entry.get('titulo') or entry.get('tipo') or sid
     rows.append(f'<li id="fonte-{html(sid)}">{html(label)} <small>{html(sid)}</small></li>')
-  scope = f'{len(people)} pessoas neste recorte. As referências identificam as evidências citadas.'
   result = Template(TEMPLATE.read_text(encoding='utf-8')).substitute(
-    title=html(title), scope=html(scope), index=''.join(f'<li>{person_link(pid)}</li>' for pid in people),
-    profiles=''.join(profiles), sources=f'<ol>{"".join(rows)}</ol>' if rows else '<p>Sem fontes citadas neste recorte.</p>',
+    title=html(title), root_name=html(names[next(iter(people))]),
+    people_count=len(people), people_label='pessoa' if len(people) == 1 else 'pessoas',
+    source_count=len(rows), source_label='fonte citada' if len(rows) == 1 else 'fontes citadas',
+    index=''.join(f'<li>{person_link(pid)}</li>' for pid in sorted(people, key=lambda pid: names[pid].casefold())),
+    profiles=''.join(profiles),
+    sources=f'<ol class="source-list">{"".join(rows)}</ol>' if rows else '<p>Sem fontes citadas neste recorte.</p>',
+    mark=b64encode((SITE / 'public/brand/aidams-rib-symbol-or.svg').read_bytes()).decode('ascii'),
+    font=b64encode(TEMPLATE.with_name('source-sans-3.woff2').read_bytes()).decode('ascii'),
+    styles=TEMPLATE.with_name('artifact.css').read_text(encoding='utf-8'),
+    script=TEMPLATE.with_name('artifact.js').read_text(encoding='utf-8'),
+    font_license=(SITE / 'public/fonts/source-sans-3-OFL.txt').read_text(encoding='utf-8'),
   )
   return result, len(people), len(rows)
 
@@ -140,6 +181,32 @@ def whatsapp(url, phone=None):
   return message, f'https://wa.me/{number}?' + urlencode({'text': message}, quote_via=quote)
 
 
+def branch_ids(data, root_id, generations=None):
+  """Select registered ancestors, retaining alternative filiation paths."""
+  if not any(person['id'] == root_id for person in data['pessoas']):
+    raise ValueError(f'Pessoa inexistente para o ramo: {root_id}')
+  if generations is not None and generations < 1:
+    raise ValueError('--geracoes deve ser um inteiro positivo que inclui a pessoa inicial.')
+
+  parents = {}
+  for relation in data['relacoes']:
+    if relation['tipo'] == 'filiacao':
+      parents.setdefault(relation['filho'], []).append(relation['progenitor'])
+
+  selected = {root_id: 1}
+  pending = deque([root_id])
+  while pending:
+    child = pending.popleft()
+    generation = selected[child]
+    if generation == generations:
+      continue
+    for parent in parents.get(child, ()):
+      if parent not in selected:
+        selected[parent] = generation + 1
+        pending.append(parent)
+  return list(selected)
+
+
 def main(argv=None):
   parser = argparse.ArgumentParser(description=__doc__)
   commands = parser.add_subparsers(dest='command', required=True)
@@ -147,7 +214,9 @@ def main(argv=None):
   generate.add_argument('--arvore', type=Path, required=True)
   scope = generate.add_mutually_exclusive_group(required=True)
   scope.add_argument('--pessoa', action='append', help='ID de uma pessoa do recorte. Pode repetir.')
+  scope.add_argument('--ramo', help='ID da pessoa inicial de um ramo ascendente.')
   scope.add_argument('--toda-arvore', action='store_true')
+  generate.add_argument('--geracoes', type=int, help='Limite de gerações do ramo, incluindo a pessoa inicial. O padrão é todas.')
   generate.add_argument('--titulo', default='Árvore genealógica')
   generate.add_argument('--gravar', action='store_true')
   share = commands.add_parser('whatsapp', help='Prepara o texto e o link para abrir a conversa')
@@ -159,6 +228,8 @@ def main(argv=None):
       message, chat = whatsapp(args.url, args.telefone)
       print(f'{message}\n\nAbrir conversa: {chat}')
       return 0
+    if args.geracoes is not None and args.ramo is None:
+      raise ValueError('--geracoes só pode ser usado com --ramo.')
     root = args.arvore.resolve()
     data = g.read_tree(root)
     g.validate(data, root)
@@ -166,12 +237,19 @@ def main(argv=None):
     if args.toda_arvore:
       root_id = data['arvore']['raiz']
       ids = [root_id, *(p['id'] for p in data['pessoas'] if p['id'] != root_id)]
+    elif args.ramo is not None:
+      ids = branch_ids(data, args.ramo, args.geracoes)
     result, people, sources = render(data, ids, args.titulo)
     version = sha256(result.encode('utf-8')).hexdigest()[:16]
     output = root / 'research' / 'exports' / f'artifact-{version}' / 'dist' / 'index.html'
     if args.gravar:
       g.atomic(output, result.encode('utf-8'))
-    print(f'{"Artefato gravado" if args.gravar else "Simulação"} — {people} pessoas, {sources} fontes.\n{output}')
+    people_label = 'pessoa' if people == 1 else 'pessoas'
+    sources_label = 'fonte' if sources == 1 else 'fontes'
+    print(
+      f'{"Artefato gravado" if args.gravar else "Simulação"} — '
+      f'{people} {people_label}, {sources} {sources_label}.\n{output}'
+    )
     return 0
   except (ValueError, KeyError, OSError) as exc:
     print(f'Erro: {exc}', file=sys.stderr)

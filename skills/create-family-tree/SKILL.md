@@ -22,6 +22,12 @@ Cubra, no mínimo, nesta ordem flexível e sem repetir o que já foi dito:
 5. **Documentos:** o que há em `inbox/` (cite o inventário) e o que ainda está com outros parentes ou em outros lugares.
 6. **Contas nos portais:** se o usuário tem conta no FamilySearch (obrigatória para iniciar a pesquisa) e no Registro Civil (recomendada), e se já mantém perfis da família no FamilySearch. Se faltar a conta do FamilySearch, oriente a criação gratuita antes das buscas; a entrevista e a leitura dos documentos locais podem continuar. O login é sempre feito pelo usuário no navegador.
 
+**Fechamento da entrevista inicial.** Depois das perguntas iniciais de ambos os caminhos, ofereça o artefato em uma mensagem própria, caso o usuário ainda não tenha manifestado sua preferência:
+
+> Você gostaria de gerar uma árvore interativa para compartilhar com seus familiares? É uma versão resumida, com o diagrama, os perfis e referências às fontes do recorte. Os documentos originais, os recortes de evidências, as tarefas e os relatórios ficam no site local.
+
+Se houver interesse, registre a preferência e use [Gerar artefato genealógico](../generate-family-artifact/SKILL.md) quando a árvore estiver criada e os dados a incluir estiverem aprovados. Se a pessoa recusar ou preferir deixar para depois, prossiga com a genealogia.
+
 Registre as respostas em `entrevista.md` como relatos, com informante e data, assim que a genealogia for criada; até lá, mantenha-as na conversa. Em seguida:
 
 - **Com documentos em `inbox/`:** siga [Começar pelos documentos](#começar-pelos-documentos).

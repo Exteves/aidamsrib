@@ -1,12 +1,13 @@
 # Artefatos de genealogia
 
-O artefato é uma árvore navegável em HTML com perfis, fatos, vínculos e referências às fontes do recorte. O arquivo funciona sozinho, inclusive offline. A aplicação Astro em `site/` continua disponível para a pesquisa local.
+O artefato abre em um diagrama de ascendência com cartões por geração e linhas de evidência. Cada cartão abre o perfil correspondente, com fatos, vínculos e referências às fontes. Todas as exportações usam o mesmo modelo do projeto e funcionam offline em um HTML. A aplicação Astro em `site/` serve à pesquisa local.
 
 ## Preparar o recorte
 
-1. Identifique a genealogia e as pessoas que o usuário quer incluir. Simule com `npm run artefato -- gerar --arvore trees/<id> --pessoa <id>` e repita `--pessoa` conforme o recorte. Para exportar a genealogia inteira, use `--toda-arvore`. Use `--titulo` se o usuário indicar um título.
-2. Apresente a cobertura e obtenha confirmação para gravar. Rode o mesmo comando com `--gravar`. O arquivo fica em `research/exports/artifact-<versão>/dist/index.html`, dentro da genealogia. Revise o HTML resultante, inclusive os títulos das fontes e os localizadores, pois também podem identificar pessoas.
-3. O exportador preserva o estado da evidência e apresenta filiações e uniões entre pessoas selecionadas. As referências mostram títulos e localizadores. Originais, recortes, caminhos locais, URLs de fontes, notas de pesquisa e sessões ficam no acervo. Obtenha autorização para a audiência pretendida antes de publicar dados de pessoas vivas.
+1. Identifique a genealogia. Se o escopo ainda estiver aberto, pergunte se o usuário prefere **a árvore inteira ou a ascendência de uma pessoa escolhida**. Para um ramo, confirme a pessoa de partida pelo nome e, se houver homônimos, pelos vínculos ou fatos registrados. Em seguida, pergunte se ele quer toda a ascendência registrada desse ramo ou um limite de gerações. Faça uma pergunta por vez e aproveite as respostas já dadas.
+2. Simule com `npm run artefato -- gerar --arvore trees/<id>` e acrescente `--toda-arvore` para a árvore inteira ou `--ramo <id>` para um ramo ascendente. No ramo, `--geracoes <n>` limita as gerações exportadas, contando a pessoa de partida como primeira. A seleção manual usa `--pessoa <id>` repetido na ordem desejada, começando pela pessoa de partida. Use `--titulo` se o usuário indicar um título.
+3. Apresente a pessoa inicial e a cobertura simulada e obtenha confirmação para gravar. Rode o mesmo comando com `--gravar`. O arquivo fica em `research/exports/artifact-<versão>/dist/index.html`, dentro da genealogia. Confira o diagrama, os perfis e os títulos e localizadores das fontes, que também podem identificar pessoas. Use o HTML gerado como o artefato em qualquer assistente.
+4. O exportador preserva o estado da evidência e apresenta filiações e uniões entre pessoas selecionadas. As referências mostram títulos e localizadores. Originais, recortes, caminhos locais, URLs de fontes, notas de pesquisa e sessões ficam no acervo. Obtenha autorização para a audiência pretendida antes de publicar dados de pessoas vivas.
 
 ## Hospedar no assistente em uso
 
