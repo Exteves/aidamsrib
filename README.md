@@ -29,7 +29,7 @@
 | **Site local da árvore** | Visões Landscape e Fan Chart em Three.js, uma página por pessoa, documentos, recortes de evidência e relatórios. |
 | **Histórico e proteção** | Toda gravação é simulada antes, registrada e reversível; backups verificados por restauração, com retenção automática das cópias antigas. |
 | **Exporta em GEDCOM** | Leva a árvore validada a outros programas, com fontes e o grau de evidência de cada fato. |
-| **Compartilha um artefato** | Gera uma árvore interativa com perfis e referências às fontes, pronta para hospedagem no assistente em uso e compartilhamento pelo WhatsApp. [Veja o fluxo](references/artefatos.md). |
+| **Compartilha um artefato** | Gera uma árvore interativa com perfis e referências às fontes, pronta para hospedagem no assistente em uso e compartilhamento pelo WhatsApp. [Veja o fluxo](references/artifacts.md). |
 
 ## Como funciona
 
