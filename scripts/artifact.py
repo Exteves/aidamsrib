@@ -168,7 +168,7 @@ def main(argv=None):
       ids = [root_id, *(p['id'] for p in data['pessoas'] if p['id'] != root_id)]
     result, people, sources = render(data, ids, args.titulo)
     version = sha256(result.encode('utf-8')).hexdigest()[:16]
-    output = root / 'research' / 'exports' / f'artefato-{version}' / 'dist' / 'index.html'
+    output = root / 'research' / 'exports' / f'artifact-{version}' / 'dist' / 'index.html'
     if args.gravar:
       g.atomic(output, result.encode('utf-8'))
     print(f'{"Artefato gravado" if args.gravar else "Simulação"} — {people} pessoas, {sources} fontes.\n{output}')
