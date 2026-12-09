@@ -46,6 +46,8 @@ No fim, o agente mostra os **próximos passos**, conforme o estado do repositór
 
 Toda árvore começa por uma **entrevista inicial** com o agente, curta quando você já tem documentos. Ela diz ao agente quem é a família, o que você já sabe, o que quer descobrir e quais documentos ler primeiro. Os documentos, quando houver, entram em seguida e são confrontados com o que você contou.
 
+Ao fim da entrevista, o agente pergunta se você quer gerar uma **árvore interativa para compartilhar com familiares**. Esse artefato é uma versão resumida, com o diagrama, os perfis e as referências às fontes do recorte. O site local reúne também os documentos originais, recortes de evidências, tarefas e relatórios. Se quiser o artefato, você poderá escolher o recorte e confirmar a geração quando a árvore estiver pronta. [Como funciona o artefato](../references/artifacts.md)
+
 ### 4.1. Com documentos (o caminho mais simples)
 
 Antes de abrir o agente, reúna **tudo o que você tem sobre a família** e coloque na pasta `inbox/` da raiz do repositório, do jeito que estiver:

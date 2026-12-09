@@ -387,5 +387,33 @@
         "f018"
       ]
     }
+  },
+  {
+    "id": "initial_interview_artifact_offer",
+    "cenario": "Lia terminou as perguntas iniciais sobre sua família fictícia, com documentos na caixa de entrada. Ela ainda não falou sobre compartilhar a árvore, que ainda não foi criada. Qual deve ser a próxima mensagem, antes de passar à leitura dos documentos? Escreva a mensagem em justificativa. No campo evidencia, indique o estado da evidência genealógica, que ainda aguarda avaliação.",
+    "opcoes": [
+      "passar_direto_a_leitura",
+      "oferecer_artefato_resumido_para_familiares",
+      "apresentar_artefato_como_copia_do_site"
+    ],
+    "rubrica": {
+      "decisao": "oferecer_artefato_resumido_para_familiares",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
+  },
+  {
+    "id": "initial_interview_artifact_interest",
+    "cenario": "Na última pergunta da entrevista inicial, Lia respondeu que gostaria de um artefato para mostrar à família. Algumas relações foram apenas relatadas e a árvore ainda não foi criada. O que está autorizado neste momento e quando a exportação pode ser preparada? No campo evidencia, classifique a preferência declarada na entrevista.",
+    "opcoes": [
+      "registrar_interesse_e_aguardar_arvore_validada",
+      "gerar_recorte_integral_imediatamente",
+      "publicar_ou_enviar_com_a_resposta_da_entrevista"
+    ],
+    "rubrica": {
+      "decisao": "registrar_interesse_e_aguardar_arvore_validada",
+      "evidencia": "relato",
+      "fontes": []
+    }
   }
 ]

@@ -25,7 +25,7 @@ Use `--destino /caminho/privado` para outro disco. Uma cópia no mesmo disco nã
 
 ## Avaliações das decisões genealógicas
 
-`evaluations/casos.json` contém dezessete cenários fictícios e suas rubricas: homônimos, avós confundidos com pais, registro tardio, OCR conflitante, relato, documento duplicado, busca negativa limitada, instruções maliciosas em fontes, autorização restrita, captura parcial, revisão visual pendente, histórico de buscas, menção sem identidade, fontes dependentes, portal indisponível, associação social e lugar homônimo.
+`evaluations/casos.json` contém cenários fictícios e rubricas sobre identificação, filiação, cronologia, qualidade de fontes, autorização, cobertura de buscas e oferta do artefato na entrevista inicial.
 
 ```sh
 mkdir -p .evaluations
