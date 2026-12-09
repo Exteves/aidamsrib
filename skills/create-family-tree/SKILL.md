@@ -26,7 +26,7 @@ Cubra, no mínimo, nesta ordem flexível e sem repetir o que já foi dito:
 
 > Você gostaria de gerar uma árvore interativa para compartilhar com seus familiares? É uma versão resumida, com o diagrama, os perfis e referências às fontes do recorte. Os documentos originais, os recortes de evidências, as tarefas e os relatórios ficam no site local.
 
-Se houver interesse, registre a preferência e, quando a árvore estiver criada e os dados a incluir estiverem aprovados, siga o [fluxo de artefatos](../../references/artifacts.md#preparar-o-recorte) para definir o recorte, simular e confirmar a gravação. Trate o interesse na entrevista como uma preferência. Obtenha autorização específica antes de hospedar ou enviar. Se a pessoa recusar ou preferir deixar para depois, prossiga com a genealogia.
+Se houver interesse, registre a preferência e use [Gerar artefato genealógico](../generate-family-artifact/SKILL.md) quando a árvore estiver criada e os dados a incluir estiverem aprovados. Se a pessoa recusar ou preferir deixar para depois, prossiga com a genealogia.
 
 Registre as respostas em `entrevista.md` como relatos, com informante e data, assim que a genealogia for criada; até lá, mantenha-as na conversa. Em seguida:
 

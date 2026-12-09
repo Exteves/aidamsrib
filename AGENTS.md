@@ -15,7 +15,6 @@ O harness é operado por você, agente: o usuário descreve o que quer em lingua
 - "Quero enviar meus documentos": abra o site (`npm run site:dev`) e indique a página **Enviar documentos**: `http://127.0.0.1:4321/inbox/` antes da primeira genealogia, ou `/trees/<id>/inbox/` (no menu de cada genealogia). O usuário arrasta arquivos ou pastas; nada é substituído. Depois, siga o fluxo da caixa de entrada correspondente.
 - "Instale a árvore de exemplo": `npm run exemplo -- instalar`. É fictícia; nunca misture seus dados com os de uma genealogia real.
 - "Exporte em GEDCOM": `npm run gedcom -- --arvore trees/<id>` (com `--evidencia documentado` para só fatos documentados). O arquivo fica em `research/exports/`; lembre que ele contém dados da família.
-- "Gere um artefato" ou "Envie a árvore pelo WhatsApp": siga o [fluxo de artefatos e compartilhamento](references/artifacts.md) para preparar o recorte, hospedá-lo no assistente em uso e revisar a entrega na sessão ativa do navegador.
 - "Apague os backups antigos": simule `npm run backup -- limpar`, mostre o que fica e o espaço liberado e só use `--gravar` após confirmação.
 - Contas nos portais: uma conta no FamilySearch é obrigatória para iniciar a pesquisa; a do Registro Civil (registrocivil.org.br) é recomendada. Confirme na entrevista inicial se o usuário as tem e, se faltar, oriente a criação antes de buscas que dependam delas. Avise quando outro acervo exigir cadastro. O login é feito pelo usuário no próprio navegador; nunca peça senhas na conversa.
 - Criar uma árvore, com ou sem arquivos em `inbox/` na raiz: comece **sempre** pela [entrevista inicial](skills/create-family-tree/SKILL.md#entrevista-inicial-sempre-o-primeiro-passo), mesmo que o usuário peça para analisar os documentos. Com documentos, siga depois [Começar pelos documentos](skills/create-family-tree/SKILL.md#começar-pelos-documentos): o usuário deposita os arquivos e confirma as decisões; você inventaria, lê, propõe a raiz, as pessoas e os parentescos com evidências e grava apenas o que ele validar. Crie a genealogia com `npm run criar` (simule antes), nunca montando os arquivos à mão.
@@ -30,6 +29,7 @@ Leia a skill aplicável antes de executar o trabalho:
 - [Criar árvore genealógica](skills/create-family-tree/SKILL.md): entrevista, definição da raiz, dados e site.
 - [Adicionar membros](skills/add-family-members/SKILL.md): investigação, evidências e atualização de uma árvore existente.
 - [Conciliar com o FamilySearch](skills/reconcile-familysearch/SKILL.md): comparação, identificação, investigação e correções autorizadas.
+- [Gerar artefato genealógico](skills/generate-family-artifact/SKILL.md): gerar um HTML da árvore ou de um ramo, hospedar o recorte aprovado ou encaminhar o link pelo WhatsApp.
 
 As skills ficam em `skills/` porque `.agents/` está somente para leitura neste ambiente. Estes links permitem descobri-las no repositório; não pressupõem instalação global.
 
@@ -49,6 +49,8 @@ Em todas as árvores, siga [os requisitos da interface](references/interface-gen
 Pesquise do conhecido para o desconhecido, geração por geração. Registre fontes por afirmação, datas aproximadas, jurisdições históricas e conflitos. Ancestrais compartilhados mantêm o mesmo ID em todos os ramos.
 
 ## Validação e contribuições
+Na manutenção upstream do AIdam’s Rib, replique as mudanças compartilháveis nos repositórios `Exteves/aidams-rib` (privado) e `Exteves/aidamsrib` (público). Confira o destino, siga as regras de branch de cada repositório e informe onde a mudança foi enviada. Transporte somente código, documentação e dados fictícios destinados ao projeto.
+
 Mantenha os registros locais consistentes e compatíveis com o FamilySearch. Em cada criação ou atualização genealógica, aplique a skill de conciliação às pessoas e relações afetadas. `data/conciliacao.json` centraliza correspondências e divergências atuais; relatórios e o site derivam dele. Use os [comandos de genealogia](references/ferramentas-genealogia.md) para simular, validar e gravar revisões com histórico. Não edite projeções ou crie scripts descartáveis para sobrescrever dados. Preserve diferenças justificadas e a cobertura real das consultas; não sobrescreva dados apenas para igualar as árvores.
 
 Use dois espaços em Astro, JavaScript, Python e JSON. Execute `npm test` e `npm run lint` na raiz para os testes e o lint do harness; na pasta `site/`, execute seus testes e build quando afetados. Valide dados, fontes e links pelos comandos documentados. Use commits descritivos e informe alterações, evidências e verificações nas revisões. O hook `pre-commit` (`npm run guarda`) bloqueia dados privados; nunca o contorne. Ao mudar o formato dos dados, acrescente uma etapa em `scripts/migracoes.py` e oriente `npm run migrar` nas árvores existentes; o `doctor` aponta árvores desatualizadas.
