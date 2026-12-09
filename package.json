@@ -36,6 +36,7 @@
     "site:preview": "npm --prefix site run preview",
     "site:test": "npm --prefix site test",
     "setup:audio": "python3 scripts/audio_env.py",
-    "audio": "python3 scripts/python_env.py scripts/documentos.py"
+    "audio": "python3 scripts/python_env.py scripts/documentos.py",
+    "artefato": "python3 scripts/artifact.py"
   }
 }
