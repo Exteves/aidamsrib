@@ -5,98 +5,106 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>${title}</title>
+  <title>${title} | AIdam’s Rib</title>
+  <!--
+${font_license}
+  -->
   <style>
-    :root { --paper: #f6f2e8; --card: #fffdf5; --ink: #173f35; --muted: #4a5c53; --line: #c9c6b2; --gold: #efd16c; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
-    header { padding: 2rem max(1rem, calc((100vw - 68rem) / 2)); background: var(--ink); color: var(--paper); }
-    header p { margin: 0; color: var(--gold); }
-    h1, h2, h3 { line-height: 1.15; overflow-wrap: anywhere; }
-    h1 { margin: .5rem 0 0; font-size: clamp(2rem, 5vw, 3.3rem); }
-    main { max-width: 70rem; padding: 1.5rem 1rem 4rem; margin: auto; }
-    a { color: inherit; text-underline-offset: .2em; }
-    :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-    nav, article, .source-list { background: var(--card); border: 1px solid var(--line); padding: 1.25rem; }
-    nav ul, .connections ul { list-style: none; margin: 0; padding: 0; }
-    nav ul { display: flex; gap: 0 1rem; flex-wrap: wrap; }
-    nav a, .connections li > a { display: inline-flex; align-items: center; min-height: 44px; }
-    nav h2, article h2, .source-list h2 { margin-top: 0; }
-    article, .source-list { margin-top: 1.25rem; scroll-margin-top: 1rem; }
-    article:target, .source-list li:target { outline: 2px solid var(--ink); outline-offset: 3px; }
-    .connections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; }
-    .connections section { border-top: 2px solid var(--ink); }
-    .connections li { padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
-    .ancestry { margin-block: 1.25rem; padding: .75rem 1rem; border: 1px solid var(--line); background: var(--paper); }
-    .ancestry summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 600; }
-    .ancestry ul { list-style: none; margin: .25rem 0 .5rem; padding-inline-start: 1rem; border-inline-start: 1px solid var(--line); }
-    .ancestry li { margin-block: .5rem; overflow-wrap: anywhere; }
-    small { display: block; color: var(--muted); }
-    .scope { color: var(--muted); }
-    [hidden] { display: none; }
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("data:font/woff2;base64,${font}") format("woff2");
+      font-weight: 200 900;
+      font-display: swap;
+    }
+${styles}
   </style>
 </head>
 <body>
-  <header><p>AIdam’s Rib</p><h1>${title}</h1></header>
-  <main>
-    <p class="scope">${scope}</p>
-    <nav aria-label="Pessoas da genealogia">
-      <h2>Pessoas</h2>
-      <ul>${index}</ul>
-      <a href="#fontes">Referências às fontes</a>
-    </nav>
-    ${profiles}
-    <section class="source-list" id="fontes"><h2>Referências às fontes</h2>${sources}</section>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a class="brand" href="#inicio">
+        <img src="data:image/svg+xml;base64,${mark}" alt="" width="26" height="26">
+        AIdam’s Rib
+      </a>
+      <nav class="section-links" aria-label="Seções do artefato">
+        <a href="#inicio" id="tree-link">Árvore</a>
+        <a href="#pessoas">Pessoas</a>
+        <a href="#fontes">Fontes</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" id="inicio">
+    <div class="introduction">
+      <div>
+        <h1>${title}</h1>
+        <p>Pessoa de partida <strong>${root_name}</strong></p>
+      </div>
+      <p class="coverage"><strong>${people_count}</strong> <span>${people_label}</span> <strong>${source_count}</strong> <span>${source_label}</span></p>
+    </div>
+
+    <section class="tree" id="arvore" aria-labelledby="tree-title" hidden>
+      <div class="tree-toolbar">
+        <div>
+          <h2 id="tree-title">Árvore de ascendentes</h2>
+          <p>Selecione uma pessoa para consultar o perfil.</p>
+        </div>
+        <div class="tree-controls">
+          <label for="depth">Gerações</label>
+          <select id="depth">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+          <button type="button" id="reset-tree" hidden>Voltar à raiz</button>
+        </div>
+      </div>
+      <div class="chart-scroll" tabindex="0" role="region" aria-label="Diagrama de ascendência">
+        <div class="diagram" id="diagram"></div>
+      </div>
+      <div class="tree-footer">
+        <ul class="legend" aria-label="Evidência dos vínculos">
+          <li data-evidence="documentado">Documentado</li>
+          <li data-evidence="relato">Relato</li>
+          <li data-evidence="hipotese">Hipótese</li>
+          <li data-evidence="nao_avaliada">Não avaliado</li>
+        </ul>
+        <p class="scroll-hint" hidden>Deslize no diagrama para ver mais pessoas.</p>
+        <p id="tree-status" class="tree-status" role="status"></p>
+        <a href="#inicio" id="selected-profile">Ver perfil selecionado</a>
+      </div>
+    </section>
+
+    <section class="profile-register" aria-label="Perfis">
+      <div class="profile-toolbar">
+        <h2>Perfil</h2>
+        <div class="profile-actions" hidden>
+          <button type="button" id="focus-person">Usar como pessoa de partida</button>
+        </div>
+      </div>
+      ${profiles}
+    </section>
+
+    <section class="register" id="pessoas" aria-labelledby="people-title">
+      <div class="register-heading">
+        <h2 id="people-title">Pessoas do recorte</h2>
+        <div class="person-search" hidden>
+          <label for="find-person">Buscar por nome</label>
+          <input id="find-person" type="search" placeholder="Digite um nome">
+        </div>
+      </div>
+      <p id="people-status" role="status" hidden></p>
+      <ul class="people-list">${index}</ul>
+    </section>
+
+    <section class="register" id="fontes" aria-labelledby="sources-title">
+      <div class="register-heading"><h2 id="sources-title">Referências às fontes</h2></div>
+      ${sources}
+    </section>
   </main>
+  <footer class="colophon"><div class="container">AIdam’s Rib <span>Genealogias brasileiras</span></div></footer>
   <script>
-    const profiles = [...document.querySelectorAll('article')];
-    const byId = new Map(profiles.map(profile => [profile.id, profile]));
-    const sources = document.getElementById('fontes');
-    function addAncestry(profile) {
-      const host = profile.querySelector('[data-ancestry]');
-      if (host.childElementCount) return;
-      const seen = new Set([profile.id]);
-      const parentsOf = person => person.querySelectorAll('.connections a[data-parent]');
-      function branch(person) {
-        const list = document.createElement('ul');
-        for (const parent of parentsOf(person)) {
-          const id = parent.hash.slice(1);
-          const row = document.createElement('li');
-          row.append(parent.cloneNode(true));
-          if (!seen.has(id) && parentsOf(byId.get(id)).length) {
-            seen.add(id);
-            const more = document.createElement('details');
-            const toggle = document.createElement('summary');
-            toggle.textContent = 'Ver ascendentes';
-            more.append(toggle, branch(byId.get(id)));
-            row.append(more);
-          }
-          list.append(row);
-        }
-        return list;
-      }
-      if (!parentsOf(profile).length) return;
-      const tree = document.createElement('details');
-      const toggle = document.createElement('summary');
-      tree.className = 'ancestry';
-      tree.open = true;
-      toggle.textContent = 'Árvore de ascendentes';
-      tree.append(toggle, branch(profile));
-      host.append(tree);
-    }
-    function showProfile() {
-      const id = location.hash.slice(1);
-      const selected = byId.get(id);
-      const source = id && document.getElementById(id);
-      const showingSources = source && sources.contains(source);
-      const current = selected || (!showingSources && profiles[0]);
-      for (const profile of profiles) profile.hidden = profile !== current;
-      sources.hidden = !showingSources;
-      if (current) addAncestry(current);
-      if (source) source.scrollIntoView();
-    }
-    window.addEventListener('hashchange', showProfile);
-    showProfile();
+${script}
   </script>
 </body>
 </html>
