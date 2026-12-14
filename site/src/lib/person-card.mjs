@@ -232,6 +232,32 @@ function birthBand(date, place) {
   return { size: dateFit.size, dateLines: dateFit.lines, placeLines: placeFit.lines, placeSize: placeFit.size };
 }
 
+// Physical traits recorded in caracteristicas_fisicas, in printing order. Each
+// is a fact with its evidence state; documented and reported ones also shape
+// the figure.
+const physicalTraits = [
+  ['cor_cabelo', 'hairColour', 'cabelo'],
+  ['tipo_cabelo', 'hairType', 'cabelo'],
+  ['cor_olhos', 'eyeColour', 'olhos'],
+  ['cor_pele', 'skin', 'pele'],
+  ['pelos_faciais', 'facialHair', ''],
+  ['estatura', '', ''],
+  ['sinais_particulares', '', ''],
+];
+
+function physicalDescription(person) {
+  const record = person.caracteristicas_fisicas && typeof person.caracteristicas_fisicas === 'object' ? person.caracteristicas_fisicas : {};
+  const facts = [];
+  const traits = {};
+  for (const [key, trait, prefix] of physicalTraits) {
+    const value = fact(record[key]);
+    if (!value) continue;
+    facts.push({ key, prefix, ...value });
+    if (trait && reliable.has(value.state)) traits[trait] = value.value;
+  }
+  return { facts, traits };
+}
+
 // Pass the tree's people and relations to let a recorded parental role guide
 // the figure; the printed facts always come from the person's own record.
 export function renderPersonCard(person, { currentYear = new Date().getUTCFullYear(), people = [], relations = [] } = {}) {
@@ -249,6 +275,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   const deceased = deaths.length > 0 || Boolean(vital && /^falecid/.test(plainText(vital.value)));
   const occupations = unique([fact(person.ocupacao), ...events.filter(e => e.tipo === 'ocupacao').map(e => fact(e.valor ?? e.ocupacao, e.estado))]);
   const sex = fact(person.sexo);
+  const physical = physicalDescription(person);
   // The card shows uncertainty with (?); the evidence grade of every value
   // stays in the description and on the profile.
   const label = value => value.value + (reliable.has(value.state) ? '' : ' (?)');
@@ -277,9 +304,21 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   const sexCell = sex ? { label: 'Sexo', text: label(sex) } : null;
   if (job && sexCell) blocks.push([{ ...job, x: 31, width: 182 }, { ...sexCell, x: 230, width: 99 }]);
   else if (job || sexCell) blocks.push([{ ...(job ?? sexCell), x: 31, width: 298 }]);
+  if (physical.facts.length) {
+    // Hair colour and type share the word "cabelo": "cabelo castanho, crespo".
+    const parts = [];
+    for (const trait of physical.facts) {
+      const text = label(trait);
+      const previous = parts.at(-1);
+      if (trait.prefix && previous?.prefix === trait.prefix) previous.text += ', ' + text;
+      else parts.push({ prefix: trait.prefix, text: trait.prefix ? `${trait.prefix} ${text}` : text });
+    }
+    const text = parts.map(part => part.text).join(' · ');
+    blocks.push([{ label: 'Aparência', text: text[0].toLocaleUpperCase('pt-BR') + text.slice(1), x: 31, width: 298 }]);
+  }
   const room = FACTS_BOX[1] - FACTS_BOX[0];
-  const gap = 8;
-  const subhead = 12;
+  const gap = 6;
+  const subhead = 11;
   let layout;
   for (let size = 16; size >= 10; size -= 0.5) {
     const sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: wrap(cell.text, size, cell.width) })));
@@ -328,6 +367,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     ...deathDates.map(d => `Óbito — ${d.value} (${evidence[d.state][1]})`),
     ...occupations.map(o => `Profissão — ${o.value} (${evidence[o.state][1]})`),
     sex && `Sexo — ${sex.value} (${evidence[sex.state][1]})`,
+    ...physical.facts.map(f => `${f.key.replaceAll('_', ' ')} — ${f.value} (${evidence[f.state][1]})`),
     ...deathPlaces.map(p => `Local do óbito — ${p.value} (${evidence[p.state][1]})`),
     christian && 'Cruz: fé cristã registrada', 'A figura é uma ilustração simbólica.'].filter(Boolean).join('. ');
   const identity = typeof person.id === 'string' ? person.id : '';
@@ -338,6 +378,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     ...artworkPeriod(births, deaths, events, currentYear, family.childBirths),
     occupation: occupations.find(f => reliable.has(f.state))?.value ?? '',
     sex: sexes.size === 1 ? [...sexes][0] : '',
+    traits: physical.traits,
     variant,
   });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${height}" viewBox="0 0 ${CARD_WIDTH} ${height}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif" fill="${ink}">

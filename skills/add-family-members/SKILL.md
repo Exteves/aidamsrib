@@ -37,7 +37,7 @@ Use os [comandos de genealogia](../../references/ferramentas-genealogia.md) para
 
 Adicione ou complemente pessoas, eventos e fontes com IDs estáveis. Cada relação deve identificar envolvidos, tipo, fontes e estado da conclusão. Uma conexão plausível permanece `hipotese`; informação fornecida pelo usuário permanece identificada como `relato`. Não promova esses dados a fatos documentados sem evidência suficiente.
 
-Anexe evidências a cada afirmação nova ou revisada. Preserve variantes de nome, precisão das datas e localidades históricas. Diferencie datas do evento, cerimônia e registro. Mantenha um ID por pessoa mesmo quando ela aparecer em vários ramos por implexo; não crie uma duplicata para acomodar a visualização.
+Anexe evidências a cada afirmação nova ou revisada. Preserve variantes de nome, precisão das datas e localidades históricas. Ao ler identidades, passaportes, fichas de imigração, alistamentos ou certidões que descrevam a pessoa, registre os traços em `caracteristicas_fisicas` (`cor_cabelo`, `tipo_cabelo`, `cor_olhos`, `cor_pele`, `pelos_faciais`, `estatura`, `sinais_particulares`), com o termo do documento, estado e fonte; a carta ilustrada usa esses traços. Diferencie datas do evento, cerimônia e registro. Mantenha um ID por pessoa mesmo quando ela aparecer em vários ramos por implexo; não crie uma duplicata para acomodar a visualização.
 
 Preserve filiações biológicas, adotivas e outras como tipos distintos quando conhecidos. Registre uniões e filiações separadamente. Justifique revisões de conclusões anteriores em `pesquisa.md`.
 

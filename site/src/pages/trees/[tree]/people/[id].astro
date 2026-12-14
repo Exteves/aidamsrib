@@ -18,7 +18,9 @@ const children = family.filter((r) => r.tipo === 'filiacao' && r.progenitor === 
 const unions = family.filter((r) => r.pessoas?.includes(p.id));
 // One line per source and locator: the same citation reached through several facts is listed once.
 const refs = citations([p,...family]).filter((c, i, all) => all.findIndex((o) => o.id === c.id && o.localizador === c.localizador) === i);
-const claims = [ ['Nome',p.nome],['Estado vital',p.estado_vital],['Nascimento — data',p.nascimento?.data],['Nascimento — local',p.nascimento?.local],['Naturalidade',p.naturalidade],['Ocupação',p.ocupacao],...(p.nomes_alternativos ?? []).map((n) => ['Nome alternativo',n]) ].filter(([,v]) => v);
+const physicalLabels = { cor_cabelo: 'Cor do cabelo', tipo_cabelo: 'Tipo de cabelo', cor_olhos: 'Cor dos olhos', cor_pele: 'Cor da pele', pelos_faciais: 'Barba e bigode', estatura: 'Estatura', sinais_particulares: 'Sinais particulares' };
+const physicalClaims = (person) => Object.entries(physicalLabels).map(([key, label]) => [label, person.caracteristicas_fisicas?.[key]]);
+const claims = [ ['Nome',p.nome],['Estado vital',p.estado_vital],['Nascimento — data',p.nascimento?.data],['Nascimento — local',p.nascimento?.local],['Naturalidade',p.naturalidade],['Ocupação',p.ocupacao],...physicalClaims(p),...(p.nomes_alternativos ?? []).map((n) => ['Nome alternativo',n]) ].filter(([,v]) => v);
 const citationText = (refs=[]) => refs.map((c) => `${c.id}: ${c.localizador ?? ''}`).join('; ');
 const birth = birthSummary(p);
 const cardFront = renderPersonCard(p, { people: pessoas, relations: relacoes });

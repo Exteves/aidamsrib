@@ -1,5 +1,7 @@
 // Original woodcut-style figures. The palette uses print colours for the entire
-// scene, including the face. These figures illustrate a period, not a likeness.
+// scene. Without recorded traits the face keeps the paper tone and the hair the
+// ink; recorded hair, eye and skin colours, hair type and facial hair replace
+// them. The figure still illustrates a period, not a likeness.
 const periods = {
   early:          { sky: '#bd855a', hill: '#877655', cloth: '#824b46', light: '#b57960' },
   nineteenth:     { sky: '#c99b58', hill: '#797e65', cloth: '#365e5c', light: '#6f9182' },
@@ -12,6 +14,53 @@ const periods = {
 const ink = '#342f29';
 const paper = '#ecd5a4';
 const shadow = '#bd956c';
+const plain = value => String(value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+const skinTones = [
+  [/\b(pret|negr|escur|retint)/, ['#8a5c3c', '#633f28']],
+  [/\b(indigen|cabocl|acobread)/, ['#b98159', '#8c5a3a']],
+  [/\b(pard|moren|mulat|trigueir|mestic|fusc)/, ['#c8956a', '#9b6a45']],
+  [/\b(amarel)/, ['#e8cc95', '#bb9563']],
+  [/\b(branc|clar|alv)/, ['#f0dbb4', '#c79f74']],
+];
+const hairColours = [
+  [/\b(grisalh)/, '#8f8b83'],
+  [/\b(branc|nevad)/, '#e6e0d2'],
+  [/\b(ruiv|arruivad|vermelh)/, '#a4532c'],
+  [/\b(loir|lour)/, '#c9a650'],
+  [/castanh\S* escur/, '#4a3527'],
+  [/castanh\S* clar/, '#86623f'],
+  [/\b(castanh)/, '#5e4130'],
+  [/\b(pret|negr)/, '#2a2420'],
+];
+const eyeColours = [
+  [/\b(azu)/, '#4f7fa6'],
+  [/\b(verde)/, '#5f8a55'],
+  [/\b(cinz|garc)/, '#858c92'],
+  [/\b(mel|avela)/, '#a0772f'],
+  [/\b(castanh)/, '#5a3a22'],
+  [/\b(pret|negr|escur)/, ink],
+];
+const lookup = (table, value) => table.find(([pattern]) => pattern.test(plain(value)))?.[1];
+const lightHair = colour => ['#8f8b83', '#e6e0d2', '#c9a650'].includes(colour);
+
+// Translates the recorded words into drawing choices. Words the tables do not
+// know keep the neutral print tones.
+export function figureTraits({ hairColour = '', hairType = '', eyeColour = '', skin = '', facialHair = '' } = {}) {
+  const [tone, toneShadow] = lookup(skinTones, skin) ?? [paper, shadow];
+  const type = plain(hairType);
+  const beard = plain(facialHair);
+  return {
+    skin: tone,
+    skinShadow: toneShadow,
+    hair: lookup(hairColours, hairColour) ?? ink,
+    eyes: lookup(eyeColours, eyeColour) ?? ink,
+    bald: /\b(calv|carec|sem cabelo|raspad)/.test(type) || /\b(calv|carec)/.test(plain(hairColour)),
+    texture: /\b(cresp|carapinh|pixaim|encarapinh)/.test(type) ? 'coily' : /\b(cachead|anelad|encaracol)/.test(type) ? 'curly' : /\b(ondulad)/.test(type) ? 'wavy' : 'straight',
+    beard: /\b(barb|cavanhaqu|suic)/.test(beard) && !/^sem barba/.test(beard),
+    moustache: /\b(bigod)/.test(beard) && !/\bsem bigode/.test(beard),
+  };
+}
 
 function path(d, fill, width = 1.7) {
   return `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${width}"/>`;
@@ -46,32 +95,48 @@ const foliage = `<g fill="${ink}">
   <path d="M280 238q-13-10-15-23 12 4 15 23Zm1 10q1-16 15-28-2 15-15 28Zm-1-28q-7-18-3-29 8 12 3 29Zm7 46q-15-4-22-18 15 3 22 18Z"/>
 </g>`;
 
-function face(feminine, child, covered = false) {
-  const jaw = child ? 'Q190 133 180 137Q172 141 165 140' : 'Q188 138 181 142Q175 146 167 144';
-  return `
-    ${path('M131 79q0-21 22-24 26-4 34 15 3 8 0 21-1 5 1 8l8 10q2 3-2 4l-6 2 1 4-3 3 2 4-2 4' + jaw + 'l-1 18-28 17-16-16q13-15 15-35-13-13-13-35Z', paper, 2.2)}
-    ${path('M139 115q6 17 20 21l10 6-4 1-1 15-24 13q6-13 6-22-6-9-7-34Z', shadow, 0)}
-    ${path('M185 94q-2 7 2 11l5 5-6 2-3-2 2-2-2-7Zm-10 9 9-1q-1 4-6 5Zm-3 27q5 3 11-1-3 8-12 8Z', shadow, 0)}
-    ${cuts('M167 144q-10-2-18-10m-2-4 5 4m34-16-8 1 7 2m-2 5-4 1m9-17 4 1', ink, 1.3)}
-    ${path('M169 92q8-7 16-2l-1 3q-8-3-15 2Z', ink, 0)}
-    ${cuts('M171 98q6-4 13-1-5 4-11 2m10 4-5 1m-11-10-3 4', ink, 1.25)}
-    <ellipse cx="180" cy="97.5" rx="1.55" ry="1.8" fill="${ink}"/>
-    ${cuts('M161 108l7-3m-7 6 10-4m-9 7 9-4m-8 7 5-2', shadow, 1)}
-    ${covered ? '' : path(feminine
-      ? 'M131 115q-14-7-12-26-6-15 2-23t24-13q25-9 39 7 5 6 4 15-13-2-19-8-6 13-22 19l-2 23-6 9Z'
-      : 'M128 113q-10-10-9-33 0-20 22-27 14-7 27-2 20-2 24 11-4 13-17 14l-7-5q-6 10-19 11l-5 14-1 14-6-4-3 10Z', ink)}
-    ${covered ? '' : path('M144 100q-4-8-9-4-5 5 1 14 3 5 8 4', paper, 1.35)}
-    ${covered ? '' : cuts('M136 101q4-3 5 5l-3 1 3 3m-17-32q5-13 19-17m-18 22q8-14 20-18m8-7q15-6 25 3m-28 3q14-7 22-4', '#a59474', 0.9)}
-    ${feminine && !covered ? path('M127 99q-14-12-22-1-8 13 5 20 10 6 21-3Z', ink) + cuts('M109 110q-4-7 2-11m0 14q-3-8 4-13m-1 14q0-6 4-9', paper, 1) : ''}
-  `;
-}
+const hairShapes = {
+  feminine: 'M131 115q-14-7-12-26-6-15 2-23t24-13q25-9 39 7 5 6 4 15-13-2-19-8-6 13-22 19l-2 23-6 9Z',
+  masculine: 'M128 113q-10-10-9-33 0-20 22-27 14-7 27-2 20-2 24 11-4 13-17 14l-7-5q-6 10-19 11l-5 14-1 14-6-4-3 10Z',
+  // Without a recorded sex: hair to the jaw, with no bun and no short crop.
+  neutral: 'M133 128q-16-6-17-24-6-18 3-30t25-14q25-8 38 8 5 7 3 15-13-2-19-9-7 14-22 19l-1 21 1 11Z',
+  bald: 'M128 113q-9-9-9-22l6-4q4 13 10 15l-1 10-3 7Z',
+};
+const curls = {
+  wavy: 'M122 78q5-4 7 1t7 0m-14 14q5-4 7 1t7 0m10-36q4-4 7 0t7-1m10-2q4-3 7 1',
+  curly: 'M121 76a3 3 0 1 1 5 3m-4 9a3 3 0 1 1 5 3m-5 10a3 3 0 1 1 5 3m6-41a3 3 0 1 1 5 2m6-6a3 3 0 1 1 5 2m7-2a3 3 0 1 1 5 3m6 0a3 3 0 1 1 5 3',
+  coily: 'M120 74a2 2 0 1 1 3 2m-1 6a2 2 0 1 1 3 2m-3 6a2 2 0 1 1 3 2m-2 6a2 2 0 1 1 3 2m3-40a2 2 0 1 1 3 2m3-6a2 2 0 1 1 3 2m4-3a2 2 0 1 1 3 2m4-1a2 2 0 1 1 3 2m3 1a2 2 0 1 1 3 2m-36 3a2 2 0 1 1 3 2m4-4a2 2 0 1 1 3 2',
+};
 
-// Without a recorded sex, a hood covers the hairstyle, the only feature that
-// would otherwise present the figure as a man or a woman.
-function hood(p) {
-  return path('M194 66C192 42 162 31 137 39 112 47 99 73 101 101c2 22 11 36 8 51q32 32 61 6-10-10-12-26-4-21 0-38 4-16 17-24 9-4 19-4Z', p.light, 2.2) +
-    cuts('M188 50q-18-12-45-5m-27 18q-9 18-6 38m4 26q2 14-3 24m45-70q-9 10-8 27m-46-15q2 25 13 44m17-77q-14 3-24 12', ink, 1.2) +
-    cuts('M179 44q-14-6-31-2m-38 39q-2 14 1 26m43 34q8 6 17 2', paper, 1);
+function face(style, child, t) {
+  const jaw = child ? 'Q190 133 180 137Q172 141 165 140' : 'Q188 138 181 142Q175 146 167 144';
+  const shape = t.bald ? 'bald' : style;
+  const highlight = lightHair(t.hair) ? '#6b5a45' : '#a59474';
+  const volume = !t.bald && t.texture === 'coily' && style !== 'feminine'
+    ? path('M126 116q-16-8-15-30-2-22 16-31 18-11 39-6 20 4 25 20-12 3-22-3-6 13-22 19l-2 23-6 9Z', t.hair) : '';
+  const brow = t.hair === ink ? path('M169 92q8-7 16-2l-1 3q-8-3-15 2Z', ink, 0) : path('M169 92q8-7 16-2l-1 3q-8-3-15 2Z', t.hair, 0.6);
+  const eye = t.eyes === ink
+    ? `<ellipse cx="180" cy="97.5" rx="1.55" ry="1.8" fill="${ink}"/>`
+    : `<ellipse cx="180" cy="97.5" rx="2.1" ry="2.2" fill="${t.eyes}" stroke="${ink}" stroke-width=".5"/><circle cx="180.2" cy="97.6" r=".8" fill="${ink}"/>`;
+  return `
+    ${path('M131 79q0-21 22-24 26-4 34 15 3 8 0 21-1 5 1 8l8 10q2 3-2 4l-6 2 1 4-3 3 2 4-2 4' + jaw + 'l-1 18-28 17-16-16q13-15 15-35-13-13-13-35Z', t.skin, 2.2)}
+    ${path('M139 115q6 17 20 21l10 6-4 1-1 15-24 13q6-13 6-22-6-9-7-34Z', t.skinShadow, 0)}
+    ${path('M185 94q-2 7 2 11l5 5-6 2-3-2 2-2-2-7Zm-10 9 9-1q-1 4-6 5Zm-3 27q5 3 11-1-3 8-12 8Z', t.skinShadow, 0)}
+    ${cuts('M167 144q-10-2-18-10m-2-4 5 4m34-16-8 1 7 2m-2 5-4 1m9-17 4 1', ink, 1.3)}
+    ${brow}
+    ${cuts('M171 98q6-4 13-1-5 4-11 2m10 4-5 1m-11-10-3 4', ink, 1.25)}
+    ${eye}
+    ${cuts('M161 108l7-3m-7 6 10-4m-9 7 9-4m-8 7 5-2', t.skinShadow, 1)}
+    ${t.beard ? path('M150 113q3 16 14 24 9 7 17 6 7-1 9-8l1-7q-6 3-11 1-5-2-9 1-8-3-12-11-4-7-9-6Z', t.hair, 1.5) + cuts('M157 125l3 5m4-2 2 5m5-2 1 5m5-3v4', highlight, .9) : ''}
+    ${t.moustache ? path('M180 120q6-4 13-1 3 1 4 4-6-1-9 0-5 1-8-3Z', t.hair, 1.2) : ''}
+    ${volume}
+    ${path(hairShapes[shape], t.hair)}
+    ${path('M144 100q-4-8-9-4-5 5 1 14 3 5 8 4', t.skin, 1.35)}
+    ${cuts('M136 101q4-3 5 5l-3 1 3 3', ink, 0.9)}
+    ${t.bald ? '' : cuts('M120 79q5-13 19-17m-18 22q8-14 20-18m8-7q15-6 25 3m-28 3q14-7 22-4', highlight, 0.9)}
+    ${!t.bald && curls[t.texture] ? cuts(curls[t.texture], highlight, 1) : ''}
+    ${style === 'feminine' && !t.bald ? path('M127 99q-14-12-22-1-8 13 5 20 10 6 21-3Z', t.hair) + cuts(t.texture === 'straight' ? 'M109 110q-4-7 2-11m0 14q-3-8 4-13m-1 14q0-6 4-9' : 'M108 104a3 3 0 1 1 5 2m0 6a3 3 0 1 1 5 2', highlight, 1) : ''}
+  `;
 }
 
 function headwear(era, p, feminine, child) {
@@ -142,12 +207,12 @@ function costume(era, p, feminine, specified) {
   }
 }
 
-function sleeves(p) {
+function sleeves(p, t) {
   return `
     ${path('M188 255q3-13 13-11 17 0 24 13l-1 23q-7 19-35 20H84q17-16 45-22Z', p.light, 1.9)}
     ${path('M70 233q13-6 31 0l56 17-6 28q-32 2-67-9-23-6-21-21Z', p.cloth, 2)}
     ${path('M149 248l13 3-5 29-12-3Z', p.light)}
-    ${path('M162 253q8-5 15-9l10-6q6-2 6 2l-10 9 14-7q6-2 6 2l-15 10 14-7q6-2 5 2l-15 10 10-5q5-3 5 1l-12 10q-9 6-20 5l-17 3Z', paper, 1.65)}
+    ${path('M162 253q8-5 15-9l10-6q6-2 6 2l-10 9 14-7q6-2 6 2l-15 10 14-7q6-2 5 2l-15 10 10-5q5-3 5 1l-12 10q-9 6-20 5l-17 3Z', t.skin, 1.65)}
     ${cuts('M167 258l9-6m-2 12 10-5m-119-14q17-6 32-1m-33 4q16-5 26-1m-19 11q25 8 49 9m-24-5 37 7m10 2 4-14m-1 18 5-15m23 25 22-7m-14 8q17-2 27-10m-74 19 23-6m-2 8 16-5', ink, 1.25)}
     ${cuts('M76 237q11-2 20 1m-4 22 22 5m75 22 15-6', paper, 1)}
   `;
@@ -183,7 +248,7 @@ function studio(p, writing, books) {
 
 // A needle, the stretched thread and the drape make a continuous line from
 // the raised hand to the lower supporting hand and the work on the bench.
-function sewing(p, fullSleeve) {
+function sewing(p, fullSleeve, t) {
   const cuff = '#af7358';
   return `
     ${path('M178 164q26 10 31 36l9 30-11 13-19-8q3-29-12-51Z', p.cloth)}
@@ -197,7 +262,7 @@ function sewing(p, fullSleeve) {
       ? 'M111 169q-20-14-35 2-13 11-13 23-12 17-6 34 3 12 17 16 9 5 17 0l34-12 17-19-11-14-27 13q12-24 7-43Z'
       : 'M109 165q-22-1-33 25l-13 37q-2 14 12 16l25-7 38-21-7-17-32 12Z', p.light, 2)}
     ${path('M126 201l11-7 12 18-12 11Z', cuff)}
-    ${path('M138 197l9-13 6-12q2-4 5-2 4 3 0 11l12-13q4-3 6 0l-6 12 6-5q4-2 5 1l-8 13-11 9-14 12Z', paper)}
+    ${path('M138 197l9-13 6-12q2-4 5-2 4 3 0 11l12-13q4-3 6 0l-6 12 6-5q4-2 5 1l-8 13-11 9-14 12Z', t.skin)}
     ${cuts('M151 188l6-6m6 7 6-9m-3 12 7-8m-25 15 6-5m58 47 8 4 4 5m-3-9q9 0 13 7m-8-8 8 4m-100-35 6 9m-63-37q-10 9-10 29m12-19q-5 9-5 20m13-26-6 15m-13 17q10 4 20-1m-17 7q12 2 27-5m-21 8 13-3m20-44 6-8m-3 13 5-7m77-13 9 22m-6-9 5 13', ink, 1.35)}
     ${cuts('M71 192q3-12 12-18m-19 48 3 5m11 9 13-3m22-21 10-7m64-14 8 14', paper, 1.25)}
     ${cuts('M166 174l17-16', ink, 1.8)}
@@ -205,24 +270,24 @@ function sewing(p, fullSleeve) {
   `;
 }
 
-function tillage(p) {
+function tillage(p, t) {
   return `
     ${path('M169 168q19-8 31 21l1 3-1-35 16-4 8 53q2 18-12 22-15 4-23-13l-17-25Z', p.cloth, 2)}
     ${path('M196 154l20-6 6 20-22 6Z', p.light)}
     ${path('M100 300 256 60q2-4 6-2t2 6L109 304Z', '#ae8051', 2)}
     ${path('M257 67l-6-7q-7-6-13-5l-5 17q-9 10-25 7l12-36q14-3 22 5 10 0 18 6l7 6-5 9Z', '#688079', 2.1)}
-    ${path('M196 154l-2-9-4-7q-2-4 1-6 3-1 7 5l4-7q2-4 6-2l9 6q5 4 2 9l-7 9-9 6Z', paper)}
+    ${path('M196 154l-2-9-4-7q-2-4 1-6 3-1 7 5l4-7q2-4 6-2l9 6q5 4 2 9l-7 9-9 6Z', t.skin)}
     ${cuts('M201 135l9 6m-4-9 9 6m-16 3 8 5m-1 5 6-3', ink, 1.15)}
     ${cuts('M213 76l10-30 8-1m-13 26 7-19m2-4 4 1m25 18-71 108m-39 66-28 43', ink, 1.1)}
     ${path('M105 171q-25-6-35 22l-12 35q-5 19 10 28 9 5 21-1l54-23-5-21-45 13 12-28Z', p.cloth, 2.1)}
     ${path('M119 213l19-8 10 25-16 10Z', p.light)}
-    ${path('M140 209l11-14q3-6 7-4 3 2 1 9l10-9q4-4 7-1l-8 12 7-6q5-1 5 3l-10 12 4-2q4 0 3 3l-11 11-20 6Z', paper)}
+    ${path('M140 209l11-14q3-6 7-4 3 2 1 9l10-9q4-4 7-1l-8 12 7-6q5-1 5 3l-10 12 4-2q4 0 3 3l-11 11-20 6Z', t.skin)}
     ${cuts('M145 215l8-9m4 12 12-15m-9 17 10-10m-6 11 8-7m-40 5 7 13m-61-44q-10 13-13 27m17-20-4 11m-1 11-8 5m-6 13q8-5 22-7m-21 11q19-8 34-9m-29 12 12-3m20-17 15-8m64-19 8 17m5 6 9 12m7-11 10-15m-106 68 7-7m-13 6 5-5', ink, 1.45)}
     ${cuts('M73 199l6-10m-12 49 10-5m22-8 12-5m80-26 6 11m29-2 6-13', paper, 1.1)}
   `;
 }
 
-function reporting(p, contemporary) {
+function reporting(p, contemporary, t) {
   const jacket = contemporary ? path('M111 154l16 6 16 23 15 60-19 42-34 13 3-57-29-13 13-55Zm59 1 16 7 17 15 11 35-20 26-14 60h-24l7-87Z', p.light, 1.8) +
     path('M108 159l14 3 15 45-17-12-6 2 1-14-10-5Zm62 0 12 8-1 7 5 5-19 23Z', p.cloth) +
     cuts('M128 187l14 44m-11-27 8 30m46-52 6 14m-90 37-3 24m11-31 8 4m50-19-3 22', ink) : '';
@@ -234,8 +299,8 @@ function reporting(p, contemporary) {
     ${cuts('M173 234l51-30m-45 33 42-25m-38 27 26-16m-23 18 41-24m-69 4 37-20m-31 23 32-17', '#8b7f62', .9)}
     ${path('M100 183q-18-6-27 16l-10 31q-4 14 9 20l16 1 46-18-5-20-35 9 9-22Z', p.cloth, 2)}
     ${path('M118 215l15-6 8 22-15 7Z', p.light)}
-    ${path('M134 213l17-15 14-3q5 0 6 4l10 6q4 3 2 6l-8-2 6 4q2 3-1 4l-12-4-9 5-17 10Z', paper, 1.65)}
-    ${path('M226 246l8-10q5-8 8-6l-2 8 8-9q4-4 7-1l-4 7 4-3q5-3 5 0l-8 12q-7 6-19 9Z', paper)}
+    ${path('M134 213l17-15 14-3q5 0 6 4l10 6q4 3 2 6l-8-2 6 4q2 3-1 4l-12-4-9 5-17 10Z', t.skin, 1.65)}
+    ${path('M226 246l8-10q5-8 8-6l-2 8 8-9q4-4 7-1l-4 7 4-3q5-3 5 0l-8 12q-7 6-19 9Z', t.skin)}
     ${path('M158 178l4-2 20 38 1 6-5-4Z', ink, 1)}
     ${cuts('M137 217l10-8m13-6q4-5 10-2l8 3m-13 4q4-3 10 1m-13-27 6 12m77 45 6-7m-2 9 5-6m-60-27 5 11m-9-17 8 18m-124-14 9-14m-6 19 10-18m-16 47q12-8 24-9m-18 12 13-4m8-3 18-8m6-3 5 12', ink, 1.15)}
     ${cuts('M160 179l6 12m-93 36 7-4m20 8 7-2m19-14 4 8', paper, 1)}
@@ -267,28 +332,30 @@ function emblem(scene) {
     ${cuts(engraving, ink, 1.5)}</g>`;
 }
 
-export function renderCardArt({ era = 'unknown', occupation = '', sex = '', child = false, variant = 0 } = {}) {
+export function renderCardArt({ era = 'unknown', occupation = '', sex = '', child = false, variant = 0, traits = {} } = {}) {
   const period = Object.hasOwn(periods, era) ? era : 'unknown';
   const palette = periods[period];
   const feminine = /^(f|feminin[oa]|female|mulher)$/i.test(String(sex).trim());
   const specified = feminine || /^(m|masculin[oa]|male|homem)$/i.test(String(sex).trim());
+  const t = figureTraits(traits);
   const scene = child ? '' : occupationScene(occupation);
   const workHat = path('M105 72q6-12 11-33 6-11 14-11l15 4 8-2q8-3 13 5l14 19q15-2 24 2l12 4q-20 10-42 6-34 2-62 12-18 7-27 4 1-5 20-10Z', '#c69d63', 2) +
     path('M110 62q29-13 65-11l4 6q-38 1-69 13Z', ink) +
     cuts('M119 54l8-18m-4 17 6-14m4 9 3-9m2 8 4-8m12 2 6 5m-4-7 7 6m-39-1 12-3m-16 8 12-3m36 16 20-1m-55 4-26 8', paper, 1.15);
-  const head = face(feminine, child, !specified) + (!specified ? hood(palette) :
-    scene === 'farming' && period !== 'unknown' ? workHat :
-    scene === 'sewing' ? '' : headwear(period, palette, feminine, child));
-  let action = sleeves(palette);
+  // Hats sit above the hairline, so the recorded hair always shows.
+  const head = face(feminine ? 'feminine' : specified ? 'masculine' : 'neutral', child, t) +
+    (scene === 'farming' && period !== 'unknown' ? workHat :
+      scene === 'sewing' ? '' : headwear(period, palette, feminine, child));
+  let action = sleeves(palette, t);
   let headAngle = '';
   if (scene === 'sewing') {
-    action = sewing(palette, period === 'nineteenth' || period === 'early');
+    action = sewing(palette, period === 'nineteenth' || period === 'early', t);
     headAngle = 'rotate(21 142 150)';
   } else if (scene === 'farming') {
-    action = tillage(palette);
+    action = tillage(palette, t);
     headAngle = 'rotate(-9 145 153)';
   } else if (scene === 'reporting' || scene === 'books') {
-    action = reporting(palette, period === 'contemporary');
+    action = reporting(palette, period === 'contemporary', t);
     headAngle = 'rotate(14 144 151)';
   }
   const interior = scene === 'sewing' || scene === 'reporting' || scene === 'books';

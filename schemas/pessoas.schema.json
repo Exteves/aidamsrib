@@ -100,6 +100,34 @@
           }
         }
       },
+      "caracteristicas_fisicas": {
+        "type": "object",
+        "description": "Traços físicos registrados em documentos ou relatos, como em identidades, passaportes, fichas de imigração e alistamento. Cada traço é um fato com grau de evidência e fontes.",
+        "properties": {
+          "cor_cabelo": {
+            "$ref": "#/$defs/fato"
+          },
+          "tipo_cabelo": {
+            "$ref": "#/$defs/fato"
+          },
+          "cor_olhos": {
+            "$ref": "#/$defs/fato"
+          },
+          "cor_pele": {
+            "$ref": "#/$defs/fato"
+          },
+          "pelos_faciais": {
+            "$ref": "#/$defs/fato"
+          },
+          "estatura": {
+            "$ref": "#/$defs/fato"
+          },
+          "sinais_particulares": {
+            "$ref": "#/$defs/fato"
+          }
+        },
+        "additionalProperties": false
+      },
       "observacoes": {
         "type": "array",
         "items": {

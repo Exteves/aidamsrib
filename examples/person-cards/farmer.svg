@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="580" viewBox="0 0 360 580" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif" fill="#332b25">
-  <title>Carta de Baltasar do Vale</title><desc>Nome Baltasar do Vale (Documentado). Nascimento — 1923 (Documentado). Local de nascimento — Lages, SC (Documentado). Óbito — 1998 (Documentado). Profissão — Agricultor (Documentado). Sexo — Masculino (Documentado). Local do óbito — Lages, SC (Documentado). A figura é uma ilustração simbólica.</desc>
+  <title>Carta de Baltasar do Vale</title><desc>Nome Baltasar do Vale (Documentado). Nascimento — 1923 (Documentado). Local de nascimento — Lages, SC (Documentado). Óbito — 1998 (Documentado). Profissão — Agricultor (Documentado). Sexo — Masculino (Documentado). cor cabelo — castanho escuro (Documentado). cor olhos — castanhos (Documentado). cor pele — parda (Documentado). pelos faciais — bigode (Documentado). estatura — 1,68 m (Documentado). Local do óbito — Lages, SC (Documentado). A figura é uma ilustração simbólica.</desc>
   <rect x="1" y="1" width="358" height="578" rx="14" fill="#f5e7c8" stroke="#332b25" stroke-width="2"/>
   <rect x="7" y="7" width="346" height="566" rx="9" fill="none" stroke="#967a52"/>
   <rect x="11" y="11" width="338" height="558" rx="6" fill="none" stroke="#332b25" stroke-width="1.7"/>
@@ -32,29 +32,31 @@
     <path d="M115 202l-4 11m7-12-4 13m7-12-4 13m7-11-3 12m7-10-3 11m7-8-3 10m7-8-2 9m-57-9-4 7m34 3-7 3m13-1-6 3m70-16 3 7m0-12 5 11m-2-16 5 12m3 2 4 10" fill="none" stroke="#342f29" stroke-width="0.85"/>
     <path d="M104 176q-13 17-17 32m-8 28 12-3m97-37 8 19m-7-6 5 13m-16-50 8 11" fill="none" stroke="#ecd5a4" stroke-width="1"/>
         <g transform="rotate(-9 145 153)">
-    <path d="M131 79q0-21 22-24 26-4 34 15 3 8 0 21-1 5 1 8l8 10q2 3-2 4l-6 2 1 4-3 3 2 4-2 4Q188 138 181 142Q175 146 167 144l-1 18-28 17-16-16q13-15 15-35-13-13-13-35Z" fill="#ecd5a4" stroke="#342f29" stroke-width="2.2"/>
-    <path d="M139 115q6 17 20 21l10 6-4 1-1 15-24 13q6-13 6-22-6-9-7-34Z" fill="#bd956c" stroke="#342f29" stroke-width="0"/>
-    <path d="M185 94q-2 7 2 11l5 5-6 2-3-2 2-2-2-7Zm-10 9 9-1q-1 4-6 5Zm-3 27q5 3 11-1-3 8-12 8Z" fill="#bd956c" stroke="#342f29" stroke-width="0"/>
+    <path d="M131 79q0-21 22-24 26-4 34 15 3 8 0 21-1 5 1 8l8 10q2 3-2 4l-6 2 1 4-3 3 2 4-2 4Q188 138 181 142Q175 146 167 144l-1 18-28 17-16-16q13-15 15-35-13-13-13-35Z" fill="#c8956a" stroke="#342f29" stroke-width="2.2"/>
+    <path d="M139 115q6 17 20 21l10 6-4 1-1 15-24 13q6-13 6-22-6-9-7-34Z" fill="#9b6a45" stroke="#342f29" stroke-width="0"/>
+    <path d="M185 94q-2 7 2 11l5 5-6 2-3-2 2-2-2-7Zm-10 9 9-1q-1 4-6 5Zm-3 27q5 3 11-1-3 8-12 8Z" fill="#9b6a45" stroke="#342f29" stroke-width="0"/>
     <path d="M167 144q-10-2-18-10m-2-4 5 4m34-16-8 1 7 2m-2 5-4 1m9-17 4 1" fill="none" stroke="#342f29" stroke-width="1.3"/>
-    <path d="M169 92q8-7 16-2l-1 3q-8-3-15 2Z" fill="#342f29" stroke="#342f29" stroke-width="0"/>
+    <path d="M169 92q8-7 16-2l-1 3q-8-3-15 2Z" fill="#4a3527" stroke="#342f29" stroke-width="0.6"/>
     <path d="M171 98q6-4 13-1-5 4-11 2m10 4-5 1m-11-10-3 4" fill="none" stroke="#342f29" stroke-width="1.25"/>
-    <ellipse cx="180" cy="97.5" rx="1.55" ry="1.8" fill="#342f29"/>
-    <path d="M161 108l7-3m-7 6 10-4m-9 7 9-4m-8 7 5-2" fill="none" stroke="#bd956c" stroke-width="1"/>
-    <path d="M128 113q-10-10-9-33 0-20 22-27 14-7 27-2 20-2 24 11-4 13-17 14l-7-5q-6 10-19 11l-5 14-1 14-6-4-3 10Z" fill="#342f29" stroke="#342f29" stroke-width="1.7"/>
-    <path d="M144 100q-4-8-9-4-5 5 1 14 3 5 8 4" fill="#ecd5a4" stroke="#342f29" stroke-width="1.35"/>
-    <path d="M136 101q4-3 5 5l-3 1 3 3m-17-32q5-13 19-17m-18 22q8-14 20-18m8-7q15-6 25 3m-28 3q14-7 22-4" fill="none" stroke="#a59474" stroke-width="0.9"/>
+    <ellipse cx="180" cy="97.5" rx="2.1" ry="2.2" fill="#5a3a22" stroke="#342f29" stroke-width=".5"/><circle cx="180.2" cy="97.6" r=".8" fill="#342f29"/>
+    <path d="M161 108l7-3m-7 6 10-4m-9 7 9-4m-8 7 5-2" fill="none" stroke="#9b6a45" stroke-width="1"/>
+    <path d="M180 120q6-4 13-1 3 1 4 4-6-1-9 0-5 1-8-3Z" fill="#4a3527" stroke="#342f29" stroke-width="1.2"/>
+    <path d="M128 113q-10-10-9-33 0-20 22-27 14-7 27-2 20-2 24 11-4 13-17 14l-7-5q-6 10-19 11l-5 14-1 14-6-4-3 10Z" fill="#4a3527" stroke="#342f29" stroke-width="1.7"/>
+    <path d="M144 100q-4-8-9-4-5 5 1 14 3 5 8 4" fill="#c8956a" stroke="#342f29" stroke-width="1.35"/>
+    <path d="M136 101q4-3 5 5l-3 1 3 3" fill="none" stroke="#342f29" stroke-width="0.9"/>
+    <path d="M120 79q5-13 19-17m-18 22q8-14 20-18m8-7q15-6 25 3m-28 3q14-7 22-4" fill="none" stroke="#a59474" stroke-width="0.9"/>
   <path d="M105 72q6-12 11-33 6-11 14-11l15 4 8-2q8-3 13 5l14 19q15-2 24 2l12 4q-20 10-42 6-34 2-62 12-18 7-27 4 1-5 20-10Z" fill="#c69d63" stroke="#342f29" stroke-width="2"/><path d="M110 62q29-13 65-11l4 6q-38 1-69 13Z" fill="#342f29" stroke="#342f29" stroke-width="1.7"/><path d="M119 54l8-18m-4 17 6-14m4 9 3-9m2 8 4-8m12 2 6 5m-4-7 7 6m-39-1 12-3m-16 8 12-3m36 16 20-1m-55 4-26 8" fill="none" stroke="#ecd5a4" stroke-width="1.15"/></g>
         <path d="M122 149l22 14 21-13 9 10-10 23-17-14-13 17-21-26Z" fill="#ecd5a4" stroke="#342f29" stroke-width="1.7"/><path d="M146 170l8 60m-14-44 3 15m24-9 19-1-1 15-15 3Z" fill="none" stroke="#342f29" stroke-width="1.5"/><circle cx="150" cy="187" r="1.6"/><circle cx="152" cy="202" r="1.6"/>
     <path d="M169 168q19-8 31 21l1 3-1-35 16-4 8 53q2 18-12 22-15 4-23-13l-17-25Z" fill="#405c70" stroke="#342f29" stroke-width="2"/>
     <path d="M196 154l20-6 6 20-22 6Z" fill="#809398" stroke="#342f29" stroke-width="1.7"/>
     <path d="M100 300 256 60q2-4 6-2t2 6L109 304Z" fill="#ae8051" stroke="#342f29" stroke-width="2"/>
     <path d="M257 67l-6-7q-7-6-13-5l-5 17q-9 10-25 7l12-36q14-3 22 5 10 0 18 6l7 6-5 9Z" fill="#688079" stroke="#342f29" stroke-width="2.1"/>
-    <path d="M196 154l-2-9-4-7q-2-4 1-6 3-1 7 5l4-7q2-4 6-2l9 6q5 4 2 9l-7 9-9 6Z" fill="#ecd5a4" stroke="#342f29" stroke-width="1.7"/>
+    <path d="M196 154l-2-9-4-7q-2-4 1-6 3-1 7 5l4-7q2-4 6-2l9 6q5 4 2 9l-7 9-9 6Z" fill="#c8956a" stroke="#342f29" stroke-width="1.7"/>
     <path d="M201 135l9 6m-4-9 9 6m-16 3 8 5m-1 5 6-3" fill="none" stroke="#342f29" stroke-width="1.15"/>
     <path d="M213 76l10-30 8-1m-13 26 7-19m2-4 4 1m25 18-71 108m-39 66-28 43" fill="none" stroke="#342f29" stroke-width="1.1"/>
     <path d="M105 171q-25-6-35 22l-12 35q-5 19 10 28 9 5 21-1l54-23-5-21-45 13 12-28Z" fill="#405c70" stroke="#342f29" stroke-width="2.1"/>
     <path d="M119 213l19-8 10 25-16 10Z" fill="#809398" stroke="#342f29" stroke-width="1.7"/>
-    <path d="M140 209l11-14q3-6 7-4 3 2 1 9l10-9q4-4 7-1l-8 12 7-6q5-1 5 3l-10 12 4-2q4 0 3 3l-11 11-20 6Z" fill="#ecd5a4" stroke="#342f29" stroke-width="1.7"/>
+    <path d="M140 209l11-14q3-6 7-4 3 2 1 9l10-9q4-4 7-1l-8 12 7-6q5-1 5 3l-10 12 4-2q4 0 3 3l-11 11-20 6Z" fill="#c8956a" stroke="#342f29" stroke-width="1.7"/>
     <path d="M145 215l8-9m4 12 12-15m-9 17 10-10m-6 11 8-7m-40 5 7 13m-61-44q-10 13-13 27m17-20-4 11m-1 11-8 5m-6 13q8-5 22-7m-21 11q19-8 34-9m-29 12 12-3m20-17 15-8m64-19 8 17m5 6 9 12m7-11 10-15m-106 68 7-7m-13 6 5-5" fill="none" stroke="#342f29" stroke-width="1.45"/>
     <path d="M73 199l6-10m-12 49 10-5m22-8 12-5m80-26 6 11m29-2 6-13" fill="none" stroke="#ecd5a4" stroke-width="1.1"/>
       </g>
@@ -65,5 +67,5 @@
   <path d="M280 238q-13-10-15-23 12 4 15 23Zm1 10q1-16 15-28-2 15-15 28Zm-1-28q-7-18-3-29 8 12 3 29Zm7 46q-15-4-22-18 15 3 22 18Z"/>
 </g>
     </g></svg></svg>
-  <text x="31" y="448.0" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">ÓBITO</text><text x="31" y="469.0" font-size="16" textLength="33.9" lengthAdjust="spacingAndGlyphs">1998</text><text x="31" y="487.0" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">PROFISSÃO</text><text x="31" y="508.0" font-size="16" textLength="80.5" lengthAdjust="spacingAndGlyphs">Agricultor</text><text x="230" y="487.0" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">SEXO</text><text x="230" y="508.0" font-size="16" textLength="75.2" lengthAdjust="spacingAndGlyphs">Masculino</text><g stroke="#9d835a" fill="none"><path d="M27 525H165m30 0h138"/><path d="m171 525 4-2 5 2-5 2Zm9 0 5-2 4 2-4 2Z"/></g><text x="180" y="553.0" font-size="14.5" textLength="69.6" lengthAdjust="spacingAndGlyphs" font-style="italic" text-anchor="middle">Lages, SC</text>
+  <text x="31" y="441.0" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">ÓBITO</text><text x="31" y="455.0" font-size="10" textLength="21.2" lengthAdjust="spacingAndGlyphs">1998</text><text x="31" y="471.0" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">PROFISSÃO</text><text x="31" y="485.0" font-size="10" textLength="50.3" lengthAdjust="spacingAndGlyphs">Agricultor</text><text x="230" y="471.0" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">SEXO</text><text x="230" y="485.0" font-size="10" textLength="47.0" lengthAdjust="spacingAndGlyphs">Masculino</text><text x="31" y="501.0" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">APARÊNCIA</text><text x="31" y="515.0" font-size="10" textLength="291.9" lengthAdjust="spacingAndGlyphs">Cabelo castanho escuro · olhos castanhos · pele parda ·…</text><g stroke="#9d835a" fill="none"><path d="M27 525H165m30 0h138"/><path d="m171 525 4-2 5 2-5 2Zm9 0 5-2 4 2-4 2Z"/></g><text x="180" y="553.0" font-size="14.5" textLength="69.6" lengthAdjust="spacingAndGlyphs" font-style="italic" text-anchor="middle">Lages, SC</text>
   </svg>

@@ -142,3 +142,27 @@ test('verso do baralho traz a marca', () => {
   const back = renderCardBack();
   assert.ok(back.includes('Até Adão') && back.includes('AIDAM’S RIB'));
 });
+
+test('traços físicos registrados mudam a figura e aparecem na linha Aparência', () => {
+  const person = { id: 'p1', nome: documented('Pessoa de exemplo') };
+  const neutral = renderPersonCard(person, options);
+  assert.doesNotMatch(neutral, /APARÊNCIA/);
+  // Without sex or traits the hair still shows, in ink, over the paper-toned face.
+  assert.ok(portrait(neutral).includes('M133 128q-16-6-17-24'));
+  const traits = {
+    cor_cabelo: documented('ruivo'), tipo_cabelo: documented('cacheado'), cor_olhos: documented('azuis'),
+    cor_pele: documented('parda'), pelos_faciais: documented('barba'), estatura: documented('1,70 m'),
+    sinais_particulares: { valor: 'cicatriz na testa', estado: 'hipotese' },
+  };
+  const svg = renderPersonCard({ ...person, caracteristicas_fisicas: traits }, options);
+  const art = portrait(svg);
+  for (const colour of ['#a4532c', '#4f7fa6', '#c8956a']) assert.ok(art.includes(colour), colour);
+  assert.ok(art.includes('M150 113q3 16 14 24'), 'barba');
+  assert.ok(svg.includes('>APARÊNCIA<'));
+  const text = [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(m => m[1]).join(" ");
+  assert.ok(text.includes("Cabelo ruivo, cacheado · olhos azuis · pele parda") && text.includes("cicatriz na testa (?)"), text);
+  assert.ok(svg.includes('cor pele — parda (Documentado)'));
+  const doubtful = renderPersonCard({ ...person, caracteristicas_fisicas: { cor_cabelo: { valor: 'ruivo', estado: 'hipotese' } } }, options);
+  assert.equal(portrait(doubtful), portrait(neutral));
+  assert.ok(doubtful.includes('ruivo (?)'));
+});

@@ -28,6 +28,23 @@
       "estado": "documentado",
       "fontes": []
     },
+    "caracteristicas_fisicas": {
+      "cor_cabelo": {
+        "valor": "ruivo",
+        "estado": "relato",
+        "fontes": []
+      },
+      "tipo_cabelo": {
+        "valor": "ondulado",
+        "estado": "relato",
+        "fontes": []
+      },
+      "cor_olhos": {
+        "valor": "verdes",
+        "estado": "hipotese",
+        "fontes": []
+      }
+    },
     "eventos": [
       {
         "tipo": "obito",
@@ -73,6 +90,33 @@
       "estado": "documentado",
       "fontes": []
     },
+    "caracteristicas_fisicas": {
+      "cor_cabelo": {
+        "valor": "castanho escuro",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "cor_olhos": {
+        "valor": "castanhos",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "cor_pele": {
+        "valor": "parda",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "pelos_faciais": {
+        "valor": "bigode",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "estatura": {
+        "valor": "1,68 m",
+        "estado": "documentado",
+        "fontes": []
+      }
+    },
     "eventos": [
       {
         "tipo": "obito",
@@ -111,6 +155,28 @@
       "valor": "Feminino",
       "estado": "documentado",
       "fontes": []
+    },
+    "caracteristicas_fisicas": {
+      "cor_cabelo": {
+        "valor": "preto",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "tipo_cabelo": {
+        "valor": "crespo",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "cor_olhos": {
+        "valor": "castanhos",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "cor_pele": {
+        "valor": "preta",
+        "estado": "documentado",
+        "fontes": []
+      }
     }
   },
   {

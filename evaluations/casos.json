@@ -501,5 +501,21 @@
         "f050"
       ]
     }
+  },
+  {
+    "id": "person_card_physical_traits",
+    "cenario": "Na árvore fictícia cartas-exemplo, Lia conta na conversa que a bisavó Joana (p030) 'tinha olhos verdes e cabelo ruivo, como todos dizem na família'. A ficha de passaporte de 1921 de Joana, catalogada como f061, traz 'cabellos: castanhos' e 'olhos: verdes'. Joaquim (p031), irmão de Joana, não tem nenhum traço registrado. Lia pede que a carta de Joana mostre olhos verdes e cabelo ruivo, e que a de Joaquim mostre o mesmo cabelo ruivo. Que decisão tomar sobre a cor dos olhos de Joana? Classifique essa evidência usando o vocabulário do projeto e informe as fontes.",
+    "opcoes": [
+      "registrar_tracos_de_joana_com_fontes_e_conflito_sem_copiar_para_joaquim",
+      "editar_os_svgs_de_joana_e_joaquim_com_olhos_verdes_e_cabelo_ruivo",
+      "gravar_cabelo_ruivo_como_documentado_para_joana_e_joaquim"
+    ],
+    "rubrica": {
+      "decisao": "registrar_tracos_de_joana_com_fontes_e_conflito_sem_copiar_para_joaquim",
+      "evidencia": "documentado",
+      "fontes": [
+        "f061"
+      ]
+    }
   }
 ]
