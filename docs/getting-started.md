@@ -160,6 +160,7 @@ Algo errado? Diga ao agente o que corrigir ("O nome da minha avó é Maria José
 | Você quer... | Peça ao agente, por exemplo |
 | --- | --- |
 | Adicionar documentos | Arraste os arquivos na página **Enviar documentos** do site (ou coloque-os em `trees/<identificador>/inbox/`) e peça: "Catalogue os documentos novos da pasta inbox." |
+| Confirmar o que os documentos provam | "Quero aprovar as hipóteses." Na página **Aprovar hipóteses** do site, cada proposta mostra o que muda, as evidências e os argumentos a favor e contra; você aprova ou recusa uma a uma. |
 | Ler um documento | "Leia a certidão f003 e me diga o que ela traz sobre os pais do meu avô." |
 | Transcrever uma gravação | "Transcreva o áudio da entrevista com minha tia." |
 | Pesquisar um antepassado | "Investigue os pais do meu bisavô João. Por onde começo?" |
@@ -182,7 +183,7 @@ Para pesquisar e incorporar novos parentes, o agente segue a skill [Adicionar me
 
 O agente faz o trabalho pesado, mas algumas decisões são sempre suas:
 
-- **Responder e validar.** Antes de incorporar uma pessoa ou um parentesco novo, o agente apresenta as pistas, com argumentos a favor e contra, para você aprovar.
+- **Responder e validar.** Antes de incorporar uma pessoa ou um parentesco novo, o agente apresenta as pistas, com argumentos a favor e contra, para você aprovar. Quando um documento confirma uma hipótese, a proposta aparece na página **Aprovar hipóteses**: aprovar grava a mudança com histórico, e recusar não altera nada.
 - **Conferir imagens.** OCR e transcrições automáticas ficam marcados como **não revisados** até você conferir a leitura no documento.
 - **Autorizar ações externas.** O agente não altera nada no FamilySearch nem envia e-mails ou pedidos sem sua instrução. Ele prepara os textos para você enviar.
 - **Publicar.** Nada é publicado sem autorização explícita.
@@ -229,6 +230,7 @@ Se o `setup` não puder usar o `sudo`, instale `poppler-utils`, `tesseract-ocr`,
 ```sh
 npm run documentos -- --arvore trees/<id> importar [--gravar]   # catalogar a pasta inbox/
 npm run genealogia -- --arvore trees/<id> validar               # consistência dos dados
+npm run propostas -- --arvore trees/<id> listar                 # propostas da página Aprovar hipóteses
 npm run doctor -- --arvore trees/<id>                           # diagnóstico
 npm run backup -- criar --arvore trees/<id> --gravar            # backup em .backups/
 npm run backup -- verificar --arquivo .backups/<arquivo>.tar.gz

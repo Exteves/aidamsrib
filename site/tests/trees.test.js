@@ -84,6 +84,7 @@ test('duas árvores com IDs iguais preservam perfis, documentos, recortes e rota
     assert.equal(build.status, 0, JSON.stringify({error:build.error,signal:build.signal,stdout:build.stdout,stderr:build.stderr}));
     for (const [slug, other] of [['alpha', 'beta'], ['beta', 'alpha']]) {
       const html = readFileSync(join(output, 'trees', slug, 'people/p001/index.html'), 'utf8');
+      assert.ok(html.includes(`<title>Carta de Pessoa privada ${slug}</title>`));
       assert.ok(html.includes(`Pessoa privada ${slug}`));
       assert.ok(!html.includes(`Pessoa privada ${other}`));
       assert.ok(html.includes(`/trees/${slug}/?pessoa=p001`));

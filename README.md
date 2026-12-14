@@ -27,6 +27,7 @@
 | **Concilia com o FamilySearch** | Compara perfis e registra divergências, sem alterar o portal sem sua autorização. |
 | **Pesquisa por território e época** | Planeja buscas em Registro Civil, registros paroquiais, Hemeroteca e arquivos conforme o lugar e o período de cada ramo. |
 | **Site local da árvore** | Visões Landscape e Fan Chart em Three.js, uma página por pessoa, documentos, recortes de evidência e relatórios. |
+| **Baralho Até Adão** | Cada perfil exibe uma carta em SVG com ilustração de época, local de nascimento, dados biográficos e local do óbito; um toque vira a carta. Peça ao agente para exportar uma carta ou a coleção da árvore. [Ver exemplos fictícios](examples/person-cards/) · [Skill de geração](skills/generate-person-card/SKILL.md) |
 | **Histórico e proteção** | Toda gravação é simulada antes, registrada e reversível; backups verificados por restauração, com retenção automática das cópias antigas. |
 | **Exporta em GEDCOM** | Leva a árvore validada a outros programas, com fontes e o grau de evidência de cada fato. |
 | **Compartilha um artefato** | Gera uma árvore interativa com perfis e referências às fontes, pronta para hospedagem no assistente em uso e compartilhamento pelo WhatsApp. [Veja o fluxo](references/artifacts.md). |
@@ -192,3 +193,7 @@ O formato dos dados tem versão (`formato_dados` em `data/arvore.json`). Mudanç
 ## Licença
 
 O código e a documentação deste repositório estão sob a [licença de uso pessoal e familiar](LICENSE). Ela não abrange as genealogias em `trees/`, que contêm dados pessoais, documentos e direitos de terceiros e não são versionadas. Componentes de terceiros mantêm suas próprias licenças: a skill `frontend-design` (Apache-2.0, em `site/.agents/skills/frontend-design/LICENSE.txt`) e a fonte Source Sans 3 (SIL OFL 1.1, em `site/public/fonts/source-sans-3-OFL.txt`). A genealogia de `examples/familia-exemplo/` é fictícia e segue a licença de uso pessoal e familiar.
+
+## Marcas
+
+“Até Adão” é o nome do baralho de cartas ilustradas do AIdam’s Rib e marca de Renan, seu titular. A licença do código não concede uso do nome “Até Adão”, do nome AIdam’s Rib nem dos símbolos, exceto para identificar este projeto.

@@ -1,0 +1,231 @@
+[
+  {
+    "id": "seamstress",
+    "nome": {
+      "valor": "Rosa dos Linhos",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1842",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "local": {
+        "valor": "São Luís, MA",
+        "estado": "documentado",
+        "fontes": []
+      }
+    },
+    "ocupacao": {
+      "valor": "Costureira",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "sexo": {
+      "valor": "Feminino",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "caracteristicas_fisicas": {
+      "cor_cabelo": {
+        "valor": "ruivo",
+        "estado": "relato",
+        "fontes": []
+      },
+      "tipo_cabelo": {
+        "valor": "ondulado",
+        "estado": "relato",
+        "fontes": []
+      },
+      "cor_olhos": {
+        "valor": "verdes",
+        "estado": "hipotese",
+        "fontes": []
+      }
+    },
+    "resumo_vida": {
+      "valor": "Costurou enxovais em São Luís e mudou-se para Caxias, onde manteve oficina de costura até a velhice.",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "conquistas": [
+      {
+        "valor": "Abriu a própria oficina de costura em Caxias, MA",
+        "estado": "documentado",
+        "fontes": []
+      },
+      {
+        "valor": "Ensinou o ofício a aprendizes da vizinhança",
+        "estado": "relato",
+        "fontes": []
+      }
+    ],
+    "eventos": [
+      {
+        "tipo": "obito",
+        "data": "1911",
+        "local": "Caxias, MA",
+        "estado": "documentado",
+        "fontes": []
+      },
+      {
+        "tipo": "batismo",
+        "data": "1842",
+        "estado": "documentado",
+        "fontes": []
+      }
+    ]
+  },
+  {
+    "id": "farmer",
+    "nome": {
+      "valor": "Baltasar do Vale",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1923",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "local": {
+        "valor": "Lages, SC",
+        "estado": "documentado",
+        "fontes": []
+      }
+    },
+    "ocupacao": {
+      "valor": "Agricultor",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "sexo": {
+      "valor": "Masculino",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "caracteristicas_fisicas": {
+      "cor_cabelo": {
+        "valor": "castanho escuro",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "cor_olhos": {
+        "valor": "castanhos",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "cor_pele": {
+        "valor": "parda",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "pelos_faciais": {
+        "valor": "bigode",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "estatura": {
+        "valor": "1,68 m",
+        "estado": "documentado",
+        "fontes": []
+      }
+    },
+    "resumo_vida": {
+      "valor": "Agricultor no planalto catarinense, cultivou milho e feijão nas terras da família e criou seis filhos em Lages.",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "conquistas": [
+      {
+        "valor": "Adquiriu a primeira terra própria em 1955",
+        "estado": "documentado",
+        "fontes": []
+      }
+    ],
+    "eventos": [
+      {
+        "tipo": "obito",
+        "data": "1998",
+        "local": "Lages, SC",
+        "estado": "documentado",
+        "fontes": []
+      }
+    ]
+  },
+  {
+    "id": "journalist",
+    "nome": {
+      "valor": "Luz do Carmo",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1994",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "local": {
+        "valor": "Recife, PE",
+        "estado": "documentado",
+        "fontes": []
+      }
+    },
+    "ocupacao": {
+      "valor": "Jornalista",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "sexo": {
+      "valor": "Feminino",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "caracteristicas_fisicas": {
+      "cor_cabelo": {
+        "valor": "preto",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "tipo_cabelo": {
+        "valor": "crespo",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "cor_olhos": {
+        "valor": "castanhos",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "cor_pele": {
+        "valor": "preta",
+        "estado": "documentado",
+        "fontes": []
+      }
+    },
+    "resumo_vida": {
+      "valor": "Repórter de jornal diário, cobre cultura e cidades.",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "conquistas": [
+      {
+        "valor": "Prêmio estadual de reportagem",
+        "estado": "hipotese",
+        "fontes": []
+      }
+    ]
+  },
+  {
+    "id": "sparse",
+    "nome": {
+      "valor": "Sol",
+      "estado": "relato",
+      "fontes": []
+    }
+  }
+]

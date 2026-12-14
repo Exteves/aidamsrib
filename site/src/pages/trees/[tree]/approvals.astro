@@ -1,0 +1,133 @@
+---
+import { allTrees } from '../../../../lib/genealogies.js';
+import Base from '../../../layouts/Base.astro';
+import { treeUrl } from '../../../lib/routes.js';
+import { describe, fieldLabel, loadProposals, openHypotheses } from '../../../lib/proposals.js';
+export function getStaticPaths() { return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } })); }
+const { tree } = Astro.props;
+const proposals = loadProposals(tree.root);
+const pending = proposals.filter((p) => p.estado === 'pendente');
+const decided = proposals.filter((p) => p.estado === 'aprovada' || p.estado === 'recusada').sort((a, b) => (b.decisao?.data ?? '').localeCompare(a.decisao?.data ?? ''));
+const invalid = proposals.filter((p) => p.estado === 'invalida');
+const names = new Map(tree.pessoas.map((p) => [p.id, p.nome?.valor ?? p.id]));
+const sources = new Map(tree.fontes.map((f) => [f.id, f]));
+const open = openHypotheses(tree, proposals);
+const openCount = open.reduce((sum, group) => sum + group.itens.length, 0);
+const states = { documentado: 'Documentado', relato: 'Relato', hipotese: 'Hipótese', nao_avaliada: 'Sem avaliação' };
+const peopleOf = (proposal) => [...new Set((proposal.alteracoes ?? []).flatMap((c) => c.colecao === 'pessoas' ? [c.id] : c.colecao === 'relacoes' ? [c.depois?.progenitor, c.depois?.filho, ...(c.depois?.pessoas ?? [])] : []).filter((id) => names.has(id)))];
+const shown = (proposal) => (proposal.alteracoes ?? []).filter((c) => ['pessoas', 'relacoes'].includes(c.colecao));
+const bookkeeping = (proposal) => (proposal.alteracoes ?? []).length - shown(proposal).length;
+const when = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }) : '');
+---
+<Base tree={tree} title="Aprovar hipóteses">
+  <div class="page-head">
+    <div>
+      <h1>Aprovar hipóteses</h1>
+      <p>O agente propõe aqui o que um documento ou um relato confirma. Leia as evidências e aprove ou recuse cada proposta. Ao aprovar, a mudança é validada e gravada na árvore, com histórico; ao recusar, nada muda nos dados.</p>
+    </div>
+    <dl class="figures" aria-label="Propostas"><div><dt>Para decidir</dt><dd>{pending.length}</dd></div><div><dt>Hipóteses sem proposta</dt><dd>{openCount}</dd></div></dl>
+  </div>
+  <p id="approvals-unavailable" class="approvals-unavailable" hidden>As decisões só funcionam com o site aberto neste computador pelo agente. Peça: “Abra o site da árvore.”</p>
+
+  <section aria-labelledby="pending-title" class="approvals" data-approvals-tree={tree.slug}>
+    <h2 id="pending-title">Para decidir</h2>
+    {!pending.length && <p class="muted">Nenhuma proposta aguardando. Quando chegar um documento novo, peça ao agente: “Catalogue os documentos novos.” Ele prepara as propostas e elas aparecem aqui.</p>}
+    {pending.map((proposal) => (
+      <article class="proposal" data-proposal={proposal.id} aria-labelledby={`proposal-${proposal.id}`}>
+        <header>
+          <h3 id={`proposal-${proposal.id}`}>{proposal.titulo}</h3>
+          <p class="proposal-people">{peopleOf(proposal).map((id) => <a href={treeUrl(tree.slug, `people/${id}/`)}>{names.get(id)}</a>)}</p>
+        </header>
+        <p>{proposal.resumo}</p>
+        <table class="proposal-changes">
+          <thead><tr><th scope="col">O quê</th><th scope="col">Hoje</th><th scope="col">Passa a ser</th></tr></thead>
+          <tbody>
+            {shown(proposal).map((change) => {
+              const [before, after] = [describe(change.antes, names), describe(change.depois, names)];
+              return <tr>
+                <th scope="row">{fieldLabel(change)}</th>
+                <td>{before.text}{before.estado && <span class:list={['badge', before.estado]}>{states[before.estado] ?? before.estado}</span>}</td>
+                <td>{after.text}{after.estado && <span class:list={['badge', after.estado]}>{states[after.estado] ?? after.estado}</span>}</td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+        {bookkeeping(proposal) > 0 && <p class="muted proposal-extra">Também atualiza {bookkeeping(proposal)} {bookkeeping(proposal) === 1 ? 'registro de pesquisa' : 'registros de pesquisa'} (tarefas, divergências ou fontes) para refletir a decisão.</p>}
+        <div class="proposal-evidence">
+          <h4>Evidências</h4>
+          <ul>{(proposal.evidencias ?? []).map((evidence) => <li><a href={treeUrl(tree.slug, `sources/${evidence.fonte}/`)}>{sources.get(evidence.fonte)?.titulo ?? evidence.fonte}</a>{evidence.localizador && <span class="muted"> — {evidence.localizador}</span>}{evidence.trecho && <blockquote>{evidence.trecho}</blockquote>}</li>)}</ul>
+        </div>
+        {(proposal.argumentos?.a_favor?.length > 0 || proposal.argumentos?.contra?.length > 0) && <div class="proposal-arguments">
+          {proposal.argumentos?.a_favor?.length > 0 && <div><h4>A favor</h4><ul>{proposal.argumentos.a_favor.map((item) => <li>{item}</li>)}</ul></div>}
+          {proposal.argumentos?.contra?.length > 0 && <div><h4>Contra ou limites</h4><ul>{proposal.argumentos.contra.map((item) => <li>{item}</li>)}</ul></div>}
+        </div>}
+        {proposal.pergunta && <p class="proposal-question"><strong>Pergunta para você:</strong> {proposal.pergunta}</p>}
+        <form class="proposal-decision" data-decision={proposal.id}>
+          <label class="field">Comentário (opcional)<textarea name="comentario" rows="2" maxlength="2000" placeholder="Ex.: conferi a imagem; ou por que não é a mesma pessoa"></textarea></label>
+          <div class="proposal-buttons">
+            <button type="submit" name="acao" value="aprovar" class="approve" disabled>Aprovar</button>
+            <button type="submit" name="acao" value="recusar" disabled>Recusar</button>
+          </div>
+          <p class="field-status" role="status" aria-live="polite"></p>
+        </form>
+      </article>
+    ))}
+  </section>
+
+  {invalid.length > 0 && <section class="panel" aria-labelledby="invalid-title"><h2 id="invalid-title">Propostas com problema</h2><ul>{invalid.map((p) => <li>{p.titulo}: {p.resumo}</li>)}</ul></section>}
+
+  <section class="panel" aria-labelledby="open-title">
+    <h2 id="open-title">Hipóteses ainda sem proposta</h2>
+    <p class="muted">Estes dados ainda não têm documento nem relato que os confirme. Se você tiver um documento, envie em <a href={treeUrl(tree.slug, 'inbox/')}>Enviar documentos</a>. Se souber algo pela família, conte ao agente, por exemplo: “Minha avó nasceu em Barra, na Bahia; eu lembro porque…”. Ele registra o relato e prepara a proposta.</p>
+    {!open.length && <p>Nenhuma hipótese em aberto.</p>}
+    {open.length > 0 && <details class="open-hypotheses">
+      <summary>{openCount} {openCount === 1 ? 'hipótese' : 'hipóteses'} em {open.length} {open.length === 1 ? 'pessoa' : 'pessoas'}</summary>
+      {open.map((group) => <div class="open-group"><h3><a href={treeUrl(tree.slug, `people/${group.pessoa}/`)}>{group.nome}</a></h3><ul>{group.itens.map((item) => <li><strong>{item.rotulo}:</strong> {item.text}</li>)}</ul></div>)}
+    </details>}
+  </section>
+
+  <section class="panel" aria-labelledby="decided-title">
+    <h2 id="decided-title">Decisões anteriores</h2>
+    {!decided.length && <p class="muted">Nenhuma decisão registrada ainda.</p>}
+    <ul class="decided">{decided.map((proposal) => <li><span class:list={['badge', proposal.estado === 'aprovada' ? 'documentado' : 'hipotese']}>{proposal.estado === 'aprovada' ? 'Aprovada' : 'Recusada'}</span> {proposal.titulo} <span class="muted">— {when(proposal.decisao?.data)}{proposal.decisao?.revisao && `, revisão ${proposal.decisao.revisao}`}</span>{proposal.decisao?.comentario && <p class="muted decided-note">“{proposal.decisao.comentario}”</p>}</li>)}</ul>
+    {decided.some((p) => p.estado === 'aprovada') && <p class="muted">Aprovou algo por engano? Peça ao agente para desfazer a revisão indicada.</p>}
+  </section>
+</Base>
+<script>import '../../../scripts/approvals.js';</script>
+<style>
+  .approvals { display: grid; gap: var(--space-lg); margin-bottom: var(--space-xl); }
+  .proposal { border: 1px solid var(--color-edge); border-radius: var(--radius-card); background: var(--color-surface); padding: var(--space-md) var(--space-lg); display: grid; gap: var(--space-sm); }
+  .proposal header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-md); align-items: baseline; }
+  .proposal h3 { margin: 0; }
+  .proposal h4 { margin: 0 0 var(--space-2xs); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted); }
+  .proposal-people { margin: 0; display: flex; gap: var(--space-sm); flex-wrap: wrap; font-size: var(--text-sm); }
+  .proposal-changes { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .proposal-changes th, .proposal-changes td { text-align: left; vertical-align: top; padding: var(--space-2xs) var(--space-xs); border-top: 1px solid var(--color-rule); }
+  .proposal-changes thead th { border-top: 0; color: var(--color-muted); font-weight: 600; }
+  .proposal-changes tbody th { font-weight: 600; width: 22%; }
+  .proposal-evidence ul, .proposal-arguments ul { margin: 0; padding-left: var(--space-md); }
+  .proposal-evidence blockquote { margin: var(--space-2xs) 0 0; padding-left: var(--space-sm); border-left: 2px solid var(--color-brass); font-style: italic; }
+  .proposal-arguments { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-md); }
+  .proposal-question { margin: 0; padding: var(--space-xs) var(--space-sm); background: var(--color-or-wash); border-radius: var(--radius-control); }
+  .proposal-decision { display: grid; gap: var(--space-xs); border-top: 1px solid var(--color-rule); padding-top: var(--space-sm); }
+  .proposal-decision textarea { font: inherit; width: 100%; padding: var(--space-xs); border: 1px solid var(--color-edge); border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink); }
+  .proposal-buttons { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+  .proposal-buttons .approve:not(:disabled) { background: var(--color-accent); color: var(--color-paper); border-color: var(--color-accent); }
+  .proposal-buttons .approve:not(:disabled):hover { background: var(--color-accent-hover); }
+  .proposal[data-state=done] { opacity: .7; }
+  .proposal [data-tone=erro] { color: var(--color-error); }
+  .approvals-unavailable { padding: var(--space-xs) var(--space-sm); border-left: 3px solid var(--color-gules); background: var(--color-hyp-bg); }
+  .open-group h3 { font-size: var(--text-md); margin: var(--space-sm) 0 var(--space-2xs); }
+  .open-group ul, .decided { margin: 0; padding-left: var(--space-md); }
+  .decided { list-style: none; padding: 0; display: grid; gap: var(--space-xs); }
+  .decided-note { margin: var(--space-3xs) 0 0; }
+  @media (max-width: 640px) {
+    .proposal { padding: var(--space-sm); }
+    .proposal-changes tbody th { width: auto; }
+    .proposal-changes, .proposal-changes tbody, .proposal-changes tr, .proposal-changes th, .proposal-changes td { display: block; }
+    .proposal-changes thead { display: none; }
+    .proposal-changes td::before { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+    .proposal-changes td:nth-of-type(1)::before { content: 'Hoje'; }
+    .proposal-changes td:nth-of-type(2)::before { content: 'Passa a ser'; }
+  }
+</style>

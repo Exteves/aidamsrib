@@ -29,6 +29,7 @@
     "doctor": "python3 scripts/doctor.py",
     "migrar": "python3 scripts/migracoes.py",
     "revisar": "python3 scripts/revisar.py",
+    "propostas": "python3 scripts/propostas.py",
     "alertas": "python3 scripts/alertas.py",
     "site:install": "npm --prefix site ci",
     "site:dev": "npm --prefix site run dev",
@@ -37,6 +38,7 @@
     "site:test": "npm --prefix site test",
     "setup:audio": "python3 scripts/audio_env.py",
     "audio": "python3 scripts/python_env.py scripts/documentos.py",
-    "artefato": "python3 scripts/artifact.py"
+    "artefato": "python3 scripts/artifact.py",
+    "person-cards": "node site/scripts/person-cards.mjs"
   }
 }

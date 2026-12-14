@@ -61,6 +61,24 @@ Para registrar uma consulta atual, o plano pode incluir `cobertura: {antes, depo
 
 A simulação é o padrão. `--gravar` repete a validação, recusa planos desatualizados e compara arquivos para detectar edição concorrente. Os arquivos são substituídos individualmente com `os.replace`; o diário permite restaurar o conjunto em caso de falha. Isso não equivale a uma transação de banco de dados para leitores concorrentes: pare trabalhos concorrentes durante a revisão e valide antes de build/publicação.
 
+## Propostas para o usuário aprovar
+
+Quando a decisão cabe ao usuário, como confirmar uma hipótese com um documento ou um relato novo, prepare uma proposta em vez de um plano. Cada proposta fica em `trees/<id>/research/proposals/<proposta>.json` e aparece na página **Aprovar hipóteses** do site (`/trees/<id>/approvals/`). Lá o usuário lê as evidências e aprova ou recusa. Ao aprovar, o site executa o comando abaixo com `--gravar`. Ao recusar, só a decisão fica registrada.
+
+```sh
+npm run propostas -- --arvore trees/<id> listar [--json]   # situação de cada proposta
+npm run propostas -- --arvore trees/<id> validar
+npm run propostas -- --arvore trees/<id> aprovar --id <proposta> [--comentario '…'] [--gravar]
+npm run propostas -- --arvore trees/<id> recusar --id <proposta> [--comentario '…'] [--gravar]
+```
+
+Campos da proposta: `id` (igual ao nome do arquivo, em minúsculas com hífens), `estado` (`pendente`, `aprovada` ou `recusada`), `titulo`, `resumo`, `evidencias` (lista com `fonte`, que precisa estar catalogada, e opcionalmente `localizador` e `trecho`), `argumentos` (`a_favor` e `contra`), `pergunta` opcional e `alteracoes`. Cada alteração tem `colecao`, `id`, `antes` e `depois`, e opcionalmente `campo`:
+
+- Com `campo`, só aquele campo muda, e `antes` é o valor atual dele. O caminho usa pontos (`nascimento.data`, `caracteristicas_fisicas.cor_pele`) e pode terminar num seletor de lista (`eventos[tipo=obito]`). Com `antes: null` o item é incluído; com `depois: null`, removido.
+- Sem `campo`, `antes` e `depois` são o registro inteiro, como num plano.
+
+Ao aprovar, o comando monta o plano a partir do estado atual, confere que cada campo ainda tem o valor que a proposta viu e grava uma revisão com histórico. A decisão fica na própria proposta: data, comentário e revisão. Como a conferência é por campo, duas propostas sobre a mesma pessoa podem ser aprovadas em qualquer ordem. Se um campo mudou depois, a proposta fica **desatualizada**: refaça-a em vez de editá-la à mão. Divida o que o usuário pode querer decidir separadamente, como o nascimento, o óbito, cada vínculo e um traço em conflito. Tarefas e divergências afetadas entram na mesma proposta. Uma revisão aprovada por engano é desfeita com `desfazer --revisao`.
+
 ## Esquemas dos dados
 
 `schemas/<arquivo>.schema.json` descreve, em JSON Schema 2020-12, os campos obrigatórios, tipos e vocabulários de `arvore`, `pessoas`, `relacoes`, `fontes`, `hipoteses`, `recortes`, `documentos`, `registro-civil`, `importacoes` e `revisoes`. Campos extras são aceitos, para preservar informações registradas. `validar` (e todo plano antes de gravar) confere os esquemas e, em seguida, as referências entre arquivos: raiz e `id` de `arvore.json` iguais à pessoa e à pasta, pessoas das hipóteses, fontes, relações e pessoas dos recortes, fontes do registro de documentos e das importações, pessoas e fontes do histórico do Registro Civil. Toda fonte precisa de `caminho` (arquivo local, que deve existir) ou `url` (registro online); um documento citado mas não obtido é uma tarefa, não uma fonte. `npm run esquemas -- --arvore trees/<id>` confere apenas os esquemas. Tarefas, afirmações e a camada de investigação têm validadores próprios em Python, mais detalhados que um esquema.

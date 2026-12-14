@@ -13,6 +13,7 @@ O harness é operado por você, agente: o usuário descreve o que quer em lingua
 - "Prepare o ambiente": `npm run setup` (simule com `-- --dry-run`) e `npm run site:install`. A senha do `sudo` é digitada pelo usuário no terminal; se não houver terminal interativo, indique o comando para ele executar e confira depois.
 - "Quais são os próximos passos?": `npm run next-steps`, adaptando a resposta à conversa.
 - "Quero enviar meus documentos": abra o site (`npm run site:dev`) e indique a página **Enviar documentos**: `http://127.0.0.1:4321/inbox/` antes da primeira genealogia, ou `/trees/<id>/inbox/` (no menu de cada genealogia). O usuário arrasta arquivos ou pastas; nada é substituído. Depois, siga o fluxo da caixa de entrada correspondente.
+- "Quero aprovar as hipóteses" ou "o que falta eu confirmar?": abra o site e indique a página **Aprovar hipóteses**, `/trees/<id>/approvals/`. Quando a leitura de um documento ou um relato novo puder confirmar uma hipótese, prepare uma proposta por decisão com `npm run propostas` (veja os [comandos de genealogia](references/ferramentas-genealogia.md#propostas-para-o-usuário-aprovar)), em vez de pedir aprovação de um plano longo na conversa. A aprovação na página já é a confirmação do usuário.
 - "Instale a árvore de exemplo": `npm run exemplo -- instalar`. É fictícia; nunca misture seus dados com os de uma genealogia real.
 - "Exporte em GEDCOM": `npm run gedcom -- --arvore trees/<id>` (com `--evidencia documentado` para só fatos documentados). O arquivo fica em `research/exports/`; lembre que ele contém dados da família.
 - "Apague os backups antigos": simule `npm run backup -- limpar`, mostre o que fica e o espaço liberado e só use `--gravar` após confirmação.
@@ -30,6 +31,7 @@ Leia a skill aplicável antes de executar o trabalho:
 - [Adicionar membros](skills/add-family-members/SKILL.md): investigação, evidências e atualização de uma árvore existente.
 - [Conciliar com o FamilySearch](skills/reconcile-familysearch/SKILL.md): comparação, identificação, investigação e correções autorizadas.
 - [Gerar artefato genealógico](skills/generate-family-artifact/SKILL.md): gerar um HTML da árvore ou de um ramo, hospedar o recorte aprovado ou encaminhar o link pelo WhatsApp.
+- [Gerar cartas ilustradas](skills/generate-person-card/SKILL.md) para visualizar o SVG de uma pessoa no perfil ou exportar as cartas de uma árvore.
 
 As skills ficam em `skills/` porque `.agents/` está somente para leitura neste ambiente. Estes links permitem descobri-las no repositório; não pressupõem instalação global.
 

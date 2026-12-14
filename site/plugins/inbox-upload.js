@@ -57,7 +57,7 @@ function sameFile(path, expected) {
   return hash.digest('hex') === expected;
 }
 
-function localRequest(req) {
+export function localRequest(req) {
   const host = (req.headers.host ?? '').replace(/:\d+$/, '');
   return LOOPBACK.has(req.socket?.remoteAddress) && LOCAL_HOSTS.has(host);
 }
