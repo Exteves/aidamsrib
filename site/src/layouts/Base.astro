@@ -6,7 +6,7 @@ import { treeUrl } from '../lib/routes.js';
 const { title, tree, explorer = false, reports = false } = Astro.props;
 const trees = discoverTrees();
 // The genealogy's destinations sit on their own tab row; the catalog is the wordmark's link.
-const navigation = tree ? [{ label: 'Árvore', href: treeUrl(tree.slug) }, { label: 'Pessoas', href: treeUrl(tree.slug, '#pessoas') }, { label: 'Fontes', href: treeUrl(tree.slug, 'sources/') }, { label: 'Próximas ações', href: treeUrl(tree.slug, 'research/') }, { label: 'Relatórios', href: treeUrl(tree.slug, 'reports/') }, { label: 'Registro Civil', href: treeUrl(tree.slug, 'civil-registry/') }, { label: 'Enviar documentos', href: treeUrl(tree.slug, 'inbox/') }] : [];
+const navigation = tree ? [{ label: 'Árvore', href: treeUrl(tree.slug) }, { label: 'Pessoas', href: treeUrl(tree.slug, '#pessoas') }, { label: 'Fontes', href: treeUrl(tree.slug, 'sources/') }, { label: 'Próximas ações', href: treeUrl(tree.slug, 'research/') }, { label: 'Aprovar hipóteses', href: treeUrl(tree.slug, 'approvals/') }, { label: 'Relatórios', href: treeUrl(tree.slug, 'reports/') }, { label: 'Registro Civil', href: treeUrl(tree.slug, 'civil-registry/') }, { label: 'Enviar documentos', href: treeUrl(tree.slug, 'inbox/') }] : [];
 const current = (href) => Astro.url.pathname === href || (href.endsWith('/reports/') || href.endsWith('/sources/')) && Astro.url.pathname.startsWith(href);
 const description = tree ? `${title}: ${tree.arvore.titulo}, consulta local da genealogia com evidências por afirmação.` : 'Genealogias brasileiras com evidências por afirmação, consultadas localmente.';
 ---

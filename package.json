@@ -29,6 +29,7 @@
     "doctor": "python3 scripts/doctor.py",
     "migrar": "python3 scripts/migracoes.py",
     "revisar": "python3 scripts/revisar.py",
+    "propostas": "python3 scripts/propostas.py",
     "alertas": "python3 scripts/alertas.py",
     "site:install": "npm --prefix site ci",
     "site:dev": "npm --prefix site run dev",

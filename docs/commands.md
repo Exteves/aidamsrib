@@ -107,6 +107,7 @@ JSONL, índice e dossiês ficam em `.archive/`, ignorada pelo Git e reconstruív
 - `npm run lint`: ruff e ESLint.
 - `npm run esquemas -- --arvore trees/<id>`: confere os arquivos de `data/` com os [esquemas](../schemas/); `genealogia validar` faz isso e confere também as referências entre arquivos.
 - `npm run revisar -- --arvore trees/<id> listar`: revisões documentais; `guiar` prepara um plano com perguntas sequenciais.
+- `npm run propostas -- --arvore trees/<id> listar`: propostas da página **Aprovar hipóteses**; `aprovar` e `recusar` (com `--id` e `--gravar`) registram a decisão do usuário, e `validar` confere o formato. Veja as [propostas](../references/ferramentas-genealogia.md#propostas-para-o-usuário-aprovar).
 - `npm run alertas -- --arvore trees/<id>`: triagem de cronologias e possíveis duplicatas, sem correções automáticas.
 - `npm run documentos -- --arvore trees/<id> lote --gravar`: processar PDFs por página, com limite e retomada. Simule sem `--gravar`.
 
