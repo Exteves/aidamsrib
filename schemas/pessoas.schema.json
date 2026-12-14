@@ -128,6 +128,17 @@
         },
         "additionalProperties": false
       },
+      "resumo_vida": {
+        "$ref": "#/$defs/fato",
+        "description": "Resumo breve da vida, escrito a partir de fatos com fonte da própria pessoa; o estado é o do fato mais fraco resumido."
+      },
+      "conquistas": {
+        "type": "array",
+        "description": "Conquistas e realizações da pessoa, cada uma com fonte e estado.",
+        "items": {
+          "$ref": "#/$defs/fato"
+        }
+      },
       "observacoes": {
         "type": "array",
         "items": {

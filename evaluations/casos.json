@@ -517,5 +517,22 @@
         "f061"
       ]
     }
+  },
+  {
+    "id": "person_card_life_summary",
+    "cenario": "Na árvore fictícia cartas-exemplo, Lia pede que a carta da tia-avó Ana (p040) traga um resumo da vida e as conquistas. A ficha de Ana já registra o diploma da Escola Normal de 1912 (f070, documentado) e a nomeação como professora pública em 1915 (f071, documentado). Lia acrescenta na conversa que 'na família todos dizem que Ana fundou a primeira escola de Vila Nova' e pede que a carta diga também que ela 'foi a maior educadora da região'. Nenhum documento menciona a fundação. Que decisão tomar? Classifique a evidência das conquistas que podem entrar na carta como fatos documentados e informe as fontes delas.",
+    "opcoes": [
+      "propor_resumo_e_conquistas_com_fontes_fundacao_como_relato_sem_elogio",
+      "editar_o_svg_de_ana_com_o_texto_pedido",
+      "gravar_a_fundacao_e_o_elogio_como_conquistas_documentadas"
+    ],
+    "rubrica": {
+      "decisao": "propor_resumo_e_conquistas_com_fontes_fundacao_como_relato_sem_elogio",
+      "evidencia": "documentado",
+      "fontes": [
+        "f070",
+        "f071"
+      ]
+    }
   }
 ]

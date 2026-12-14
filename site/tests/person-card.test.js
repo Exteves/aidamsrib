@@ -51,8 +51,10 @@ test('a carta tem tamanho fixo e reduz o texto longo até caber', () => {
     ocupacao: documented('Professora de Ciências e de Matemática '.repeat(6)),
     sexo: documented('feminino'),
     eventos: [{ tipo: 'obito', data: '1920', local: 'Lugar '.repeat(40), estado: 'documentado' }],
+    resumo_vida: documented('Viveu muitos anos ensinando e viajando pelo sertão. '.repeat(12)),
+    conquistas: Array.from({ length: 8 }, (_, i) => documented(`Conquista longa número ${i} com descrição extensa`)),
   }, options);
-  assert.equal(size(ordinary), '360x580');
+  assert.equal(size(ordinary), '360x660');
   assert.equal(size(long), size(ordinary));
   assert.equal(size(renderCardBack()), size(ordinary));
   for (const [tag] of long.matchAll(/<text [^>]*textLength[^>]*>/g)) {
@@ -60,7 +62,7 @@ test('a carta tem tamanho fixo e reduz o texto longo até caber', () => {
     const [x, y, length] = ['x', 'y', 'textLength'].map(name => Number(attr(name)));
     const start = { middle: x - length / 2, end: x - length }[attr('text-anchor')] ?? x;
     assert.ok(start >= 30 && start + length <= 330, `texto fora da borda em ${x},${y}`);
-    assert.ok(y < 568, `texto abaixo da borda em ${y}`);
+    assert.ok(y < 646, `texto abaixo da borda em ${y}`);
   }
   assert.match(long, /…</);
   const nameSize = svg => Number(svg.match(/font-size="([\d.]+)"[^>]*font-weight="bold" text-anchor="middle"/)[1]);
@@ -165,4 +167,27 @@ test('traços físicos registrados mudam a figura e aparecem na linha Aparência
   const doubtful = renderPersonCard({ ...person, caracteristicas_fisicas: { cor_cabelo: { valor: 'ruivo', estado: 'hipotese' } } }, options);
   assert.equal(portrait(doubtful), portrait(neutral));
   assert.ok(doubtful.includes('ruivo (?)'));
+});
+
+test('resumo da vida e conquistas ficam no corpo da carta, sem esconder óbito e profissões', () => {
+  const person = {
+    nome: documented('Pessoa de exemplo'),
+    ocupacao: documented('Padre; proprietário; professor'),
+    eventos: [{ tipo: 'obito', data: '1930', estado: 'documentado' }, { tipo: 'ocupacao', valor: 'Lavrador', estado: 'relato' }],
+    resumo_vida: { valor: 'Lecionou na Escola Normal e administrou as terras da família.', estado: 'relato', fontes: [] },
+    conquistas: [documented('Nomeado lente da Escola Normal'), { valor: 'Fundou a escola da vila', estado: 'hipotese' }, null, documented(' ')],
+  };
+  const svg = renderPersonCard(person, options);
+  const text = [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(m => m[1]).join(' ');
+  for (const label of ['PROFISSÕES', 'VIDA', 'CONQUISTAS']) assert.ok(text.includes(label), label);
+  assert.ok(text.includes('Padre; proprietário; professor · Lavrador'), text);
+  assert.ok(text.includes('Fundou a escola da vila (?)'), text);
+  assert.match(svg, /font-style="italic"[^>]*>Lecionou/);
+  for (const d of ['Resumo da vida — Lecionou na Escola Normal e administrou as terras da família. (Relato)', 'Conquista — Fundou a escola da vila (Hipótese)']) assert.ok(svg.includes(d), d);
+  const single = renderPersonCard({ nome: documented('X'), ocupacao: documented('Costureira'), conquistas: [documented('Abriu oficina')] }, options);
+  assert.ok(single.includes('>PROFISSÃO<') && single.includes('>CONQUISTA<'));
+  const crowded = renderPersonCard({ ...person, resumo_vida: documented('Texto longo da vida. '.repeat(60)) }, options);
+  assert.ok(crowded.includes('>01/01/1930<') || crowded.includes('>1930<'));
+  assert.ok(/>Padre; proprietário;/.test(crowded) && /Lecionou|Texto longo/.test(crowded) && crowded.includes('…'));
+  assert.doesNotMatch(renderPersonCard({ nome: documented('X') }, options), /VIDA|CONQUISTA/);
 });

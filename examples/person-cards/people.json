@@ -45,6 +45,23 @@
         "fontes": []
       }
     },
+    "resumo_vida": {
+      "valor": "Costurou enxovais em São Luís e mudou-se para Caxias, onde manteve oficina de costura até a velhice.",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "conquistas": [
+      {
+        "valor": "Abriu a própria oficina de costura em Caxias, MA",
+        "estado": "documentado",
+        "fontes": []
+      },
+      {
+        "valor": "Ensinou o ofício a aprendizes da vizinhança",
+        "estado": "relato",
+        "fontes": []
+      }
+    ],
     "eventos": [
       {
         "tipo": "obito",
@@ -117,6 +134,18 @@
         "fontes": []
       }
     },
+    "resumo_vida": {
+      "valor": "Agricultor no planalto catarinense, cultivou milho e feijão nas terras da família e criou seis filhos em Lages.",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "conquistas": [
+      {
+        "valor": "Adquiriu a primeira terra própria em 1955",
+        "estado": "documentado",
+        "fontes": []
+      }
+    ],
     "eventos": [
       {
         "tipo": "obito",
@@ -177,7 +206,19 @@
         "estado": "documentado",
         "fontes": []
       }
-    }
+    },
+    "resumo_vida": {
+      "valor": "Repórter de jornal diário, cobre cultura e cidades.",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "conquistas": [
+      {
+        "valor": "Prêmio estadual de reportagem",
+        "estado": "hipotese",
+        "fontes": []
+      }
+    ]
   },
   {
     "id": "sparse",

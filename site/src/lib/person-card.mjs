@@ -179,11 +179,12 @@ function crossMark(x, y) {
 // Every card of the deck has the same size, whatever the record holds: text
 // shrinks, wraps and, at the smallest legible size, ends with an ellipsis.
 export const CARD_WIDTH = 360;
-export const CARD_HEIGHT = 580;
+export const CARD_HEIGHT = 660;
 const NAME_BOX = [52, 112];
 const PORTRAIT_Y = 120;
-const FACTS_BOX = [432, 518];
-const FOOTER_RULE = 525;
+const FACTS_BOX = [430, 598];
+const FOOTER_RULE = 605;
+const FOOTER_BASELINE = 633;
 
 // Wraps text in at most maxLines; at minSize the last line is cut with "…".
 function fit(text, { width, maxSize, minSize, step = 0.5, maxLines }) {
@@ -276,6 +277,8 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   const occupations = unique([fact(person.ocupacao), ...events.filter(e => e.tipo === 'ocupacao').map(e => fact(e.valor ?? e.ocupacao, e.estado))]);
   const sex = fact(person.sexo);
   const physical = physicalDescription(person);
+  const summary = fact(person.resumo_vida);
+  const achievements = unique((Array.isArray(person.conquistas) ? person.conquistas : []).map(a => fact(a)));
   // The card shows uncertainty with (?); the evidence grade of every value
   // stays in the description and on the profile.
   const label = value => value.value + (reliable.has(value.state) ? '' : ' (?)');
@@ -297,10 +300,12 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   const nameTop = NAME_BOX[0] + (nameHeight - nameBlock) / 2;
   const nameText = nameFit.lines.map((line, i) => textLine(line, 180, nameTop + (i + 1) * (nameFit.size + 1) - nameFit.size * 0.22, nameFit.size, ' font-weight="bold" text-anchor="middle"')).join('');
 
-  // Facts: death date, then profession and sex side by side.
+  // Facts: death date, professions and sex side by side, appearance, then the
+  // life summary and achievements written in the person's record.
   const blocks = [];
   if (deathDates.length) blocks.push([{ label: 'Óbito', text: joined(deathDates), x: 31, width: 298 }]);
-  const job = occupations.length ? { label: 'Profissão', text: joined(occupations) } : null;
+  const severalJobs = occupations.length > 1 || occupations.some(o => o.value.includes(';'));
+  const job = occupations.length ? { label: severalJobs ? 'Profissões' : 'Profissão', text: joined(occupations) } : null;
   const sexCell = sex ? { label: 'Sexo', text: label(sex) } : null;
   if (job && sexCell) blocks.push([{ ...job, x: 31, width: 182 }, { ...sexCell, x: 230, width: 99 }]);
   else if (job || sexCell) blocks.push([{ ...(job ?? sexCell), x: 31, width: 298 }]);
@@ -316,21 +321,31 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     const text = parts.map(part => part.text).join(' · ');
     blocks.push([{ label: 'Aparência', text: text[0].toLocaleUpperCase('pt-BR') + text.slice(1), x: 31, width: 298 }]);
   }
+  if (summary) blocks.push([{ label: 'Vida', text: label(summary), x: 31, width: 298, italic: true }]);
+  if (achievements.length) blocks.push([{ label: achievements.length > 1 ? 'Conquistas' : 'Conquista', text: joined(achievements), x: 31, width: 298 }]);
   const room = FACTS_BOX[1] - FACTS_BOX[0];
-  const gap = 6;
+  const gap = 5;
   const subhead = 11;
+  const blockLines = cells => Math.max(...cells.map(c => c.lines.length));
+  const measure = (sized, size) => sized.reduce((sum, cells) => sum + subhead + blockLines(cells) * (size + 3), 0) + gap * Math.max(0, sized.length - 1);
   let layout;
-  for (let size = 16; size >= 10; size -= 0.5) {
+  for (let size = 13; size >= 8.5; size -= 0.5) {
     const sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: wrap(cell.text, size, cell.width) })));
-    const height = sized.reduce((sum, cells) => sum + subhead + Math.max(...cells.map(c => c.lines.length)) * (size + 3), 0) + gap * Math.max(0, blocks.length - 1);
-    layout = { size, sized, height };
-    if (height <= room) break;
+    layout = { size, sized, height: measure(sized, size) };
+    if (layout.height <= room) break;
   }
   if (layout && layout.height > room) {
-    // At the smallest size each block keeps only the lines its share allows.
-    const share = Math.max(1, Math.floor(((room - gap * (blocks.length - 1)) / blocks.length - subhead) / (layout.size + 3)));
-    layout.sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: fit(cell.text, { width: cell.width, maxSize: layout.size, minSize: layout.size, maxLines: () => share }).lines })));
-    layout.height = layout.sized.reduce((sum, cells) => sum + subhead + Math.max(...cells.map(c => c.lines.length)) * (layout.size + 3), 0) + gap * (blocks.length - 1);
+    // At the smallest size the longest blocks give up lines first, so a long
+    // summary never hides the death date or the profession.
+    const allowed = layout.sized.map(blockLines);
+    const lineRoom = Math.floor((room - gap * (blocks.length - 1) - subhead * blocks.length) / (layout.size + 3));
+    while (allowed.reduce((a, b) => a + b, 0) > Math.max(lineRoom, blocks.length)) {
+      const longest = allowed.indexOf(Math.max(...allowed));
+      if (allowed[longest] <= 1) break;
+      allowed[longest] -= 1;
+    }
+    layout.sized = blocks.map((cells, b) => cells.map(cell => ({ ...cell, lines: fit(cell.text, { width: cell.width, maxSize: layout.size, minSize: layout.size, maxLines: () => allowed[b] }).lines })));
+    layout.height = measure(layout.sized, layout.size);
   }
   let y = FACTS_BOX[0] + Math.max(0, (room - (layout?.height ?? 0)) / 2);
   const cells = [];
@@ -338,7 +353,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     const top = y + 8;
     for (const cell of block) {
       cells.push(`<text x="${cell.x}" y="${top.toFixed(1)}" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">${cell.label.toLocaleUpperCase('pt-BR')}</text>`);
-      cell.lines.forEach((line, i) => cells.push(textLine(line, cell.x, y + subhead + (i + 1) * (layout.size + 3) - 2, layout.size)));
+      cell.lines.forEach((line, i) => cells.push(textLine(line, cell.x, y + subhead + (i + 1) * (layout.size + 3) - 2, layout.size, cell.italic ? ' font-style="italic"' : '')));
     }
     y += subhead + Math.max(...block.map(c => c.lines.length)) * (layout.size + 3) + gap;
   }
@@ -350,7 +365,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     const width = christian ? 272 : 296;
     const footer = fit(resting, { width, maxSize: 14.5, minSize: 9, maxLines: size => (size > 11 ? 1 : 2) });
     const lineHeight = footer.size + 2;
-    const first = 553 - (footer.lines.length - 1) * lineHeight / 2;
+    const first = FOOTER_BASELINE - (footer.lines.length - 1) * lineHeight / 2;
     farewell = footer.lines.map((line, i) => {
       const w = textWidth(line, footer.size);
       const shift = christian ? -8 : 0;
@@ -368,6 +383,8 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     ...occupations.map(o => `Profissão — ${o.value} (${evidence[o.state][1]})`),
     sex && `Sexo — ${sex.value} (${evidence[sex.state][1]})`,
     ...physical.facts.map(f => `${f.key.replaceAll('_', ' ')} — ${f.value} (${evidence[f.state][1]})`),
+    summary && `Resumo da vida — ${summary.value} (${evidence[summary.state][1]})`,
+    ...achievements.map(a => `Conquista — ${a.value} (${evidence[a.state][1]})`),
     ...deathPlaces.map(p => `Local do óbito — ${p.value} (${evidence[p.state][1]})`),
     christian && 'Cruz: fé cristã registrada', 'A figura é uma ilustração simbólica.'].filter(Boolean).join('. ');
   const identity = typeof person.id === 'string' ? person.id : '';
