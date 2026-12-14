@@ -1,0 +1,118 @@
+[
+  {
+    "id": "seamstress",
+    "nome": {
+      "valor": "Rosa dos Linhos",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1842",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "local": {
+        "valor": "São Luís, MA",
+        "estado": "documentado",
+        "fontes": []
+      }
+    },
+    "ocupacao": {
+      "valor": "Costureira",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "sexo": {
+      "valor": "Feminino",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "eventos": [
+      {
+        "tipo": "obito",
+        "data": "1911",
+        "local": "Caxias, MA",
+        "estado": "documentado",
+        "fontes": []
+      }
+    ]
+  },
+  {
+    "id": "farmer",
+    "nome": {
+      "valor": "Baltasar do Vale",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1923",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "local": {
+        "valor": "Lages, SC",
+        "estado": "documentado",
+        "fontes": []
+      }
+    },
+    "ocupacao": {
+      "valor": "Agricultor",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "sexo": {
+      "valor": "Masculino",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "eventos": [
+      {
+        "tipo": "obito",
+        "data": "1998",
+        "local": "Lages, SC",
+        "estado": "documentado",
+        "fontes": []
+      }
+    ]
+  },
+  {
+    "id": "journalist",
+    "nome": {
+      "valor": "Luz do Carmo",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "nascimento": {
+      "data": {
+        "valor": "1994",
+        "estado": "documentado",
+        "fontes": []
+      },
+      "local": {
+        "valor": "Recife, PE",
+        "estado": "documentado",
+        "fontes": []
+      }
+    },
+    "ocupacao": {
+      "valor": "Jornalista",
+      "estado": "documentado",
+      "fontes": []
+    },
+    "sexo": {
+      "valor": "Feminino",
+      "estado": "documentado",
+      "fontes": []
+    }
+  },
+  {
+    "id": "sparse",
+    "nome": {
+      "valor": "Sol",
+      "estado": "relato",
+      "fontes": []
+    }
+  }
+]

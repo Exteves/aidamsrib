@@ -37,6 +37,7 @@
     "site:test": "npm --prefix site test",
     "setup:audio": "python3 scripts/audio_env.py",
     "audio": "python3 scripts/python_env.py scripts/documentos.py",
-    "artefato": "python3 scripts/artifact.py"
+    "artefato": "python3 scripts/artifact.py",
+    "person-cards": "node site/scripts/person-cards.mjs"
   }
 }

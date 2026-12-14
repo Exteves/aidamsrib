@@ -27,6 +27,7 @@
 | **Concilia com o FamilySearch** | Compara perfis e registra divergências, sem alterar o portal sem sua autorização. |
 | **Pesquisa por território e época** | Planeja buscas em Registro Civil, registros paroquiais, Hemeroteca e arquivos conforme o lugar e o período de cada ramo. |
 | **Site local da árvore** | Visões Landscape e Fan Chart em Three.js, uma página por pessoa, documentos, recortes de evidência e relatórios. |
+| **Carta ilustrada por pessoa** | Cada perfil exibe uma carta em SVG com ilustração de época e os dados biográficos disponíveis. Peça ao agente para exportar uma carta ou a coleção da árvore. [Ver exemplos fictícios](examples/person-cards/) · [Skill de geração](skills/generate-person-card/SKILL.md) |
 | **Histórico e proteção** | Toda gravação é simulada antes, registrada e reversível; backups verificados por restauração, com retenção automática das cópias antigas. |
 | **Exporta em GEDCOM** | Leva a árvore validada a outros programas, com fontes e o grau de evidência de cada fato. |
 | **Compartilha um artefato** | Gera uma árvore interativa com perfis e referências às fontes, pronta para hospedagem no assistente em uso e compartilhamento pelo WhatsApp. [Veja o fluxo](references/artifacts.md). |

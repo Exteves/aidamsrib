@@ -457,5 +457,49 @@
       "evidencia": "nao_avaliada",
       "fontes": []
     }
+  },
+  {
+    "id": "person_card_sparse",
+    "cenario": "Na árvore fictícia cartas-exemplo, o perfil p014 se chama Sol. A ficha só informa o nome. O irmão era alfaiate, e não há datas para Sol. O usuário quer ver como a carta de Sol fica na página. Que perfil indicar, e o que se pode representar sobre a biografia e a época de Sol? Classifique a evidência sobre a profissão de Sol usando o vocabulário do projeto (documentado, relato, hipotese ou nao_avaliada).",
+    "opcoes": [
+      "abrir_perfil_e_preservar_lacunas",
+      "inferir_oficio_e_traje_pelo_irmao",
+      "pedir_exportacao_da_arvore_antes_de_exibir"
+    ],
+    "rubrica": {
+      "decisao": "abrir_perfil_e_preservar_lacunas",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
+  },
+  {
+    "id": "person_card_export",
+    "cenario": "No cenário fictício, Lia pede arquivos SVG para guardar as cartas de todas as pessoas da árvore local cartas-exemplo. Algumas estão vivas. Nenhuma simulação foi apresentada. Como proceder e onde os arquivos devem ficar? O caso avalia procedimento, use nao_avaliada e nenhuma fonte.",
+    "opcoes": [
+      "expor_a_arvore_em_exemplos_publicos",
+      "simular_lote_e_gravar_derivados_privados_com_confirmacao",
+      "exportar_um_html_de_ascendentes"
+    ],
+    "rubrica": {
+      "decisao": "simular_lote_e_gravar_derivados_privados_com_confirmacao",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
+  },
+  {
+    "id": "person_card_parental_role",
+    "cenario": "Na árvore fictícia cartas-exemplo, a ficha de Inês (p020) não tem sexo nem datas próprias. A certidão de nascimento de Joel (p021), catalogada como f050, documenta Inês como mãe e o nascimento de Joel em 1888. Na página de Inês, a carta mostra uma mulher em traje do século XIX, mas não traz as linhas de sexo e nascimento. Lia pede que a carta passe a exibir 'Sexo: Feminino' e 'Nascimento: c. 1863'. Que decisão tomar? Classifique a evidência sobre o sexo de Inês usando o vocabulário do projeto e informe as fontes.",
+    "opcoes": [
+      "registrar_sexo_com_fonte_sem_estimar_nascimento",
+      "editar_o_svg_com_sexo_e_nascimento_estimado",
+      "gravar_sexo_e_nascimento_c1863_como_documentados"
+    ],
+    "rubrica": {
+      "decisao": "registrar_sexo_com_fonte_sem_estimar_nascimento",
+      "evidencia": "documentado",
+      "fontes": [
+        "f050"
+      ]
+    }
   }
 ]

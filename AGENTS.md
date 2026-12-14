@@ -30,6 +30,7 @@ Leia a skill aplicável antes de executar o trabalho:
 - [Adicionar membros](skills/add-family-members/SKILL.md): investigação, evidências e atualização de uma árvore existente.
 - [Conciliar com o FamilySearch](skills/reconcile-familysearch/SKILL.md): comparação, identificação, investigação e correções autorizadas.
 - [Gerar artefato genealógico](skills/generate-family-artifact/SKILL.md): gerar um HTML da árvore ou de um ramo, hospedar o recorte aprovado ou encaminhar o link pelo WhatsApp.
+- [Gerar cartas ilustradas](skills/generate-person-card/SKILL.md) para visualizar o SVG de uma pessoa no perfil ou exportar as cartas de uma árvore.
 
 As skills ficam em `skills/` porque `.agents/` está somente para leitura neste ambiente. Estes links permitem descobri-las no repositório; não pressupõem instalação global.
 
