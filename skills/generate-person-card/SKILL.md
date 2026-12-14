@@ -1,26 +1,27 @@
 ---
 name: generate-person-card
-description: Exibir no perfil ou exportar em SVG a carta ilustrada de uma pessoa ou de todas as pessoas de uma genealogia existente.
+description: Exibir no perfil ou exportar em SVG a carta ilustrada do baralho Até Adão de uma pessoa ou de todas as pessoas de uma genealogia existente.
 ---
 
-# Gerar cartas ilustradas dos perfis
+# Gerar cartas ilustradas do baralho Até Adão
 
-Use a árvore e o ID estável da pessoa indicados no pedido. Uma URL de perfil como `/trees/<árvore>/people/<pessoa>/` já fornece ambos. Se o pedido for para ver a carta, abra ou indique esse perfil. Ele compõe o SVG a partir dos dados atuais da árvore. A [coleção de exemplos fictícios](../../examples/person-cards/) mostra a aparência das cartas.
+Use a árvore e o ID estável da pessoa indicados no pedido. Uma URL de perfil como `/trees/<árvore>/people/<pessoa>/` já fornece ambos. Se o pedido for para ver a carta, abra ou indique esse perfil. Ele compõe o SVG a partir dos dados atuais da árvore. No perfil, um toque vira a carta e mostra o verso comum do baralho: “Até Adão” e o símbolo do AIdam’s Rib. A [coleção de exemplos fictícios](../../examples/person-cards/) mostra a frente e o verso.
 
 ## Exportar os SVGs
 
 1. Na raiz do projeto, simule com `npm run person-cards -- --tree trees/<árvore> --person <pessoa>`. Para todas as pessoas da árvore, omita `--person <pessoa>`.
-2. Informe a quantidade de cartas e o destino da simulação. Com a gravação confirmada, repita o comando com `--write` e confira os arquivos em `trees/<árvore>/.archive/person-cards/`. Entregue o caminho de cada SVG solicitado ou, no lote, a pasta e a quantidade gerada.
+2. Informe a quantidade de cartas e o destino da simulação. Com a gravação confirmada, repita o comando com `--write` e confira os arquivos em `trees/<árvore>/.archive/person-cards/`: `<pessoa>.svg` (frente) e `<pessoa>-verso.svg`. Entregue o caminho de cada SVG solicitado ou, no lote, a pasta e a quantidade gerada.
 3. Use o mesmo gerador para atualizar as exportações após uma revisão da árvore. As cartas de famílias reais ficam no acervo privado. Reserve os exemplos versionados a personagens inteiramente fictícios.
 
 ## Interpretar a ilustração
 
-A figura e o traje são interpretações gráficas de época. O texto da carta vem só da ficha da própria pessoa: nascimento, óbito, profissão e sexo, cada um com o seu estado de evidência. Confira a distinção entre nascimento e óbito, a grafia dos lugares e a precisão das datas.
+A figura e o traje são interpretações gráficas de época. O texto da carta vem só da ficha da própria pessoa. O topo traz o local de nascimento; o corpo, as datas, a profissão e o sexo; o rodapé, o local do óbito, quando a pessoa faleceu. Valores em hipótese ou sem avaliação levam “(?)”; o grau de evidência completo fica na descrição do SVG e nos dados do perfil. Confira a distinção entre nascimento e óbito, a grafia dos lugares e a precisão das datas.
 
 A figura usa apenas registros documentados ou relatados, nunca hipóteses:
 
 - **Sexo**: o campo `sexo` da ficha ou o papel de mãe ou pai numa filiação. Sem esse registro, ou com registros em conflito, a figura aparece de capuz, sem penteado que a defina como homem ou mulher.
 - **Época**: as datas de nascimento e óbito da pessoa. Na falta do nascimento, vale o primeiro registro da vida adulta: casamento, ocupação, residência, óbito ou o nascimento de um filho. Datas contestadas deixam a época indefinida.
 - **Ofício**: a ocupação registrada da pessoa escolhe a cena, como costura, lavoura, escrita ou ensino.
+- **Cruz**: ao lado do local do óbito, só com fé cristã registrada da própria pessoa: campo `religiao`, rito cristão (batismo, crisma, primeira comunhão ou casamento religioso) ou ofício eclesiástico, como padre ou pastor.
 
-Nome próprio, sobrenome, a profissão de um parente ou a geração na árvore não bastam para atribuir sexo, ofício ou época. Se o usuário quiser completar a figura, registre o dado com fonte pelo fluxo de [atualização da genealogia](../add-family-members/SKILL.md). A carta acompanha a ficha na próxima geração do site ou da exportação.
+Nome próprio, sobrenome, a região, a fé de um parente, a profissão de um parente ou a geração na árvore não bastam para atribuir sexo, ofício, época ou fé. Se o usuário quiser completar a figura, registre o dado com fonte pelo fluxo de [atualização da genealogia](../add-family-members/SKILL.md). A carta acompanha a ficha na próxima geração do site ou da exportação.

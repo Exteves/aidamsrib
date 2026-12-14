@@ -6,7 +6,7 @@ import SourceLinks from '../../../../components/SourceLinks.astro';
 import { reconciliationSummary, citations } from '../../../../lib/data.js';
 import { allTrees } from '../../../../../lib/genealogies.js';
 import { treeUrl } from '../../../../lib/routes.js';
-import { renderPersonCard } from '../../../../lib/person-card.mjs';
+import { renderPersonCard, renderCardBack } from '../../../../lib/person-card.mjs';
 import { familyRelations, profileUrl, formatDate, birthSummary } from '../../../../lib/model.js';
 export function getStaticPaths() { return allTrees().flatMap((tree) => tree.pessoas.map((p) => ({ params: { tree: tree.slug, id: p.id }, props: { tree, p } }))); }
 const { tree, p } = Astro.props;
@@ -21,6 +21,8 @@ const refs = citations([p,...family]).filter((c, i, all) => all.findIndex((o) =>
 const claims = [ ['Nome',p.nome],['Estado vital',p.estado_vital],['Nascimento — data',p.nascimento?.data],['Nascimento — local',p.nascimento?.local],['Naturalidade',p.naturalidade],['Ocupação',p.ocupacao],...(p.nomes_alternativos ?? []).map((n) => ['Nome alternativo',n]) ].filter(([,v]) => v);
 const citationText = (refs=[]) => refs.map((c) => `${c.id}: ${c.localizador ?? ''}`).join('; ');
 const birth = birthSummary(p);
+const cardFront = renderPersonCard(p, { people: pessoas, relations: relacoes });
+const cardBack = renderCardBack({ height: Number(cardFront.match(/height="(\d+)"/)[1]) });
 // birthSummary joins the value and its evidence state with a dot; the page sets the state in parentheses.
 const plain = (text) => text.replace(/ · (\S+)$/, ' ($1)');
 const role = (r) => r.papel === 'pai' ? 'Pai' : r.papel === 'mae' ? 'Mãe' : 'Papel não identificado';
@@ -44,8 +46,11 @@ const chevron = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" str
     {p.afirmacoes_importadas?.length > 0 && <section class="panel"><h2>Alternativas importadas</h2><p>Informações da árvore de terceiros; aguardam comprovação documental.</p>{p.afirmacoes_importadas.map((a) => <p>{a.tipo}: {a.data_literal ?? (a.ocorrido_sem_data ? 'Ocorrência indicada sem data' : 'Data não informada')}{a.local_literal ? `, ${a.local_literal}` : ''} <span class:list={['badge',a.estado]}>{a.estado}</span><small>{citationText(a.fontes)}</small></p>)}</section>}
   </div><div class="profile-margin">
     <figure class="person-card">
-      <Fragment set:html={renderPersonCard(p, { people: pessoas, relations: relacoes })} />
-      <figcaption>Ilustração interpretativa da ficha genealógica.</figcaption>
+      <button type="button" class="card-flip" aria-pressed="false" aria-label={`Virar a carta de ${p.nome.valor}`}>
+        <span class="card-face card-front"><Fragment set:html={cardFront} /></span>
+        <span class="card-face card-back" aria-hidden="true"><Fragment set:html={cardBack} /></span>
+      </button>
+      <figcaption>Baralho Até Adão™. Toque na carta para virar. A ilustração é interpretativa; (?) indica hipótese.</figcaption>
     </figure>
     <aside>
     {p.observacoes?.length > 0 && <section class="panel"><h2>Notas de pesquisa</h2>{p.observacoes.map((o) => <p>{o}</p>)}</section>}
@@ -56,9 +61,27 @@ const chevron = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" str
   </div></div>
 </Base>
 
+<script>
+  for (const button of document.querySelectorAll('.card-flip')) {
+    button.addEventListener('click', () => {
+      const back = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(back));
+      button.querySelector('.card-front')?.setAttribute('aria-hidden', String(back));
+      button.querySelector('.card-back')?.setAttribute('aria-hidden', String(!back));
+    });
+  }
+</script>
+
 <style>
   .person-card { margin: 0 auto var(--space-xl); max-width: 23rem; }
-  .person-card > :global(svg) { display: block; width: 100%; height: auto; }
+  .card-flip { display: grid; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; perspective: 1400px; border-radius: 14px; }
+  .card-flip:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+  .card-face { grid-area: 1 / 1; backface-visibility: hidden; transition: transform 0.6s ease; }
+  .card-face > :global(svg) { display: block; width: 100%; height: auto; }
+  .card-back { transform: rotateY(180deg); }
+  .card-flip[aria-pressed='true'] .card-front { transform: rotateY(-180deg); }
+  .card-flip[aria-pressed='true'] .card-back { transform: rotateY(0); }
+  @media (prefers-reduced-motion: reduce) { .card-face { transition: none; } }
   .person-card figcaption { margin-top: var(--space-xs); text-align: center; color: var(--color-muted); font-size: var(--text-xs); }
   @media (max-width: 60rem) {
     .profile-margin { display: contents; }

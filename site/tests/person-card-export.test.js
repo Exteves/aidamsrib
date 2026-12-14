@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { renderPersonCard } from '../src/lib/person-card.mjs';
+import { renderCardBack, renderPersonCard } from '../src/lib/person-card.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const sample = join(root, 'examples', 'familia-exemplo');
@@ -25,9 +25,13 @@ test('exportação simula sem gravar e salva a mesma carta do perfil na árvore 
   assert.equal(run('--person', 'ausente', '--write').status, 1);
   assert.equal(run('--person', people[0].id, '--write').status, 0);
   const target = join(archive, 'person-cards');
-  assert.deepEqual(readdirSync(target), [people[0].id + '.svg']);
+  assert.deepEqual(readdirSync(target).sort(), [people[0].id + '-verso.svg', people[0].id + '.svg']);
   assert.equal(run('--write').status, 0);
-  for (const p of people) assert.equal(readFileSync(join(target, p.id + '.svg'), 'utf8'), renderPersonCard(p, { people, relations }));
+  for (const p of people) {
+    const front = renderPersonCard(p, { people, relations });
+    assert.equal(readFileSync(join(target, p.id + '.svg'), 'utf8'), front);
+    assert.equal(readFileSync(join(target, p.id + '-verso.svg'), 'utf8'), renderCardBack({ height: Number(front.match(/height="(\d+)"/)[1]) }));
+  }
   rmSync(target, { recursive: true });
   const outside = join(temp, 'outside');
   mkdirSync(outside);
@@ -41,4 +45,5 @@ test('exemplos fictícios salvos usam o gerador dos perfis', () => {
   for (const p of JSON.parse(readFileSync(join(examples, 'people.json'), 'utf8'))) {
     assert.equal(readFileSync(join(examples, p.id + '.svg'), 'utf8'), renderPersonCard(p));
   }
+  assert.equal(readFileSync(join(examples, 'back.svg'), 'utf8'), renderCardBack());
 });

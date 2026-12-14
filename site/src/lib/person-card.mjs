@@ -29,9 +29,12 @@ function dateFact(raw, event) {
   return { ...date, value };
 }
 
-function eventFacts(event) {
-  if (typeof event === 'string') return [dateFact(event)].filter(Boolean);
-  return [dateFact(event?.data ?? event?.data_literal, event), fact(event?.local ?? event?.local_literal, event?.estado)].filter(Boolean);
+function eventDate(event) {
+  return typeof event === 'string' ? dateFact(event) : dateFact(event?.data ?? event?.data_literal, event);
+}
+
+function eventPlace(event) {
+  return typeof event === 'string' ? null : fact(event?.local ?? event?.local_literal, event?.estado);
 }
 
 // Only recorded life events can date the allegory: the person's own, or the
@@ -155,6 +158,24 @@ function sectionRule(y) {
   return `<g stroke="#9d835a" fill="none"><path d="M27 ${y}H165m30 0h138"/><path d="m171 ${y} 4-2 5 2-5 2Zm9 0 5-2 4 2-4 2Z"/></g>`;
 }
 
+const christianFaith = /\b(crist[aã]o?|catolic|evangelic|protestant|batista|metodista|presbiterian|luteran|anglican|ortodox|adventista|pentecostal|assembleia de deus|congregacional)/;
+const christianOffice = /\b(padre|sacerdote|vigario|conego|frei|freira|monsenhor|bispo|pastora?|diacono|irma de caridade)\b/;
+const christianRites = new Set(['batismo', 'crisma', 'primeira_comunhao', 'casamento_religioso', 'casamento_catolico']);
+const plainText = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// A cross needs a recorded faith, a Christian rite or a church office of the
+// person; a surname, a region or a relative's faith never suffices.
+function isChristian(person, events, occupations) {
+  const religion = fact(person.religiao);
+  if (religion && reliable.has(religion.state) && christianFaith.test(plainText(religion.value))) return true;
+  if (events.some(e => christianRites.has(e?.tipo) && reliable.has(e.estado))) return true;
+  return occupations.some(job => reliable.has(job.state) && christianOffice.test(plainText(job.value)));
+}
+
+function crossMark(x, y) {
+  return `<path d="M${x - 1.6} ${y - 13}h3.2v4.2h4.2v3.2h-4.2v9.6h-3.2v-9.6h-4.2v-3.2h4.2Z" fill="${ink}"/>`;
+}
+
 // Pass the tree's people and relations to let a recorded parental role guide
 // the figure; the printed facts always come from the person's own record.
 export function renderPersonCard(person, { currentYear = new Date().getUTCFullYear(), people = [], relations = [] } = {}) {
@@ -169,18 +190,26 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     if (!values.length) return;
     if (!rows.some(row => row.label === label && JSON.stringify(row.values) === JSON.stringify(values))) rows.push({ label, values });
   }
-  for (const event of births) add('Nascimento', eventFacts(event));
-  for (const event of deaths) add('Óbito', eventFacts(event));
+  for (const event of births) add('Nascimento', [eventDate(event)]);
+  for (const event of deaths) add('Óbito', [eventDate(event)]);
+  const birthPlaces = [...new Map(births.map(eventPlace).filter(Boolean).map(p => [p.value, p])).values()];
+  const deathPlaces = [...new Map(deaths.map(eventPlace).filter(Boolean).map(p => [p.value, p])).values()];
+  const vital = fact(person.estado_vital);
+  const deceased = deaths.length > 0 || Boolean(vital && /^falecid/.test(plainText(vital.value)));
   const occupations = [fact(person.ocupacao), ...events.filter(e => e.tipo === 'ocupacao').map(e => fact(e.valor ?? e.ocupacao, e.estado))].filter(Boolean);
   occupations.forEach(job => add('Profissão', [job]));
   const sex = fact(person.sexo);
   add('Sexo', [sex]);
-  const usedStates = new Set([name, ...rows.flatMap(row => row.values)].filter(Boolean).map(value => value.state));
-  const label = value => value.value + evidence[value.state][0];
+  // The card shows uncertainty with (?); the evidence grade of every value
+  // stays in the description and on the profile.
+  const label = value => value.value + (reliable.has(value.state) ? '' : ' (?)');
   const heading = name ? label(name) : title;
   const nameSize = textWidth(heading, 28) > 560 ? 24 : 28;
   const nameLines = wrap(heading, nameSize, 284);
-  const portraitY = 49 + nameLines.length * (nameSize + 1);
+  const origin = birthPlaces.length ? birthPlaces.map(label).join(' · ') : 'Local de nascimento desconhecido';
+  const originLines = wrap(origin.toLocaleUpperCase('pt-BR'), 14, 250);
+  const nameTop = 26 + originLines.length * 15;
+  const portraitY = nameTop + 10 + nameLines.length * (nameSize + 1);
   const factsY = portraitY + 315;
   let y = factsY;
   function lines(text, x, size, width, centered = false) {
@@ -210,9 +239,22 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   }
   const dividerY = y + 2;
   y += 19;
-  const legend = lines(Object.keys(evidence).filter(state => usedStates.has(state)).map(state => evidence[state].join(' ')).join('   ·   '), 180, 12.5, 300, true);
-  const height = Math.ceil(y + 13);
-  const desc = [name && `Nome ${name.value} (${evidence[name.state][1]})`, ...rows.map(row => row.label + ' — ' + row.values.map(f => `${f.value} (${evidence[f.state][1]})`).join(', ')), 'A figura é uma ilustração simbólica.'].filter(Boolean).join('. ');
+  const christian = deceased && isChristian(person, events, occupations);
+  let farewell = '';
+  if (deceased) {
+    const resting = deathPlaces.length ? deathPlaces.map(label).join(' · ') : 'Local do óbito desconhecido';
+    const restingLines = wrap(resting, 14.5, christian ? 270 : 296);
+    farewell = restingLines.map((line, i) => {
+      const width = textWidth(line, 14.5);
+      const shift = christian ? -8 : 0;
+      const cross = christian && i === restingLines.length - 1 ? crossMark(180 + shift + width / 2 + 12, y) : '';
+      const text = `<text x="${180 + shift}" y="${y}" font-size="14.5" font-style="italic" text-anchor="middle" textLength="${width.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${xml(line)}</text>${cross}`;
+      y += 17.5;
+      return text;
+    }).join('');
+  }
+  const height = Math.ceil(y + (deceased ? 11 : 0));
+  const desc = [name && `Nome ${name.value} (${evidence[name.state][1]})`, ...birthPlaces.map(p => `Local de nascimento — ${p.value} (${evidence[p.state][1]})`), ...rows.map(row => row.label + ' — ' + row.values.map(f => `${f.value} (${evidence[f.state][1]})`).join(', ')), ...deathPlaces.map(p => `Local do óbito — ${p.value} (${evidence[p.state][1]})`), christian && 'Cruz: fé cristã registrada', 'A figura é uma ilustração simbólica.'].filter(Boolean).join('. ');
   const identity = typeof person.id === 'string' ? person.id : '';
   const variant = [...identity].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) >>> 0, 0);
   const family = parentage(person, { people, relations });
@@ -229,12 +271,35 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   <rect x="7" y="7" width="346" height="${height - 14}" rx="9" fill="none" stroke="#967a52"/>
   <rect x="11" y="11" width="338" height="${height - 22}" rx="6" fill="none" stroke="${ink}" stroke-width="1.7"/>
   ${leafCorner(15, 15, 1)}${leafCorner(345, 15, -1)}
-  <g text-anchor="middle"><text x="180" y="35" font-family="sans-serif" font-size="10" font-weight="bold" letter-spacing="2.2" fill="#78593c">CARTA DE FAMÍLIA</text>
-  ${nameLines.map((line, i) => `<text x="180" y="${39 + (i + 1) * (nameSize + 1)}" font-size="${nameSize}" font-weight="bold" textLength="${textWidth(line, nameSize).toFixed(1)}" lengthAdjust="spacingAndGlyphs">${xml(line)}</text>`).join('')}</g>
+  <g text-anchor="middle">${originLines.map((line, i) => `<text x="180" y="${37 + i * 15}" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#6c4f33" textLength="${Math.min(textWidth(line, 14), 256).toFixed(1)}" lengthAdjust="spacing">${xml(line)}</text>`).join('')}
+  ${nameLines.map((line, i) => `<text x="180" y="${nameTop + 15 + (i + 1) * (nameSize + 1) - 14}" font-size="${nameSize}" font-weight="bold" textLength="${textWidth(line, nameSize).toFixed(1)}" lengthAdjust="spacingAndGlyphs">${xml(line)}</text>`).join('')}</g>
   <rect x="26" y="${portraitY - 4}" width="308" height="308" fill="${ink}"/><rect x="28" y="${portraitY - 2}" width="304" height="304" fill="#c39658"/>
   <svg x="30" y="${portraitY}" width="300" height="300" viewBox="0 0 300 300" overflow="hidden">${art}</svg>
-  ${cells.join('')}${sectionRule(dividerY)}${legend}
+  ${cells.join('')}${deceased ? sectionRule(dividerY) : ''}${farewell}
   </svg>\n`;
   // Empty interpolations leave blank, indented lines in the template.
   return svg.replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n');
+}
+
+// AIdam's Rib symbol, from site/public/brand/aidams-rib-symbol-or.svg.
+const brandSymbol = '<path d="M128.00 51.00 A66.00 66.00 0 0 0 70.28 85.00 A8.00 8.00 0 0 0 84.27 92.76 A50.00 50.00 0 0 1 128.00 67.00 A8.00 8.00 0 0 0 128.00 51.00 Z"/><path d="M185.72 85.00 A66.00 66.00 0 0 0 128.00 51.00 A8.00 8.00 0 0 0 128.00 67.00 A50.00 50.00 0 0 1 171.73 92.76 A8.00 8.00 0 0 0 185.72 85.00 Z"/><path d="M128.00 89.00 A78.00 78.00 0 0 0 57.31 134.04 A8.00 8.00 0 0 0 71.81 140.80 A62.00 62.00 0 0 1 128.00 105.00 A8.00 8.00 0 0 0 128.00 89.00 Z"/><path d="M198.69 134.04 A78.00 78.00 0 0 0 128.00 89.00 A8.00 8.00 0 0 0 128.00 105.00 A62.00 62.00 0 0 1 184.19 140.80 A8.00 8.00 0 0 0 198.69 134.04 Z"/><path d="M128.00 129.00 A66.00 66.00 0 0 0 70.28 163.00 A8.00 8.00 0 0 0 84.27 170.76 A50.00 50.00 0 0 1 128.00 145.00 A8.00 8.00 0 0 0 128.00 129.00 Z"/><path d="M185.72 163.00 A66.00 66.00 0 0 0 128.00 129.00 A8.00 8.00 0 0 0 128.00 145.00 A50.00 50.00 0 0 1 171.73 170.76 A8.00 8.00 0 0 0 185.72 163.00 Z"/><rect x="120" y="41" width="16" height="170" rx="8"/>';
+
+// The back is shared by every card of the "Até Adão" deck. Pass the front's
+// height so both faces line up when the card turns.
+export function renderCardBack({ height = 560 } = {}) {
+  const h = Math.max(300, Math.round(height));
+  const mid = h / 2;
+  const green = '#173f35';
+  const gold = '#efd16c';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="${h}" viewBox="0 0 360 ${h}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif">
+  <title>Até Adão</title><desc>Verso das cartas do baralho Até Adão, com o símbolo do AIdam’s Rib.</desc>
+  <rect x="1" y="1" width="358" height="${h - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+  <rect x="11" y="11" width="338" height="${h - 22}" rx="6" fill="${green}" stroke="${ink}" stroke-width="1.7"/>
+  <rect x="19" y="19" width="322" height="${h - 38}" rx="3" fill="none" stroke="${gold}" stroke-width="1.2"/>
+  <rect x="24" y="24" width="312" height="${h - 48}" rx="2" fill="none" stroke="${gold}" stroke-width=".6"/>
+  <text x="180" y="${mid - 46}" text-anchor="middle" font-size="44" font-weight="bold" fill="${gold}">Até Adão<tspan font-size="14" dy="-22">™</tspan></text>
+  <path d="M120 ${mid - 26}h48m24 0h48" stroke="${gold}" stroke-width="1"/><path d="m173 ${mid - 26} 7-4 7 4-7 4Z" fill="${gold}"/>
+  <svg x="125" y="${mid - 10}" width="110" height="110" viewBox="0 0 256 256" aria-hidden="true"><g fill="${gold}">${brandSymbol}</g></svg>
+  <text x="180" y="${mid + 124}" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" letter-spacing="2.4" fill="${gold}">AIDAM’S RIB</text>
+</svg>\n`;
 }

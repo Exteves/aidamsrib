@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { renderPersonCard } from '../src/lib/person-card.mjs';
+import { renderCardBack, renderPersonCard } from '../src/lib/person-card.mjs';
 
 const documented = valor => ({ valor, estado: 'documentado' });
 const portrait = svg => svg.match(/<svg x="30"[^>]*>([\s\S]*?)<\/svg>/)[1];
@@ -14,8 +14,9 @@ test('carta exibe cada afirmação com o próprio estado e mantém qualificadore
     ocupacao: documented('Ourives'),
     sexo: { valor: 'feminino', estado: 'relato' },
   }, options);
-  for (const text of ['c. 1830²', 'Paraty¹', '03/02/1901³', 'Cunha³', 'Ourives¹', 'feminino²']) assert.ok(svg.includes(text), text);
-  assert.ok(svg.includes('¹ Documentado') && svg.includes('² Relato') && svg.includes('³ Hipótese'));
+  for (const text of ['>c. 1830<', '>PARATY<', '>03/02/1901 (?)<', '>Cunha (?)<', '>Ourives<', '>feminino<']) assert.ok(svg.includes(text), text);
+  assert.doesNotMatch(svg, /[¹²³⁴]/);
+  for (const text of ['Paraty (Documentado)', '1830 (Relato)', 'Cunha (Hipótese)']) assert.ok(svg.includes(text), text);
 });
 
 test('dados ausentes e eventos de registro não produzem nascimento, morte, sexo ou profissão', () => {
@@ -27,7 +28,8 @@ test('dados ausentes e eventos de registro não produzem nascimento, morte, sexo
     observacoes: ['texto privado de pesquisa'],
   }, options);
   assert.equal(svg, renderPersonCard(person, options));
-  assert.doesNotMatch(svg, /1930|Lugar fictício|texto privado|feminino|NASCIMENTO|PROFISSÃO|ÓBITO/);
+  assert.doesNotMatch(svg, /1930|Lugar fictício|texto privado|feminino|>NASCIMENTO<|>PROFISSÃO<|>ÓBITO<|Local do óbito/);
+  assert.match(svg, />LOCAL DE NASCIMENTO/);
   assert.equal(portrait(svg), portrait(renderPersonCard({ ...person, nome: documented('Rui') }, options)));
 });
 
@@ -56,7 +58,7 @@ test('inteiros no campo valor preservam o ano, e objetos vazios não geram afirm
   const person = { nome: documented('Nome de exemplo') };
   const numeric = renderPersonCard({ ...person, nascimento: { data: documented(1875) } }, options);
   assert.equal(numeric, renderPersonCard({ ...person, nascimento: { data: documented('1875') } }, options));
-  assert.match(numeric, /1875¹/);
+  assert.match(numeric, />1875</);
   assert.equal(renderPersonCard({ ...person, nascimento: { data: {}, local: { valor: null } }, ocupacao: {} }, options), renderPersonCard(person, options));
 });
 
@@ -97,4 +99,25 @@ test('papel registrado de mãe ou pai e nascimento do filho orientam só a figur
   assert.equal(portrait(render([filiation('mae', 'hipotese')])), portrait(renderPersonCard(parent, options)));
   assert.equal(portrait(render([filiation('mae', 'documentado'), filiation('pai', 'documentado')])), died1880());
   assert.equal(portrait(render([filiation('mae', 'documentado')], { ...parent, sexo: documented('masculino') })), died1880());
+});
+
+test('rodapé traz o local do óbito e a cruz só com fé cristã registrada', () => {
+  const person = { id: 'p1', nome: documented('Pessoa de exemplo'), eventos: [{ tipo: 'obito', data: '1901', local: 'Cunha', estado: 'documentado' }] };
+  const cross = svg => /<path d="M[\d.]+ [\d.]+h3\.2v4\.2/.test(svg);
+  const plain = renderPersonCard(person, options);
+  assert.ok(plain.includes('>Cunha<') && !cross(plain));
+  const baptized = { ...person, eventos: [...person.eventos, { tipo: 'batismo', data: '1840', estado: 'documentado' }] };
+  assert.ok(cross(renderPersonCard(baptized, options)));
+  assert.ok(cross(renderPersonCard({ ...person, religiao: documented('Católica') }, options)));
+  assert.ok(cross(renderPersonCard({ ...person, ocupacao: documented('Padre') }, options)));
+  assert.ok(!cross(renderPersonCard({ ...person, religiao: { valor: 'Católica', estado: 'hipotese' } }, options)));
+  const living = renderPersonCard({ ...baptized, eventos: [{ tipo: 'batismo', data: '1990', estado: 'documentado' }] }, options);
+  assert.ok(!cross(living) && !living.includes('Local do óbito'));
+  assert.ok(renderPersonCard({ nome: documented('X'), estado_vital: documented('Falecida') }, options).includes('>Local do óbito desconhecido<'));
+});
+
+test('verso do baralho acompanha a altura da frente', () => {
+  const back = renderCardBack({ height: 612 });
+  assert.match(back, /height="612"/);
+  assert.ok(back.includes('Até Adão') && back.includes('AIDAM’S RIB'));
 });

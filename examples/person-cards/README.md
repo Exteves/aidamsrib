@@ -1,6 +1,10 @@
-# Exemplos fictícios de cartas de família
+# Exemplos fictícios do baralho Até Adão
 
-Estas quatro pessoas foram inventadas para mostrar como a carta muda com a época, o ofício e os dados disponíveis. Sem sexo registrado, Sol aparece de capuz. Os estados de evidência também são simulados.
+Estas quatro pessoas foram inventadas para mostrar como a carta muda com a época, o ofício e os dados disponíveis. Sem sexo registrado, Sol aparece de capuz. Rosa tem batismo registrado, por isso a cruz ao lado do local do óbito. Os estados de evidência também são simulados.
+
+Todas as cartas compartilham o [verso](back.svg):
+
+![Verso do baralho Até Adão](back.svg)
 
 | [Rosa dos Linhos](seamstress.svg) | [Baltasar do Vale](farmer.svg) | [Luz do Carmo](journalist.svg) | [Sol](sparse.svg) |
 | --- | --- | --- | --- |

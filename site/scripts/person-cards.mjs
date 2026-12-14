@@ -2,7 +2,7 @@ import { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } 
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadTree } from '../lib/genealogies.js';
-import { renderPersonCard } from '../src/lib/person-card.mjs';
+import { renderCardBack, renderPersonCard } from '../src/lib/person-card.mjs';
 
 try {
   const { values } = parseArgs({ options: {
@@ -15,8 +15,10 @@ try {
   if (values.person !== undefined && !people.length) throw new Error('Pessoa ausente na árvore selecionada.');
   const cards = people.map((person) => {
     if (!/^[A-Za-z0-9_.:-]+$/.test(person.id)) throw new Error('ID de pessoa inválido.');
-    return { filename: person.id + '.svg', svg: renderPersonCard(person, { people: tree.pessoas, relations: tree.relacoes }) };
-  });
+    const svg = renderPersonCard(person, { people: tree.pessoas, relations: tree.relacoes });
+    const back = renderCardBack({ height: Number(svg.match(/height="(\d+)"/)[1]) });
+    return [{ filename: person.id + '.svg', svg }, { filename: person.id + '-verso.svg', svg: back }];
+  }).flat();
   const archive = join(tree.root, '.archive');
   const target = join(archive, 'person-cards');
   if (values.write) {
@@ -32,7 +34,7 @@ try {
       rmSync(staging, { recursive: true, force: true });
     }
   }
-  console.log(`${values.write ? 'Exportação concluída' : 'Simulação'} · ${cards.length} carta(s) · ${target}`);
+  console.log(`${values.write ? 'Exportação concluída' : 'Simulação'} · ${cards.length / 2} carta(s) com verso · ${target}`);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

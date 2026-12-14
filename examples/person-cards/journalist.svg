@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="539" viewBox="0 0 360 539" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif" fill="#332b25">
-  <title>Carta de Luz do Carmo</title><desc>Nome Luz do Carmo (Documentado). Nascimento — 1994 (Documentado), Recife, PE (Documentado). Profissão — Jornalista (Documentado). Sexo — Feminino (Documentado). A figura é uma ilustração simbólica.</desc>
-  <rect x="1" y="1" width="358" height="537" rx="14" fill="#f5e7c8" stroke="#332b25" stroke-width="2"/>
-  <rect x="7" y="7" width="346" height="525" rx="9" fill="none" stroke="#967a52"/>
-  <rect x="11" y="11" width="338" height="517" rx="6" fill="none" stroke="#332b25" stroke-width="1.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="512" viewBox="0 0 360 512" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif" fill="#332b25">
+  <title>Carta de Luz do Carmo</title><desc>Nome Luz do Carmo (Documentado). Local de nascimento — Recife, PE (Documentado). Nascimento — 1994 (Documentado). Profissão — Jornalista (Documentado). Sexo — Feminino (Documentado). A figura é uma ilustração simbólica.</desc>
+  <rect x="1" y="1" width="358" height="510" rx="14" fill="#f5e7c8" stroke="#332b25" stroke-width="2"/>
+  <rect x="7" y="7" width="346" height="498" rx="9" fill="none" stroke="#967a52"/>
+  <rect x="11" y="11" width="338" height="490" rx="6" fill="none" stroke="#332b25" stroke-width="1.7"/>
   <g transform="translate(15 15) scale(1 1)" fill="none" stroke="#332b25" stroke-width="1.3" stroke-linecap="round">
     <path d="M0 31V7Q0 0 7 0h24M5 25Q6 8 25 5M8 15Q4 12 5 7q6 1 6 5m1 0q1-8 9-8-1 6-9 8M5 25q8-3 10-11-8 3-10 11Z"/>
     <circle cx="27" cy="5" r="1.25" fill="#332b25"/></g><g transform="translate(345 15) scale(-1 1)" fill="none" stroke="#332b25" stroke-width="1.3" stroke-linecap="round">
     <path d="M0 31V7Q0 0 7 0h24M5 25Q6 8 25 5M8 15Q4 12 5 7q6 1 6 5m1 0q1-8 9-8-1 6-9 8M5 25q8-3 10-11-8 3-10 11Z"/>
     <circle cx="27" cy="5" r="1.25" fill="#332b25"/></g>
-  <g text-anchor="middle"><text x="180" y="35" font-family="sans-serif" font-size="10" font-weight="bold" letter-spacing="2.2" fill="#78593c">CARTA DE FAMÍLIA</text>
-  <text x="180" y="68" font-size="28" font-weight="bold" textLength="193.5" lengthAdjust="spacingAndGlyphs">Luz do Carmo¹</text></g>
-  <rect x="26" y="74" width="308" height="308" fill="#332b25"/><rect x="28" y="76" width="304" height="304" fill="#c39658"/>
-  <svg x="30" y="78" width="300" height="300" viewBox="0 0 300 300" overflow="hidden"><svg x="0" y="0" width="300" height="300" viewBox="0 0 300 300" overflow="hidden" aria-hidden="true">
+  <g text-anchor="middle"><text x="180" y="37" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#6c4f33" textLength="80.1" lengthAdjust="spacing">RECIFE, PE</text>
+  <text x="180" y="71" font-size="28" font-weight="bold" textLength="184.5" lengthAdjust="spacingAndGlyphs">Luz do Carmo</text></g>
+  <rect x="26" y="76" width="308" height="308" fill="#332b25"/><rect x="28" y="78" width="304" height="304" fill="#c39658"/>
+  <svg x="30" y="80" width="300" height="300" viewBox="0 0 300 300" overflow="hidden"><svg x="0" y="0" width="300" height="300" viewBox="0 0 300 300" overflow="hidden" aria-hidden="true">
     <g transform="translate(300 0) scale(-1 1)" stroke-linejoin="round" stroke-linecap="round">
       <g transform="translate(300 0) scale(-1 1)"><rect width="300" height="300" fill="#abb8aa"/>
     <path d="M2 8h122m9 0h40m-85 4h35m34 87h20m-169 24h52m-36 4h15m116 16h21m109-98h16m-15 84h14" fill="none" stroke="#566b66" stroke-width="0.75"/>
@@ -56,5 +56,5 @@
     <path d="M160 179l6 12m-93 36 7-4m20 8 7-2m19-14 4 8" fill="none" stroke="#ecd5a4" stroke-width="1"/>
       </g>
     </g></svg></svg>
-  <text x="31" y="405" font-family="sans-serif" font-size="9.5" letter-spacing="1.6" font-weight="bold" fill="#725638">NASCIMENTO</text><text x="31" y="423" font-size="16" textLength="152.3" lengthAdjust="spacingAndGlyphs">1994¹ · Recife, PE¹</text><text x="31" y="454" font-family="sans-serif" font-size="9.5" letter-spacing="1.6" font-weight="bold" fill="#725638">PROFISSÃO</text><text x="31" y="472" font-size="16" textLength="85.6" lengthAdjust="spacingAndGlyphs">Jornalista¹</text><text x="228" y="454" font-family="sans-serif" font-size="9.5" letter-spacing="1.6" font-weight="bold" fill="#725638">SEXO</text><text x="228" y="472" font-size="16" textLength="74.2" lengthAdjust="spacingAndGlyphs">Feminino¹</text><g stroke="#9d835a" fill="none"><path d="M27 493H165m30 0h138"/><path d="m171 493 4-2 5 2-5 2Zm9 0 5-2 4 2-4 2Z"/></g><text x="180" y="510" font-size="12.5" textLength="87.1" lengthAdjust="spacingAndGlyphs" text-anchor="middle">¹ Documentado</text>
+  <text x="31" y="407" font-family="sans-serif" font-size="9.5" letter-spacing="1.6" font-weight="bold" fill="#725638">NASCIMENTO</text><text x="31" y="425" font-size="16" textLength="33.9" lengthAdjust="spacingAndGlyphs">1994</text><text x="31" y="456" font-family="sans-serif" font-size="9.5" letter-spacing="1.6" font-weight="bold" fill="#725638">PROFISSÃO</text><text x="31" y="474" font-size="16" textLength="80.5" lengthAdjust="spacingAndGlyphs">Jornalista</text><text x="228" y="456" font-family="sans-serif" font-size="9.5" letter-spacing="1.6" font-weight="bold" fill="#725638">SEXO</text><text x="228" y="474" font-size="16" textLength="69.1" lengthAdjust="spacingAndGlyphs">Feminino</text>
   </svg>
