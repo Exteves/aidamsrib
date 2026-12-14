@@ -22,7 +22,7 @@ const claims = [ ['Nome',p.nome],['Estado vital',p.estado_vital],['Nascimento �
 const citationText = (refs=[]) => refs.map((c) => `${c.id}: ${c.localizador ?? ''}`).join('; ');
 const birth = birthSummary(p);
 const cardFront = renderPersonCard(p, { people: pessoas, relations: relacoes });
-const cardBack = renderCardBack({ height: Number(cardFront.match(/height="(\d+)"/)[1]) });
+const cardBack = renderCardBack();
 // birthSummary joins the value and its evidence state with a dot; the page sets the state in parentheses.
 const plain = (text) => text.replace(/ · (\S+)$/, ' ($1)');
 const role = (r) => r.papel === 'pai' ? 'Pai' : r.papel === 'mae' ? 'Mãe' : 'Papel não identificado';

@@ -28,8 +28,8 @@ test('dados ausentes e eventos de registro não produzem nascimento, morte, sexo
     observacoes: ['texto privado de pesquisa'],
   }, options);
   assert.equal(svg, renderPersonCard(person, options));
-  assert.doesNotMatch(svg, /1930|Lugar fictício|texto privado|feminino|>NASCIMENTO<|>PROFISSÃO<|>ÓBITO<|Local do óbito/);
-  assert.match(svg, />LOCAL DE NASCIMENTO/);
+  assert.doesNotMatch(svg, /1930|Lugar fictício|texto privado|feminino|>PROFISSÃO<|>ÓBITO<|Local do óbito/);
+  assert.ok(svg.includes('>Data desconhecida<') && svg.includes('>LOCAL DESCONHECIDO<'));
   assert.equal(portrait(svg), portrait(renderPersonCard({ ...person, nome: documented('Rui') }, options)));
 });
 
@@ -42,16 +42,38 @@ test('texto e hipóteses são escapados e a arte não presume época por hipóte
   assert.notEqual(portrait(svg), portrait(renderPersonCard({ ...person, nascimento: { data: documented('1875') } }, options)));
 });
 
-test('nomes e lugares extensos cabem em linhas adicionais e o SVG cresce', () => {
-  const person = { nome: documented('Nome breve') };
-  const ordinary = renderPersonCard(person, options);
+test('a carta tem tamanho fixo e reduz o texto longo até caber', () => {
+  const size = svg => svg.match(/^<svg[^>]*width="(\d+)" height="(\d+)"/).slice(1).join('x');
+  const ordinary = renderPersonCard({ nome: documented('Nome breve') }, options);
   const long = renderPersonCard({
     nome: documented('Alexandria '.repeat(22)),
-    nascimento: { local: documented('W'.repeat(150)) },
+    nascimento: { data: documented('1850-01-02'), local: documented('W'.repeat(150)) },
+    ocupacao: documented('Professora de Ciências e de Matemática '.repeat(6)),
+    sexo: documented('feminino'),
+    eventos: [{ tipo: 'obito', data: '1920', local: 'Lugar '.repeat(40), estado: 'documentado' }],
   }, options);
-  const height = svg => Number(svg.match(/width="360" height="(\d+)"/)[1]);
-  assert.ok(height(long) > height(ordinary));
-  assert.ok([...long.matchAll(/textLength="([\d.]+)"/g)].every(m => Number(m[1]) <= 300));
+  assert.equal(size(ordinary), '360x580');
+  assert.equal(size(long), size(ordinary));
+  assert.equal(size(renderCardBack()), size(ordinary));
+  for (const [tag] of long.matchAll(/<text [^>]*textLength[^>]*>/g)) {
+    const attr = name => tag.match(new RegExp(` ${name}="([^"]+)"`))?.[1];
+    const [x, y, length] = ['x', 'y', 'textLength'].map(name => Number(attr(name)));
+    const start = { middle: x - length / 2, end: x - length }[attr('text-anchor')] ?? x;
+    assert.ok(start >= 30 && start + length <= 330, `texto fora da borda em ${x},${y}`);
+    assert.ok(y < 568, `texto abaixo da borda em ${y}`);
+  }
+  assert.match(long, /…</);
+  const nameSize = svg => Number(svg.match(/font-size="([\d.]+)"[^>]*font-weight="bold" text-anchor="middle"/)[1]);
+  assert.ok(nameSize(long) < nameSize(ordinary));
+});
+
+test('nascimento fica no topo: estrela e data à esquerda, local à direita', () => {
+  const svg = renderPersonCard({ nome: documented('Pessoa'), nascimento: { data: documented('1890-05-04'), local: documented('Paraty') } }, options);
+  const date = svg.match(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>04\/05\/1890</);
+  const place = svg.match(/<text x="([\d.]+)" y="([\d.]+)"[^>]*text-anchor="end"[^>]*>PARATY</);
+  assert.ok(date && place && Number(date[2]) < 60 && Number(place[2]) < 60);
+  assert.ok(Number(date[1]) < Number(place[1]));
+  assert.match(svg, /<path d="M58\.00 /);
 });
 
 test('inteiros no campo valor preservam o ano, e objetos vazios não geram afirmações', () => {
@@ -77,13 +99,13 @@ test('anos contestados, futuros ou invertidos não definem um traje nem a infân
   for (const dates of cases) assert.equal(portrait(renderPersonCard({ ...person, ...dates }, options)), neutral);
 });
 
-test('profissão e sexo dividem uma linha quando os valores cabem', () => {
+test('profissão e sexo dividem a mesma linha, e a profissão longa quebra na própria coluna', () => {
   const person = { nome: documented('Pessoa de exemplo'), sexo: documented('feminino') };
   const short = renderPersonCard({ ...person, ocupacao: documented('Docente') }, options);
   const long = renderPersonCard({ ...person, ocupacao: documented('Professora de Ciências e de Matemática do Ensino Fundamental') }, options);
-  const labelY = (svg, label) => svg.match(new RegExp('<text x="\\d+" y="(\\d+)"[^>]*>' + label + '</text>'))[1];
-  assert.equal(labelY(short, 'PROFISSÃO'), labelY(short, 'SEXO'));
-  assert.notEqual(labelY(long, 'PROFISSÃO'), labelY(long, 'SEXO'));
+  const labelY = (svg, label) => svg.match(new RegExp('<text x="\\d+" y="([\\d.]+)"[^>]*>' + label + '</text>'))[1];
+  for (const svg of [short, long]) assert.equal(labelY(svg, 'PROFISSÃO'), labelY(svg, 'SEXO'));
+  assert.ok(long.includes('>Professora de Ciências e de<') || /Professora[^<]*<\/text><text x="31"/.test(long));
 });
 
 test('papel registrado de mãe ou pai e nascimento do filho orientam só a figura', () => {
@@ -116,8 +138,7 @@ test('rodapé traz o local do óbito e a cruz só com fé cristã registrada', (
   assert.ok(renderPersonCard({ nome: documented('X'), estado_vital: documented('Falecida') }, options).includes('>Local do óbito desconhecido<'));
 });
 
-test('verso do baralho acompanha a altura da frente', () => {
-  const back = renderCardBack({ height: 612 });
-  assert.match(back, /height="612"/);
+test('verso do baralho traz a marca', () => {
+  const back = renderCardBack();
   assert.ok(back.includes('Até Adão') && back.includes('AIDAM’S RIB'));
 });

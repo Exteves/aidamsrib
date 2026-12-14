@@ -16,7 +16,7 @@ try {
   const cards = people.map((person) => {
     if (!/^[A-Za-z0-9_.:-]+$/.test(person.id)) throw new Error('ID de pessoa inválido.');
     const svg = renderPersonCard(person, { people: tree.pessoas, relations: tree.relacoes });
-    const back = renderCardBack({ height: Number(svg.match(/height="(\d+)"/)[1]) });
+    const back = renderCardBack();
     return [{ filename: person.id + '.svg', svg }, { filename: person.id + '-verso.svg', svg: back }];
   }).flat();
   const archive = join(tree.root, '.archive');

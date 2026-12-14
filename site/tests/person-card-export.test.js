@@ -30,7 +30,7 @@ test('exportação simula sem gravar e salva a mesma carta do perfil na árvore 
   for (const p of people) {
     const front = renderPersonCard(p, { people, relations });
     assert.equal(readFileSync(join(target, p.id + '.svg'), 'utf8'), front);
-    assert.equal(readFileSync(join(target, p.id + '-verso.svg'), 'utf8'), renderCardBack({ height: Number(front.match(/height="(\d+)"/)[1]) }));
+    assert.equal(readFileSync(join(target, p.id + '-verso.svg'), 'utf8'), renderCardBack());
   }
   rmSync(target, { recursive: true });
   const outside = join(temp, 'outside');

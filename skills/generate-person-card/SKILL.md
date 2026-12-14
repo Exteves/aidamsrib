@@ -15,7 +15,7 @@ Use a árvore e o ID estável da pessoa indicados no pedido. Uma URL de perfil c
 
 ## Interpretar a ilustração
 
-A figura e o traje são interpretações gráficas de época. O texto da carta vem só da ficha da própria pessoa. O topo traz o local de nascimento; o corpo, as datas, a profissão e o sexo; o rodapé, o local do óbito, quando a pessoa faleceu. Valores em hipótese ou sem avaliação levam “(?)”; o grau de evidência completo fica na descrição do SVG e nos dados do perfil. Confira a distinção entre nascimento e óbito, a grafia dos lugares e a precisão das datas.
+A figura e o traje são interpretações gráficas de época. O texto da carta vem só da ficha da própria pessoa. Todas as cartas têm o mesmo tamanho (360 × 580), qualquer que seja o conteúdo: o texto longo diminui, quebra linha e, no menor tamanho legível, termina em “…”. O topo traz uma estrela com a data de nascimento à esquerda e o local de nascimento à direita; abaixo vêm o nome e a figura; o corpo traz a data do óbito, a profissão e o sexo; o rodapé, o local do óbito, quando a pessoa faleceu. Valores em hipótese ou sem avaliação levam “(?)”; o grau de evidência completo fica na descrição do SVG e nos dados do perfil. Confira a distinção entre nascimento e óbito, a grafia dos lugares e a precisão das datas.
 
 A figura usa apenas registros documentados ou relatados, nunca hipóteses:
 

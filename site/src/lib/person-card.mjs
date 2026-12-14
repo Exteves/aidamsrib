@@ -176,6 +176,62 @@ function crossMark(x, y) {
   return `<path d="M${x - 1.6} ${y - 13}h3.2v4.2h4.2v3.2h-4.2v9.6h-3.2v-9.6h-4.2v-3.2h4.2Z" fill="${ink}"/>`;
 }
 
+// Every card of the deck has the same size, whatever the record holds: text
+// shrinks, wraps and, at the smallest legible size, ends with an ellipsis.
+export const CARD_WIDTH = 360;
+export const CARD_HEIGHT = 580;
+const NAME_BOX = [52, 112];
+const PORTRAIT_Y = 120;
+const FACTS_BOX = [432, 518];
+const FOOTER_RULE = 525;
+
+// Wraps text in at most maxLines; at minSize the last line is cut with "…".
+function fit(text, { width, maxSize, minSize, step = 0.5, maxLines }) {
+  for (let size = maxSize; size >= minSize; size -= step) {
+    const lines = wrap(text, size, width);
+    if (lines.length <= maxLines(size)) return { size, lines };
+  }
+  const lines = wrap(text, minSize, width);
+  const kept = lines.slice(0, Math.max(1, maxLines(minSize)));
+  if (kept.length < lines.length) {
+    let last = kept.at(-1);
+    while (last && textWidth(last + '…', minSize) > width) last = [...last].slice(0, -1).join('');
+    kept[kept.length - 1] = last.trimEnd() + '…';
+  }
+  return { size: minSize, lines: kept };
+}
+
+function textLine(line, x, y, size, attrs = '') {
+  return `<text x="${x}" y="${y.toFixed(1)}" font-size="${size}" textLength="${textWidth(line, size).toFixed(1)}" lengthAdjust="spacingAndGlyphs"${attrs}>${xml(line)}</text>`;
+}
+
+function star(cx, cy, r) {
+  const points = Array.from({ length: 10 }, (_, i) => {
+    const angle = -Math.PI / 2 + i * Math.PI / 5;
+    const radius = i % 2 ? r * 0.45 : r;
+    return `${(cx + radius * Math.cos(angle)).toFixed(2)} ${(cy + radius * Math.sin(angle)).toFixed(2)}`;
+  });
+  return `<path d="M${points.join('L')}Z" fill="#6c4f33"/>`;
+}
+
+// Top band: a star and the birth date on the left, the birthplace on the right,
+// between the leaf corners. Both shrink together before the place wraps.
+function birthBand(date, place) {
+  const left = 52;
+  const right = 308;
+  const gap = 12;
+  const iconWidth = 15;
+  for (let size = 12; size >= 9.5; size -= 0.5) {
+    if (iconWidth + textWidth(date, size) + gap + textWidth(place, size * 0.92) <= right - left) {
+      return { size, dateLines: [date], placeLines: [place], placeSize: size * 0.92 };
+    }
+  }
+  const dateFit = fit(date, { width: 96, maxSize: 10, minSize: 7, maxLines: () => 2 });
+  const used = iconWidth + Math.max(...dateFit.lines.map(l => textWidth(l, dateFit.size)));
+  const placeFit = fit(place, { width: right - left - used - gap, maxSize: 9.5, minSize: 6.5, maxLines: () => 2 });
+  return { size: dateFit.size, dateLines: dateFit.lines, placeLines: placeFit.lines, placeSize: placeFit.size };
+}
+
 // Pass the tree's people and relations to let a recorded parental role guide
 // the figure; the printed facts always come from the person's own record.
 export function renderPersonCard(person, { currentYear = new Date().getUTCFullYear(), people = [], relations = [] } = {}) {
@@ -184,77 +240,96 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   const deaths = lifeEvents(person, 'obito');
   const name = fact(person.nome);
   const title = name?.value ?? 'Pessoa sem nome registrado';
-  const rows = [];
-  function add(label, facts) {
-    const values = facts.filter(Boolean);
-    if (!values.length) return;
-    if (!rows.some(row => row.label === label && JSON.stringify(row.values) === JSON.stringify(values))) rows.push({ label, values });
-  }
-  for (const event of births) add('Nascimento', [eventDate(event)]);
-  for (const event of deaths) add('Óbito', [eventDate(event)]);
+  const unique = values => [...new Map(values.filter(Boolean).map(v => [v.value + '\u0000' + v.state, v])).values()];
+  const birthDates = unique(births.map(eventDate));
+  const deathDates = unique(deaths.map(eventDate));
   const birthPlaces = [...new Map(births.map(eventPlace).filter(Boolean).map(p => [p.value, p])).values()];
   const deathPlaces = [...new Map(deaths.map(eventPlace).filter(Boolean).map(p => [p.value, p])).values()];
   const vital = fact(person.estado_vital);
   const deceased = deaths.length > 0 || Boolean(vital && /^falecid/.test(plainText(vital.value)));
-  const occupations = [fact(person.ocupacao), ...events.filter(e => e.tipo === 'ocupacao').map(e => fact(e.valor ?? e.ocupacao, e.estado))].filter(Boolean);
-  occupations.forEach(job => add('Profissão', [job]));
+  const occupations = unique([fact(person.ocupacao), ...events.filter(e => e.tipo === 'ocupacao').map(e => fact(e.valor ?? e.ocupacao, e.estado))]);
   const sex = fact(person.sexo);
-  add('Sexo', [sex]);
   // The card shows uncertainty with (?); the evidence grade of every value
   // stays in the description and on the profile.
   const label = value => value.value + (reliable.has(value.state) ? '' : ' (?)');
+  const joined = values => values.map(label).join(' · ');
+
+  const band = birthBand(
+    birthDates.length ? joined(birthDates) : 'Data desconhecida',
+    (birthPlaces.length ? joined(birthPlaces) : 'Local desconhecido').toLocaleUpperCase('pt-BR'),
+  );
+  const bandLine = Math.max(band.dateLines.length, band.placeLines.length) > 1 ? band.size + 1.5 : 0;
+  const bandTop = 34 - bandLine / 2;
+  const bandText = band.dateLines.map((line, i) => textLine(line, 67, bandTop + i * bandLine, band.size, ' font-weight="bold"')).join('')
+    + band.placeLines.map((line, i) => textLine(line, 308, bandTop + i * (band.placeSize + 1.5), band.placeSize, ' font-family="sans-serif" font-weight="bold" text-anchor="end"')).join('');
+
   const heading = name ? label(name) : title;
-  const nameSize = textWidth(heading, 28) > 560 ? 24 : 28;
-  const nameLines = wrap(heading, nameSize, 284);
-  const origin = birthPlaces.length ? birthPlaces.map(label).join(' · ') : 'Local de nascimento desconhecido';
-  const originLines = wrap(origin.toLocaleUpperCase('pt-BR'), 14, 250);
-  const nameTop = 26 + originLines.length * 15;
-  const portraitY = nameTop + 10 + nameLines.length * (nameSize + 1);
-  const factsY = portraitY + 315;
-  let y = factsY;
-  function lines(text, x, size, width, centered = false) {
-    return wrap(text, size, width).map(line => {
-      const baseline = y;
-      y += size + 3;
-      return `<text x="${x}" y="${baseline}" font-size="${size}" textLength="${textWidth(line, size).toFixed(1)}" lengthAdjust="spacingAndGlyphs"${centered ? ' text-anchor="middle"' : ''}>${xml(line)}</text>`;
-    }).join('');
+  const nameHeight = NAME_BOX[1] - NAME_BOX[0];
+  const nameFit = fit(heading, { width: 284, maxSize: 28, minSize: 13, maxLines: size => Math.floor(nameHeight / (size + 1)) });
+  const nameBlock = nameFit.lines.length * (nameFit.size + 1);
+  const nameTop = NAME_BOX[0] + (nameHeight - nameBlock) / 2;
+  const nameText = nameFit.lines.map((line, i) => textLine(line, 180, nameTop + (i + 1) * (nameFit.size + 1) - nameFit.size * 0.22, nameFit.size, ' font-weight="bold" text-anchor="middle"')).join('');
+
+  // Facts: death date, then profession and sex side by side.
+  const blocks = [];
+  if (deathDates.length) blocks.push([{ label: 'Óbito', text: joined(deathDates), x: 31, width: 298 }]);
+  const job = occupations.length ? { label: 'Profissão', text: joined(occupations) } : null;
+  const sexCell = sex ? { label: 'Sexo', text: label(sex) } : null;
+  if (job && sexCell) blocks.push([{ ...job, x: 31, width: 182 }, { ...sexCell, x: 230, width: 99 }]);
+  else if (job || sexCell) blocks.push([{ ...(job ?? sexCell), x: 31, width: 298 }]);
+  const room = FACTS_BOX[1] - FACTS_BOX[0];
+  const gap = 8;
+  const subhead = 12;
+  let layout;
+  for (let size = 16; size >= 10; size -= 0.5) {
+    const sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: wrap(cell.text, size, cell.width) })));
+    const height = sized.reduce((sum, cells) => sum + subhead + Math.max(...cells.map(c => c.lines.length)) * (size + 3), 0) + gap * Math.max(0, blocks.length - 1);
+    layout = { size, sized, height };
+    if (height <= room) break;
   }
-  const rowText = row => row.values.map(label).join(' · ');
-  function field(row, x, width, top) {
-    const subhead = `<text x="${x}" y="${top}" font-family="sans-serif" font-size="9.5" letter-spacing="1.6" font-weight="bold" fill="#725638">${row.label.toLocaleUpperCase('pt-BR')}</text>`;
-    y = top + 18;
-    return subhead + lines(rowText(row), x, 16, width);
+  if (layout && layout.height > room) {
+    // At the smallest size each block keeps only the lines its share allows.
+    const share = Math.max(1, Math.floor(((room - gap * (blocks.length - 1)) / blocks.length - subhead) / (layout.size + 3)));
+    layout.sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: fit(cell.text, { width: cell.width, maxSize: layout.size, minSize: layout.size, maxLines: () => share }).lines })));
+    layout.height = layout.sized.reduce((sum, cells) => sum + subhead + Math.max(...cells.map(c => c.lines.length)) * (layout.size + 3), 0) + gap * (blocks.length - 1);
   }
+  let y = FACTS_BOX[0] + Math.max(0, (room - (layout?.height ?? 0)) / 2);
   const cells = [];
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i];
-    const next = rows[i + 1];
-    const top = y + 12;
-    if (row.label === 'Profissão' && next?.label === 'Sexo' && textWidth(rowText(row), 16) <= 177 && textWidth(rowText(next), 16) <= 100) {
-      cells.push(field(row, 31, 177, top), field(next, 228, 100, top));
-      i++;
-    } else {
-      cells.push(field(row, 31, 298, top));
+  for (const block of layout?.sized ?? []) {
+    const top = y + 8;
+    for (const cell of block) {
+      cells.push(`<text x="${cell.x}" y="${top.toFixed(1)}" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">${cell.label.toLocaleUpperCase('pt-BR')}</text>`);
+      cell.lines.forEach((line, i) => cells.push(textLine(line, cell.x, y + subhead + (i + 1) * (layout.size + 3) - 2, layout.size)));
     }
+    y += subhead + Math.max(...block.map(c => c.lines.length)) * (layout.size + 3) + gap;
   }
-  const dividerY = y + 2;
-  y += 19;
+
   const christian = deceased && isChristian(person, events, occupations);
   let farewell = '';
   if (deceased) {
-    const resting = deathPlaces.length ? deathPlaces.map(label).join(' · ') : 'Local do óbito desconhecido';
-    const restingLines = wrap(resting, 14.5, christian ? 270 : 296);
-    farewell = restingLines.map((line, i) => {
-      const width = textWidth(line, 14.5);
+    const resting = deathPlaces.length ? joined(deathPlaces) : 'Local do óbito desconhecido';
+    const width = christian ? 272 : 296;
+    const footer = fit(resting, { width, maxSize: 14.5, minSize: 9, maxLines: size => (size > 11 ? 1 : 2) });
+    const lineHeight = footer.size + 2;
+    const first = 553 - (footer.lines.length - 1) * lineHeight / 2;
+    farewell = footer.lines.map((line, i) => {
+      const w = textWidth(line, footer.size);
       const shift = christian ? -8 : 0;
-      const cross = christian && i === restingLines.length - 1 ? crossMark(180 + shift + width / 2 + 12, y) : '';
-      const text = `<text x="${180 + shift}" y="${y}" font-size="14.5" font-style="italic" text-anchor="middle" textLength="${width.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${xml(line)}</text>${cross}`;
-      y += 17.5;
-      return text;
+      const baseline = first + i * lineHeight;
+      const cross = christian && i === footer.lines.length - 1 ? crossMark(180 + shift + w / 2 + 12, baseline) : '';
+      return textLine(line, 180 + shift, baseline, footer.size, ' font-style="italic" text-anchor="middle"') + cross;
     }).join('');
   }
-  const height = Math.ceil(y + (deceased ? 11 : 0));
-  const desc = [name && `Nome ${name.value} (${evidence[name.state][1]})`, ...birthPlaces.map(p => `Local de nascimento — ${p.value} (${evidence[p.state][1]})`), ...rows.map(row => row.label + ' — ' + row.values.map(f => `${f.value} (${evidence[f.state][1]})`).join(', ')), ...deathPlaces.map(p => `Local do óbito — ${p.value} (${evidence[p.state][1]})`), christian && 'Cruz: fé cristã registrada', 'A figura é uma ilustração simbólica.'].filter(Boolean).join('. ');
+
+  const height = CARD_HEIGHT;
+  const desc = [name && `Nome ${name.value} (${evidence[name.state][1]})`,
+    ...birthDates.map(d => `Nascimento — ${d.value} (${evidence[d.state][1]})`),
+    ...birthPlaces.map(p => `Local de nascimento — ${p.value} (${evidence[p.state][1]})`),
+    ...deathDates.map(d => `Óbito — ${d.value} (${evidence[d.state][1]})`),
+    ...occupations.map(o => `Profissão — ${o.value} (${evidence[o.state][1]})`),
+    sex && `Sexo — ${sex.value} (${evidence[sex.state][1]})`,
+    ...deathPlaces.map(p => `Local do óbito — ${p.value} (${evidence[p.state][1]})`),
+    christian && 'Cruz: fé cristã registrada', 'A figura é uma ilustração simbólica.'].filter(Boolean).join('. ');
   const identity = typeof person.id === 'string' ? person.id : '';
   const variant = [...identity].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) >>> 0, 0);
   const family = parentage(person, { people, relations });
@@ -265,17 +340,17 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     sex: sexes.size === 1 ? [...sexes][0] : '',
     variant,
   });
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="${height}" viewBox="0 0 360 ${height}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif" fill="${ink}">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${height}" viewBox="0 0 ${CARD_WIDTH} ${height}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif" fill="${ink}">
   <title>Carta de ${xml(title)}</title><desc>${xml(desc)}</desc>
   <rect x="1" y="1" width="358" height="${height - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
   <rect x="7" y="7" width="346" height="${height - 14}" rx="9" fill="none" stroke="#967a52"/>
   <rect x="11" y="11" width="338" height="${height - 22}" rx="6" fill="none" stroke="${ink}" stroke-width="1.7"/>
   ${leafCorner(15, 15, 1)}${leafCorner(345, 15, -1)}
-  <g text-anchor="middle">${originLines.map((line, i) => `<text x="180" y="${37 + i * 15}" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#6c4f33" textLength="${Math.min(textWidth(line, 14), 256).toFixed(1)}" lengthAdjust="spacing">${xml(line)}</text>`).join('')}
-  ${nameLines.map((line, i) => `<text x="180" y="${nameTop + 15 + (i + 1) * (nameSize + 1) - 14}" font-size="${nameSize}" font-weight="bold" textLength="${textWidth(line, nameSize).toFixed(1)}" lengthAdjust="spacingAndGlyphs">${xml(line)}</text>`).join('')}</g>
-  <rect x="26" y="${portraitY - 4}" width="308" height="308" fill="${ink}"/><rect x="28" y="${portraitY - 2}" width="304" height="304" fill="#c39658"/>
-  <svg x="30" y="${portraitY}" width="300" height="300" viewBox="0 0 300 300" overflow="hidden">${art}</svg>
-  ${cells.join('')}${deceased ? sectionRule(dividerY) : ''}${farewell}
+  ${star(58, bandTop - band.size * 0.36, 6.5)}<g fill="#6c4f33">${bandText}</g>
+  ${nameText}
+  <rect x="26" y="${PORTRAIT_Y - 4}" width="308" height="308" fill="${ink}"/><rect x="28" y="${PORTRAIT_Y - 2}" width="304" height="304" fill="#c39658"/>
+  <svg x="30" y="${PORTRAIT_Y}" width="300" height="300" viewBox="0 0 300 300" overflow="hidden">${art}</svg>
+  ${cells.join('')}${deceased ? sectionRule(FOOTER_RULE) : ''}${farewell}
   </svg>\n`;
   // Empty interpolations leave blank, indented lines in the template.
   return svg.replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n');
@@ -284,10 +359,10 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
 // AIdam's Rib symbol, from site/public/brand/aidams-rib-symbol-or.svg.
 const brandSymbol = '<path d="M128.00 51.00 A66.00 66.00 0 0 0 70.28 85.00 A8.00 8.00 0 0 0 84.27 92.76 A50.00 50.00 0 0 1 128.00 67.00 A8.00 8.00 0 0 0 128.00 51.00 Z"/><path d="M185.72 85.00 A66.00 66.00 0 0 0 128.00 51.00 A8.00 8.00 0 0 0 128.00 67.00 A50.00 50.00 0 0 1 171.73 92.76 A8.00 8.00 0 0 0 185.72 85.00 Z"/><path d="M128.00 89.00 A78.00 78.00 0 0 0 57.31 134.04 A8.00 8.00 0 0 0 71.81 140.80 A62.00 62.00 0 0 1 128.00 105.00 A8.00 8.00 0 0 0 128.00 89.00 Z"/><path d="M198.69 134.04 A78.00 78.00 0 0 0 128.00 89.00 A8.00 8.00 0 0 0 128.00 105.00 A62.00 62.00 0 0 1 184.19 140.80 A8.00 8.00 0 0 0 198.69 134.04 Z"/><path d="M128.00 129.00 A66.00 66.00 0 0 0 70.28 163.00 A8.00 8.00 0 0 0 84.27 170.76 A50.00 50.00 0 0 1 128.00 145.00 A8.00 8.00 0 0 0 128.00 129.00 Z"/><path d="M185.72 163.00 A66.00 66.00 0 0 0 128.00 129.00 A8.00 8.00 0 0 0 128.00 145.00 A50.00 50.00 0 0 1 171.73 170.76 A8.00 8.00 0 0 0 185.72 163.00 Z"/><rect x="120" y="41" width="16" height="170" rx="8"/>';
 
-// The back is shared by every card of the "Até Adão" deck. Pass the front's
-// height so both faces line up when the card turns.
-export function renderCardBack({ height = 560 } = {}) {
-  const h = Math.max(300, Math.round(height));
+// The back is shared by every card of the "Até Adão" deck and has the
+// front's fixed size, so both faces line up when the card turns.
+export function renderCardBack() {
+  const h = CARD_HEIGHT;
   const mid = h / 2;
   const green = '#173f35';
   const gold = '#efd16c';

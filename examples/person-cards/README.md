@@ -1,6 +1,6 @@
 # Exemplos fictícios do baralho Até Adão
 
-Estas quatro pessoas foram inventadas para mostrar como a carta muda com a época, o ofício e os dados disponíveis. Sem sexo registrado, Sol aparece de capuz. Rosa tem batismo registrado, por isso a cruz ao lado do local do óbito. Os estados de evidência também são simulados.
+Estas quatro pessoas foram inventadas para mostrar como a carta muda com a época, o ofício e os dados disponíveis. Sem sexo registrado, Sol aparece de capuz. Rosa tem batismo registrado, por isso a cruz ao lado do local do óbito. Os estados de evidência também são simulados. Todas as cartas têm o mesmo tamanho; nomes e lugares longos usam letra menor.
 
 Todas as cartas compartilham o [verso](back.svg):
 
