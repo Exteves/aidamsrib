@@ -35,7 +35,7 @@ export function fieldLabel(change) {
 const isDate = (text) => /^\d{4}(?:-\d{2}){0,2}$/.test(text);
 const show = (value) => (typeof value === 'string' && isDate(value) ? formatDate(value) : String(value));
 
-// A short, readable account of a stored value: the value itself, then its evidence state and sources.
+// A short, readable account of a stored value: the value itself, its note, its evidence state and sources.
 export function describe(value, names = new Map()) {
   const who = (id) => names.get(id) ?? id;
   if (value === null || value === undefined) return { text: 'Sem registro', estado: null, fontes: [] };
@@ -49,11 +49,11 @@ export function describe(value, names = new Map()) {
     const when = value.data ? show(value.data) : value.data_referencia ? `ref. ${show(value.data_referencia)}` : 'data desconhecida';
     parts.push([when, value.estabelecimento, value.local].filter(Boolean).join(', '));
   } else if (value.decisao) parts.push(value.decisao);
-  else if (value.pergunta) parts.push(`${value.pergunta}${value.estado ? ` — ${value.estado}` : ''}`);
+  else if (value.pergunta) parts.push(`${value.pergunta}${value.estado ? ` (${value.estado})` : ''}`);
   else if (value.titulo) parts.push(value.titulo);
-  if (value.observacao) parts.push(`Nota: ${value.observacao}`);
   const estado = typeof value.estado === 'string' && !value.pergunta && !value.decisao ? value.estado : null;
-  return { text: parts.filter(Boolean).join(' · ') || 'Registro atualizado', estado, fontes };
+  // The note travels apart from the value, so the page can set it as a smaller line under it.
+  return { text: parts.filter(Boolean).join(', ') || 'Registro atualizado', ...(value.observacao && { nota: value.observacao }), estado, fontes };
 }
 
 // Claims recorded as hypotheses, by person, leaving out those a pending proposal already covers.

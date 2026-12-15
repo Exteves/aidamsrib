@@ -12,6 +12,8 @@
 /* Hallmark · answered F25 · the vital records table keeps its own scroll region with a visible hint, so the person column stays first and the three record columns scroll together */
 /* Hallmark · dismissed F2 · the three dots are the spread operator in the civil registry script, not prose */
 /* Hallmark · dismissed 49 · relatives in the family context are full names that must wrap rather than truncate */
+/* Hallmark · approvals · redesign: full · shape: app screen · signature: the ledger of each proposal, what the tree says today beside what it becomes, closed by its decision strip · states: empty, unavailable, stale, sending, done, error, full */
+/* Hallmark · added the decision queue on the approvals page · an ordered list of anchors to the pending proposals already on the page, shown when there are two or more */
 /* Hallmark · tree charts · generation columns on paper and a branch-tinted fan with gold selection */
 /* Hallmark · waive 39b · #family-connections wraps full names at 1440px · the button grows to keep the entire name readable */
 /* Hallmark · dropped headings "Família Exemplo (fictícia)" and the source titles as h2/h3 · they are now row headers (th) of the register tables, same words, same links */

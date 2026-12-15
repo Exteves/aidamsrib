@@ -18,6 +18,8 @@ const peopleOf = (proposal) => [...new Set((proposal.alteracoes ?? []).flatMap((
 const shown = (proposal) => (proposal.alteracoes ?? []).filter((c) => ['pessoas', 'relacoes'].includes(c.colecao));
 const bookkeeping = (proposal) => (proposal.alteracoes ?? []).length - shown(proposal).length;
 const when = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }) : '');
+// "Evento — Óbito" reads as "Evento: Óbito" on this page; the labels themselves stay as the library writes them.
+const label = (text) => text.replaceAll(' — ', ': ');
 ---
 <Base tree={tree} title="Aprovar hipóteses">
   <div class="page-head">
@@ -29,105 +31,211 @@ const when = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 
   </div>
   <p id="approvals-unavailable" class="approvals-unavailable" hidden>As decisões só funcionam com o site aberto neste computador pelo agente. Peça: “Abra o site da árvore.”</p>
 
-  <section aria-labelledby="pending-title" class="approvals" data-approvals-tree={tree.slug}>
-    <h2 id="pending-title">Para decidir</h2>
-    {!pending.length && <p class="muted">Nenhuma proposta aguardando. Quando chegar um documento novo, peça ao agente: “Catalogue os documentos novos.” Ele prepara as propostas e elas aparecem aqui.</p>}
-    {pending.map((proposal) => (
-      <article class="proposal" data-proposal={proposal.id} aria-labelledby={`proposal-${proposal.id}`}>
-        <header>
-          <h3 id={`proposal-${proposal.id}`}>{proposal.titulo}</h3>
-          <p class="proposal-people">{peopleOf(proposal).map((id) => <a href={treeUrl(tree.slug, `people/${id}/`)}>{names.get(id)}</a>)}</p>
-        </header>
-        <p>{proposal.resumo}</p>
-        <table class="proposal-changes">
-          <thead><tr><th scope="col">O quê</th><th scope="col">Hoje</th><th scope="col">Passa a ser</th></tr></thead>
-          <tbody>
-            {shown(proposal).map((change) => {
-              const [before, after] = [describe(change.antes, names), describe(change.depois, names)];
-              return <tr>
-                <th scope="row">{fieldLabel(change)}</th>
-                <td>{before.text}{before.estado && <span class:list={['badge', before.estado]}>{states[before.estado] ?? before.estado}</span>}</td>
-                <td>{after.text}{after.estado && <span class:list={['badge', after.estado]}>{states[after.estado] ?? after.estado}</span>}</td>
-              </tr>;
-            })}
-          </tbody>
-        </table>
-        {bookkeeping(proposal) > 0 && <p class="muted proposal-extra">Também atualiza {bookkeeping(proposal)} {bookkeeping(proposal) === 1 ? 'registro de pesquisa' : 'registros de pesquisa'} (tarefas, divergências ou fontes) para refletir a decisão.</p>}
-        <div class="proposal-evidence">
-          <h4>Evidências</h4>
-          <ul>{(proposal.evidencias ?? []).map((evidence) => <li><a href={treeUrl(tree.slug, `sources/${evidence.fonte}/`)}>{sources.get(evidence.fonte)?.titulo ?? evidence.fonte}</a>{evidence.localizador && <span class="muted"> — {evidence.localizador}</span>}{evidence.trecho && <blockquote>{evidence.trecho}</blockquote>}</li>)}</ul>
-        </div>
-        {(proposal.argumentos?.a_favor?.length > 0 || proposal.argumentos?.contra?.length > 0) && <div class="proposal-arguments">
-          {proposal.argumentos?.a_favor?.length > 0 && <div><h4>A favor</h4><ul>{proposal.argumentos.a_favor.map((item) => <li>{item}</li>)}</ul></div>}
-          {proposal.argumentos?.contra?.length > 0 && <div><h4>Contra ou limites</h4><ul>{proposal.argumentos.contra.map((item) => <li>{item}</li>)}</ul></div>}
-        </div>}
-        {proposal.pergunta && <p class="proposal-question"><strong>Pergunta para você:</strong> {proposal.pergunta}</p>}
-        <form class="proposal-decision" data-decision={proposal.id}>
-          <label class="field">Comentário (opcional)<textarea name="comentario" rows="2" maxlength="2000" placeholder="Ex.: conferi a imagem; ou por que não é a mesma pessoa"></textarea></label>
-          <div class="proposal-buttons">
-            <button type="submit" name="acao" value="aprovar" class="approve" disabled>Aprovar</button>
-            <button type="submit" name="acao" value="recusar" disabled>Recusar</button>
+  <div class:list={['approvals-desk', { 'has-queue': pending.length > 1 }]}>
+    {pending.length > 1 && <aside class="queue" aria-labelledby="queue-title">
+      <h2 id="queue-title" class="queue-title">Fila de decisões</h2>
+      <ol>{pending.map((proposal) => <li><a href={`#proposal-${proposal.id}`}>{proposal.titulo}</a></li>)}</ol>
+    </aside>}
+
+    <section aria-labelledby="pending-title" class="approvals" data-approvals-tree={tree.slug}>
+      <h2 id="pending-title">Para decidir</h2>
+      {!pending.length && <p class="approvals-empty">Nenhuma proposta aguardando. Quando chegar um documento novo, peça ao agente: “Catalogue os documentos novos.” Ele prepara as propostas e elas aparecem aqui.</p>}
+      {pending.map((proposal, index) => (
+        <article class="proposal" data-proposal={proposal.id} aria-labelledby={`proposal-${proposal.id}`}>
+          <header class="proposal-head">
+            <p class="proposal-count">Proposta {index + 1} de {pending.length}</p>
+            <h3 id={`proposal-${proposal.id}`}>{proposal.titulo}</h3>
+            <ul class="proposal-people" aria-label="Pessoas envolvidas">{peopleOf(proposal).map((id) => <li><a href={treeUrl(tree.slug, `people/${id}/`)}>{names.get(id)}</a></li>)}</ul>
+          </header>
+          <p class="proposal-summary">{proposal.resumo}</p>
+
+          <div class="ledger-scroll">
+            <table class="ledger">
+              <caption class="sr-only">O que muda com {proposal.titulo}</caption>
+              <thead><tr><th scope="col">O quê</th><th scope="col">Hoje</th><th scope="col" class="after">Passa a ser</th></tr></thead>
+              <tbody>
+                {shown(proposal).map((change) => {
+                  const [before, after] = [describe(change.antes, names), describe(change.depois, names)];
+                  return <tr>
+                    <th scope="row">{label(fieldLabel(change))}</th>
+                    {[before, after].map((value, column) => <td class:list={[{ after: column === 1 }]} data-label={column === 0 ? 'Hoje' : 'Passa a ser'}>
+                      <span class="ledger-value">{value.text}</span>
+                      {value.estado && <span class:list={['badge', value.estado]}>{states[value.estado] ?? value.estado}</span>}
+                      {value.nota && <span class="ledger-note">{value.nota}</span>}
+                    </td>)}
+                  </tr>;
+                })}
+              </tbody>
+            </table>
           </div>
-          <p class="field-status" role="status" aria-live="polite"></p>
-        </form>
-      </article>
-    ))}
-  </section>
+          {bookkeeping(proposal) > 0 && <p class="proposal-extra">Também atualiza {bookkeeping(proposal)} {bookkeeping(proposal) === 1 ? 'registro de pesquisa' : 'registros de pesquisa'} (tarefas, divergências ou fontes) para refletir a decisão.</p>}
 
-  {invalid.length > 0 && <section class="panel" aria-labelledby="invalid-title"><h2 id="invalid-title">Propostas com problema</h2><ul>{invalid.map((p) => <li>{p.titulo}: {p.resumo}</li>)}</ul></section>}
+          <div class="proposal-grounds">
+            <div class="proposal-evidence">
+              <h4>Evidências</h4>
+              <ul>{(proposal.evidencias ?? []).map((evidence) => <li>
+                <a href={treeUrl(tree.slug, `sources/${evidence.fonte}/`)}>{sources.get(evidence.fonte)?.titulo ?? evidence.fonte}</a>
+                {evidence.localizador && <span class="evidence-locator">{evidence.localizador}</span>}
+                {evidence.trecho && <blockquote>{evidence.trecho}</blockquote>}
+              </li>)}</ul>
+            </div>
+            {(proposal.argumentos?.a_favor?.length > 0 || proposal.argumentos?.contra?.length > 0) && <div class="proposal-arguments">
+              {proposal.argumentos?.a_favor?.length > 0 && <div><h4>A favor</h4><ul>{proposal.argumentos.a_favor.map((item) => <li>{item}</li>)}</ul></div>}
+              {proposal.argumentos?.contra?.length > 0 && <div><h4>Contra ou limites</h4><ul>{proposal.argumentos.contra.map((item) => <li>{item}</li>)}</ul></div>}
+            </div>}
+          </div>
 
-  <section class="panel" aria-labelledby="open-title">
-    <h2 id="open-title">Hipóteses ainda sem proposta</h2>
-    <p class="muted">Estes dados ainda não têm documento nem relato que os confirme. Se você tiver um documento, envie em <a href={treeUrl(tree.slug, 'inbox/')}>Enviar documentos</a>. Se souber algo pela família, conte ao agente, por exemplo: “Minha avó nasceu em Barra, na Bahia; eu lembro porque…”. Ele registra o relato e prepara a proposta.</p>
-    {!open.length && <p>Nenhuma hipótese em aberto.</p>}
-    {open.length > 0 && <details class="open-hypotheses">
-      <summary>{openCount} {openCount === 1 ? 'hipótese' : 'hipóteses'} em {open.length} {open.length === 1 ? 'pessoa' : 'pessoas'}</summary>
-      {open.map((group) => <div class="open-group"><h3><a href={treeUrl(tree.slug, `people/${group.pessoa}/`)}>{group.nome}</a></h3><ul>{group.itens.map((item) => <li><strong>{item.rotulo}:</strong> {item.text}</li>)}</ul></div>)}
-    </details>}
-  </section>
+          {proposal.pergunta && <p class="proposal-question"><strong>Pergunta para você:</strong> {proposal.pergunta}</p>}
+          <form class="proposal-decision" data-decision={proposal.id}>
+            <label class="field">Comentário (opcional)<textarea name="comentario" rows="2" maxlength="2000" placeholder="Ex.: conferi a imagem; ou por que não é a mesma pessoa"></textarea></label>
+            <div class="proposal-buttons">
+              <button type="submit" name="acao" value="aprovar" class="approve" disabled>Aprovar</button>
+              <button type="submit" name="acao" value="recusar" disabled>Recusar</button>
+            </div>
+            <p class="field-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+      ))}
+    </section>
+  </div>
 
-  <section class="panel" aria-labelledby="decided-title">
-    <h2 id="decided-title">Decisões anteriores</h2>
-    {!decided.length && <p class="muted">Nenhuma decisão registrada ainda.</p>}
-    <ul class="decided">{decided.map((proposal) => <li><span class:list={['badge', proposal.estado === 'aprovada' ? 'documentado' : 'hipotese']}>{proposal.estado === 'aprovada' ? 'Aprovada' : 'Recusada'}</span> {proposal.titulo} <span class="muted">— {when(proposal.decisao?.data)}{proposal.decisao?.revisao && `, revisão ${proposal.decisao.revisao}`}</span>{proposal.decisao?.comentario && <p class="muted decided-note">“{proposal.decisao.comentario}”</p>}</li>)}</ul>
-    {decided.some((p) => p.estado === 'aprovada') && <p class="muted">Aprovou algo por engano? Peça ao agente para desfazer a revisão indicada.</p>}
-  </section>
+  {invalid.length > 0 && <section class="panel" aria-labelledby="invalid-title"><h2 id="invalid-title">Propostas com problema</h2><ul class="register">{invalid.map((p) => <li class="decided-row"><span class="decided-title">{p.titulo}</span><span class="decided-note">{p.resumo}</span></li>)}</ul></section>}
+
+  <div class="approvals-records">
+    <section class="panel" aria-labelledby="open-title">
+      <h2 id="open-title">Hipóteses ainda sem proposta</h2>
+      <p class="records-lead">Estes dados ainda não têm documento nem relato que os confirme. Se você tiver um documento, envie em <a href={treeUrl(tree.slug, 'inbox/')}>Enviar documentos</a>. Se souber algo pela família, conte ao agente, por exemplo: “Minha avó nasceu em Barra, na Bahia; eu lembro porque…”. Ele registra o relato e prepara a proposta.</p>
+      {!open.length && <p>Nenhuma hipótese em aberto.</p>}
+      {open.length > 0 && <details class="open-hypotheses">
+        <summary>{openCount} {openCount === 1 ? 'hipótese' : 'hipóteses'} em {open.length} {open.length === 1 ? 'pessoa' : 'pessoas'}</summary>
+        <div class="register open-register">{open.map((group) => <div class="open-group"><h3><a href={treeUrl(tree.slug, `people/${group.pessoa}/`)}>{group.nome}</a></h3><ul>{group.itens.map((item) => <li><strong>{label(item.rotulo)}:</strong> {item.text}</li>)}</ul></div>)}</div>
+      </details>}
+    </section>
+
+    <section class="panel" aria-labelledby="decided-title">
+      <h2 id="decided-title">Decisões anteriores</h2>
+      {!decided.length && <p class="records-lead">Nenhuma decisão registrada ainda.</p>}
+      {decided.length > 0 && <ul class="register decided">{decided.map((proposal) => <li class="decided-row">
+        <span class:list={['badge', proposal.estado === 'aprovada' ? 'documentado' : 'hipotese']}>{proposal.estado === 'aprovada' ? 'Aprovada' : 'Recusada'}</span>
+        <span class="decided-title">{proposal.titulo}</span>
+        <span class="decided-when">{when(proposal.decisao?.data)}{proposal.decisao?.revisao && <> (revisão <code>{proposal.decisao.revisao}</code>)</>}</span>
+        {proposal.decisao?.comentario && <span class="decided-note">“{proposal.decisao.comentario}”</span>}
+      </li>)}</ul>}
+      {decided.some((p) => p.estado === 'aprovada') && <p class="records-lead">Aprovou algo por engano? Peça ao agente para desfazer a revisão indicada.</p>}
+    </section>
+  </div>
 </Base>
 <script>import '../../../scripts/approvals.js';</script>
 <style>
-  .approvals { display: grid; gap: var(--space-lg); margin-bottom: var(--space-xl); }
-  .proposal { border: 1px solid var(--color-edge); border-radius: var(--radius-card); background: var(--color-surface); padding: var(--space-md) var(--space-lg); display: grid; gap: var(--space-sm); }
-  .proposal header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-md); align-items: baseline; }
-  .proposal h3 { margin: 0; }
-  .proposal h4 { margin: 0 0 var(--space-2xs); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted); }
-  .proposal-people { margin: 0; display: flex; gap: var(--space-sm); flex-wrap: wrap; font-size: var(--text-sm); }
-  .proposal-changes { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
-  .proposal-changes th, .proposal-changes td { text-align: left; vertical-align: top; padding: var(--space-2xs) var(--space-xs); border-top: 1px solid var(--color-rule); }
-  .proposal-changes thead th { border-top: 0; color: var(--color-muted); font-weight: 600; }
-  .proposal-changes tbody th { font-weight: 600; width: 22%; }
-  .proposal-evidence ul, .proposal-arguments ul { margin: 0; padding-left: var(--space-md); }
-  .proposal-evidence blockquote { margin: var(--space-2xs) 0 0; padding-left: var(--space-sm); border-left: 2px solid var(--color-brass); font-style: italic; }
-  .proposal-arguments { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-md); }
-  .proposal-question { margin: 0; padding: var(--space-xs) var(--space-sm); background: var(--color-or-wash); border-radius: var(--radius-control); }
-  .proposal-decision { display: grid; gap: var(--space-xs); border-top: 1px solid var(--color-rule); padding-top: var(--space-sm); }
-  .proposal-decision textarea { font: inherit; width: 100%; padding: var(--space-xs); border: 1px solid var(--color-edge); border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink); }
+  /* The desk: the queue of decisions beside the ledger entries, then the records below. */
+  .approvals-desk { display: grid; gap: var(--space-xl) var(--gap-columns); margin-bottom: var(--space-2xl); }
+  .approvals-desk.has-queue { grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); align-items: start; }
+  .approvals-unavailable { padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-hyp-edge); border-radius: var(--radius-control); background: var(--color-hyp-bg); color: var(--color-gules); }
+
+  .queue { position: sticky; top: var(--space-lg); border-top: var(--fillet); padding-top: var(--space-sm); }
+  .queue-title { font-size: var(--text-md); font-weight: 600; margin: 0 0 var(--space-xs); }
+  .queue ol { margin: 0; padding-left: var(--space-lg); display: grid; gap: var(--space-2xs); font-variant-numeric: tabular-nums; }
+  .queue li::marker { color: var(--color-muted); }
+  .queue li { padding: var(--space-2xs) 0; line-height: 1.35; text-wrap: pretty; }
+  .queue a { text-decoration-color: var(--color-edge); }
+  .queue a:hover { color: var(--color-gules); }
+  .queue a:active { color: var(--color-accent-deep); }
+
+  .approvals { display: grid; gap: var(--space-2xl); min-width: 0; }
+  .approvals > h2 { margin: 0 0 calc(var(--space-lg) * -1); text-wrap: balance; }
+  .approvals-empty { margin: 0; max-width: 62ch; color: var(--color-muted); }
+
+  /* One entry of the register: opened by the brass fillet, no box. */
+  .proposal { display: grid; gap: var(--space-md); border-top: var(--fillet); padding-top: var(--space-md); scroll-margin-top: var(--space-lg); transition: opacity var(--dur-short) var(--ease-out); }
+  .proposal-head { display: grid; gap: var(--space-2xs); }
+  .proposal-count { margin: 0; font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .proposal h3 { margin: 0; font-size: var(--text-xl); font-weight: 500; line-height: 1.25; max-width: 40ch; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+  .proposal-people { list-style: none; margin: var(--space-2xs) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); font-size: var(--text-sm); }
+  .proposal-people a { text-decoration-color: var(--color-edge); }
+  .proposal-summary { margin: 0; max-width: 68ch; font-size: var(--text-lead); line-height: 1.55; text-wrap: pretty; }
+
+  /* The ledger: what the tree says today, and what it becomes. */
+  .ledger-scroll { min-width: 0; }
+  .ledger { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .ledger th, .ledger td { text-align: left; vertical-align: top; padding: var(--space-sm) var(--space-md); border-bottom: 1px solid var(--color-rule); }
+  .ledger thead th { font-size: var(--text-xs); font-weight: 400; color: var(--color-muted); padding-block: var(--space-2xs); border-bottom: 1px solid var(--color-edge); }
+  .ledger tbody th, .ledger thead th:first-child { padding-left: 0; }
+  .ledger tbody th { font-weight: 600; width: 18%; }
+  .ledger td { width: 41%; color: var(--color-muted); }
+  .ledger td.after, .ledger th.after { background: var(--color-surface); border-left: 1px solid var(--color-rule); }
+  .ledger td.after { color: var(--color-ink); }
+  .ledger td.after .ledger-value { font-weight: 600; }
+  .ledger-value { display: inline; margin-right: var(--space-2xs); }
+  .ledger .badge { margin: 0 0 0 var(--space-3xs); }
+  .ledger-note { display: block; margin-top: var(--space-2xs); font-size: var(--text-xs); line-height: 1.45; color: var(--color-muted); text-wrap: pretty; }
+  .proposal-extra { margin: calc(var(--space-xs) * -1) 0 0; font-size: var(--text-xs); color: var(--color-muted); }
+
+  /* The grounds: the documents on the left, the reasoning on the right. */
+  .proposal-grounds { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-lg) var(--gap-columns); padding-top: var(--space-xs); }
+  .proposal h4 { margin: 0 0 var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
+  .proposal-evidence ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+  .proposal-evidence li { display: grid; gap: var(--space-3xs); }
+  .proposal-evidence a { text-decoration-color: var(--color-edge); }
+  .evidence-locator { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .proposal-evidence blockquote { margin: var(--space-2xs) 0 0; padding: var(--space-xs) var(--space-sm); background: var(--color-paper-2); border-radius: var(--radius-control); font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink); }
+  .proposal-arguments { display: grid; gap: var(--space-md); align-content: start; }
+  .proposal-arguments ul { margin: 0; padding-left: var(--space-md); display: grid; gap: var(--space-2xs); font-size: var(--text-sm); }
+  .proposal-question { margin: 0; padding: var(--space-sm) var(--space-md); background: var(--color-or-wash); border: 1px solid var(--color-rel-edge); border-radius: var(--radius-control); max-width: 72ch; }
+  .proposal-question strong { font-weight: 600; }
+
+  /* The decision strip closes the entry. */
+  .proposal-decision { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-xs) var(--space-md); padding: var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-card); }
+  .proposal-decision .field { font-size: var(--text-sm); font-weight: 600; }
+  .proposal-decision textarea { font: inherit; font-weight: 400; width: 100%; min-height: 44px; padding: var(--space-xs); border: 1px solid var(--color-edge); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); resize: vertical; transition: border-color var(--dur-micro) var(--ease-out); }
+  .proposal-decision textarea:hover { border-color: var(--color-accent); }
+  .proposal-decision textarea:focus-visible { border-color: var(--color-accent); outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  .proposal-decision textarea::placeholder { color: var(--color-muted); }
   .proposal-buttons { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
-  .proposal-buttons .approve:not(:disabled) { background: var(--color-accent); color: var(--color-paper); border-color: var(--color-accent); }
-  .proposal-buttons .approve:not(:disabled):hover { background: var(--color-accent-hover); }
-  .proposal[data-state=done] { opacity: .7; }
+  .proposal-buttons .approve:not(:disabled) { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+  .proposal-buttons .approve:not(:disabled):hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
+  .proposal-buttons .approve:not(:disabled):active { background: var(--color-accent-deep); }
+  .proposal-decision .field-status { grid-column: 1 / -1; margin: 0; }
+  .proposal-decision .field-status:empty { display: none; }
+  .proposal[data-state=done] { opacity: .6; }
   .proposal [data-tone=erro] { color: var(--color-error); }
-  .approvals-unavailable { padding: var(--space-xs) var(--space-sm); border-left: 3px solid var(--color-gules); background: var(--color-hyp-bg); }
-  .open-group h3 { font-size: var(--text-md); margin: var(--space-sm) 0 var(--space-2xs); }
-  .open-group ul, .decided { margin: 0; padding-left: var(--space-md); }
-  .decided { list-style: none; padding: 0; display: grid; gap: var(--space-xs); }
-  .decided-note { margin: var(--space-3xs) 0 0; }
-  @media (max-width: 640px) {
-    .proposal { padding: var(--space-sm); }
-    .proposal-changes tbody th { width: auto; }
-    .proposal-changes, .proposal-changes tbody, .proposal-changes tr, .proposal-changes th, .proposal-changes td { display: block; }
-    .proposal-changes thead { display: none; }
-    .proposal-changes td::before { display: block; font-size: var(--text-xs); color: var(--color-muted); }
-    .proposal-changes td:nth-of-type(1)::before { content: 'Hoje'; }
-    .proposal-changes td:nth-of-type(2)::before { content: 'Passa a ser'; }
+
+  /* The records below the desk. */
+  .approvals-records { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap-columns); align-items: start; }
+  .records-lead { max-width: 62ch; color: var(--color-muted); }
+  .open-hypotheses summary { cursor: pointer; padding-block: var(--space-xs); min-height: 44px; font-weight: 600; color: var(--color-accent); transition: color var(--dur-micro) var(--ease-out); }
+  .open-hypotheses summary:active { color: var(--color-accent-deep); }
+  .open-hypotheses summary:hover { color: var(--color-gules); }
+  .open-register { margin-top: var(--space-sm); }
+  .open-group { padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-rule); }
+  .open-group h3 { font-size: var(--text-md); font-weight: 600; margin: 0 0 var(--space-2xs); }
+  .open-group ul { margin: 0; padding-left: var(--space-md); font-size: var(--text-sm); }
+  .open-group strong { font-weight: 600; }
+  .decided-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2xs) var(--space-sm); align-items: baseline; padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-rule); }
+  .decided-row .badge { margin: 0; }
+  .decided-title { font-weight: 600; }
+  .decided-when, .decided-note { grid-column: 2; font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .decided-row:not(:has(.badge)) .decided-title, .decided-row:not(:has(.badge)) .decided-note { grid-column: 1 / -1; }
+
+  @media (max-width: 75rem) {
+    .approvals-desk.has-queue { grid-template-columns: minmax(0, 1fr); }
+    .queue { position: static; }
+    .approvals-records { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 60rem) {
+    .proposal-grounds { grid-template-columns: minmax(0, 1fr); }
+    .proposal-decision { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 40rem) {
+    .ledger tbody th { width: auto; padding: var(--space-sm) 0 var(--space-2xs); border-bottom: 0; }
+    .ledger, .ledger tbody, .ledger tr, .ledger th, .ledger td { display: block; width: auto; }
+    .ledger thead { display: none; }
+    .ledger tr { border-bottom: 1px solid var(--color-rule); padding-bottom: var(--space-xs); }
+    .ledger td { border: 0; padding: var(--space-2xs) var(--space-sm); }
+    .ledger td.after { border: 1px solid var(--color-rule); border-radius: var(--radius-control); }
+    .ledger td::before { content: attr(data-label); display: block; font-size: var(--text-xs); font-weight: 400; color: var(--color-muted); }
+    .proposal-decision { padding: var(--space-sm); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .proposal, .proposal-decision textarea, .open-hypotheses summary { transition: none; }
   }
 </style>
