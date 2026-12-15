@@ -4,7 +4,7 @@ import { createServer, request as httpRequest } from 'node:http';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, symlinkSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { uploadMiddleware, safeSegments } from '../plugins/inbox-upload.js';
+import { uploadMiddleware, safeSegments, localRequest, bridgeAddress } from '../plugins/inbox-upload.js';
 import { hidden, formatBytes } from '../src/scripts/inbox.js';
 
 async function withServer(run) {
@@ -96,4 +96,14 @@ test('auxiliares da página: caminhos, ocultos e tamanhos', () => {
   assert.equal(formatBytes(512), '512 B');
   assert.equal(formatBytes(1536), '1,5 KB');
   assert.equal(formatBytes(5 * 1024 ** 3), '5 GB');
+});
+
+test('no contêiner, pedidos do computador chegam pela ponte do Docker; fora dele, só loopback', () => {
+  const request = (remoteAddress, host = '127.0.0.1:4321') => ({ socket: { remoteAddress }, headers: { host } });
+  assert.ok(localRequest(request('127.0.0.1'), false));
+  assert.ok(!localRequest(request('172.17.0.1'), false));
+  for (const address of ['172.17.0.1', '::ffff:192.168.65.1', '10.0.2.2']) assert.ok(localRequest(request(address), true), address);
+  for (const address of ['8.8.8.8', '172.32.0.1', '::ffff:1.2.3.4', 'fe80::1', undefined]) assert.ok(!localRequest(request(address), true), String(address));
+  assert.ok(!localRequest(request('172.17.0.1', 'evil.example:4321'), true));
+  assert.ok(!bridgeAddress('192.168.1'));
 });

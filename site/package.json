@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
+    "dev:container": "astro dev --host 0.0.0.0 --port 4321",
     "build": "astro build",
     "preview": "node scripts/preview.mjs",
     "test": "node --test tests/*.test.js",

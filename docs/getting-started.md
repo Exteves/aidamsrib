@@ -31,6 +31,8 @@ O agente simula a instalação, mostra o que falta e instala as ferramentas de P
 
 **A única coisa que só você pode fazer é digitar a senha do `sudo`**, quando o sistema pedir, diretamente no terminal. O agente nunca pede essa senha na conversa, e o harness não a guarda. Se o agente não tiver um terminal interativo, ele indica o comando para você rodar e depois confere o resultado.
 
+> **Prefere Docker?** Com o Docker Desktop (ou o Docker Engine com o Compose) instalado, peça "Prepare o ambiente com Docker." Nada é instalado no sistema e não há senha do `sudo`. O agente sobe um contêiner com todas as ferramentas e o site em `http://127.0.0.1:4321/`. As árvores continuam na pasta do projeto, no seu computador. Detalhes em [Preparar o ambiente com Docker](commands.md#preparar-o-ambiente-com-docker).
+
 No fim, o agente mostra os **próximos passos**, conforme o estado do repositório. Para revê-los depois, pergunte "Quais são os próximos passos?".
 
 ## 3. Privacidade
