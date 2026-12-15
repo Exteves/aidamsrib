@@ -1,0 +1,28 @@
+# Setup with Docker: `docker compose up` opens the site at http://127.0.0.1:4321/.
+# The repository is mounted as is, so trees/ and inbox/ stay on this computer only.
+services:
+  aidams:
+    build:
+      context: ./docker
+      args:
+        # Set both to the output of `id -u` and `id -g` when they are not 1000.
+        AIDAMS_UID: "${AIDAMS_UID:-1000}"
+        AIDAMS_GID: "${AIDAMS_GID:-1000}"
+    image: aidams-rib:local
+    volumes:
+      - .:/workspace
+      - site-modules:/workspace/site/node_modules
+      # Astro's dev lock and generated types stay apart from a site started on the host.
+      - site-astro:/workspace/site/.astro
+      - python-env:/workspace/.venv
+      - cache:/home/node/.cache
+    # Only this computer reaches the site: the uploads and approvals pages write to the trees.
+    ports:
+      - "127.0.0.1:4321:4321"
+    init: true
+
+volumes:
+  site-modules:
+  site-astro:
+  python-env:
+  cache:

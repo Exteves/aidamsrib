@@ -36,6 +36,25 @@ Pode repetir a preparação; se as ferramentas e idiomas estiverem disponíveis,
 
 O comando requer Python 3 e, para o atalho acima, Node.js/npm disponíveis. Também pode ser executado diretamente com `python3 scripts/preparar_ambiente.py`. As dependências do site compartilhado são gerenciadas em `site/package.json`; este comando prepara as ferramentas documentais compartilhadas.
 
+## Preparar o ambiente com Docker
+
+Alternativa ao `npm run setup` para quem prefere não instalar as ferramentas no sistema. Só é preciso o Docker com o Compose; não pede `sudo`. A imagem traz o Node.js, o Python, o Poppler, o Tesseract com os idiomas `por` e `osd` e o OCRmyPDF. Na raiz do repositório:
+
+```sh
+docker compose up --build   # constrói a imagem e abre o site em http://127.0.0.1:4321/
+docker compose exec aidams npm run setup:check
+docker compose exec aidams npm run documentos -- --arvore trees/<id> importar
+docker compose run --rm aidams npm test   # um comando avulso, com o site parado
+docker compose down
+```
+
+- **Os dados não entram na imagem.** O repositório é montado em `/workspace`, então `trees/` e `inbox/` continuam só nesta pasta do seu computador. A imagem é construída só a partir de `docker/`, sem copiar o repositório.
+- **Dependências ficam em volumes.** Na primeira execução, o contêiner instala as dependências do site e o Python dos relatórios em volumes do Docker, sem mexer no `site/node_modules/` nem na `.venv/` do seu computador. Depois de mudanças no `site/package-lock.json`, ele reinstala sozinho. `docker compose down -v` apaga esses volumes.
+- **O site só abre neste computador.** A porta fica presa a `127.0.0.1`. As páginas **Enviar documentos** e **Aprovar hipóteses** reconhecem o contêiner (`AIDAMS_CONTAINER=1`) e aceitam só pedidos que cheguem pela ponte do Docker com o endereço `127.0.0.1` ou `localhost`. Pare o site local (`npm run site:dev`) antes, porque os dois usam a porta 4321.
+- **Arquivos com o seu usuário.** O usuário do contêiner usa o UID e o GID 1000. Se `id -u` ou `id -g` der outro número, construa com `AIDAMS_UID=$(id -u) AIDAMS_GID=$(id -g) docker compose build`, para que os arquivos gravados em `trees/` continuem sendo seus.
+- **Áudio.** A transcrição continua opcional: `docker compose exec aidams npm run setup:audio`. O modelo fica no volume de cache.
+- **Commits.** O hook de privacidade roda `python3` no computador que faz o commit. Com Git e Python no seu sistema, faça os commits fora do contêiner, como de costume.
+
 ## Trabalhar com genealogias
 
 Importe a pasta de entrada e processe PDFs com simulação por padrão:

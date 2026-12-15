@@ -53,7 +53,7 @@ Você decide e valida; o agente faz o trabalho e explica cada passo; o harness g
 1. **Tenha um agente de código com acesso ao terminal**, usando um modelo capaz, em Ubuntu/Debian ou no WSL (Python 3.10+, Node.js 22.23+ e Git).
 2. **Crie suas contas nos portais de pesquisa** (veja [Contas necessárias](#contas-necessárias)). A do FamilySearch é obrigatória para começar.
 3. **Clone o repositório e abra o agente na pasta.** O Claude Code lê o [CLAUDE.md](CLAUDE.md), que importa o AGENTS.md e expõe as skills; o Codex lê o AGENTS.md diretamente.
-4. **Peça:** "Prepare o ambiente deste repositório." A única coisa que você digita é a senha do `sudo`, no terminal, quando o sistema pedir.
+4. **Peça:** "Prepare o ambiente deste repositório." A única coisa que você digita é a senha do `sudo`, no terminal, quando o sistema pedir. Prefere não instalar nada no sistema? Peça "Prepare o ambiente com Docker": com o Docker instalado, o agente usa o [setup com Docker](docs/commands.md#preparar-o-ambiente-com-docker), sem `sudo`, e os seus dados continuam só na pasta do projeto.
 5. **Opcional:** coloque em [`inbox/`](inbox/LEIA-ME.md) todos os arquivos que você tem sobre a família, do jeito que estiverem, ou peça "Quero enviar meus documentos" para arrastá-los numa página do site.
 6. **Peça:** "Quero criar a árvore genealógica da minha família."
 

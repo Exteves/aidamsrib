@@ -57,9 +57,19 @@ function sameFile(path, expected) {
   return hash.digest('hex') === expected;
 }
 
-export function localRequest(req) {
+// In the Docker setup (AIDAMS_CONTAINER=1) the host's requests arrive from the bridge gateway, a
+// private address; compose publishes the port on the host's loopback only, so nothing else reaches it.
+export function bridgeAddress(address) {
+  const ipv4 = String(address ?? '').replace(/^::ffff:/, '');
+  const parts = ipv4.split('.').map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return false;
+  return parts[0] === 10 || (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) || (parts[0] === 192 && parts[1] === 168);
+}
+
+export function localRequest(req, container = process.env.AIDAMS_CONTAINER === '1') {
   const host = (req.headers.host ?? '').replace(/:\d+$/, '');
-  return LOOPBACK.has(req.socket?.remoteAddress) && LOCAL_HOSTS.has(host);
+  const address = req.socket?.remoteAddress;
+  return (LOOPBACK.has(address) || (container && bridgeAddress(address))) && LOCAL_HOSTS.has(host);
 }
 
 export function uploadMiddleware(roots) {
