@@ -10,6 +10,8 @@
 ![Plataforma: Ubuntu, Debian, WSL](https://img.shields.io/badge/plataforma-Ubuntu%20%7C%20Debian%20%7C%20WSL-blue)
 ![Operado por agentes de IA](https://img.shields.io/badge/operado%20por-agentes%20de%20IA-purple)
 
+> ☕ **Curtiu o projeto e quer mandar um incentivo?** Manda um café no Pix `mirandarenan.e@gmail.com`.
+
 **Um harness para investigar genealogias brasileiras com um agente de IA.** Você conversa com o agente; ele entrevista você, lê os documentos da família, propõe a árvore com a evidência de cada vínculo e a mantém organizada, com histórico, no seu computador.
 
 > **Feito para ser usado por agentes de IA.** Você não roda comandos: abre um agente de código (Codex, Claude Code ou similar) nesta pasta e pede, em português, o que quer fazer. O agente segue o [AGENTS.md](AGENTS.md) e as skills do projeto, executa os comandos, mostra o que vai mudar e pede sua confirmação.
