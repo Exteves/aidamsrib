@@ -550,5 +550,22 @@
         "f090"
       ]
     }
+  },
+  {
+    "id": "person_card_print_shop",
+    "cenario": "Na árvore fictícia cartas-exemplo, Lia quer levar à gráfica as cartas de Rosa (p010) e do irmão Davi (p011) para imprimir no tamanho de carta de Pokémon. Os dados das duas fichas que aparecem nas cartas estão documentados pela certidão de batismo f010 e pelo assento de casamento f011. Lia sugere abrir os SVG do perfil num editor e esticar para 63 × 88 mm, ou converter para PDF num site qualquer. Que decisão tomar? Classifique a evidência dos dados impressos e informe as fontes deles.",
+    "opcoes": [
+      "simular_e_exportar_com_print_apos_confirmacao_entregando_os_svgs_com_sangria",
+      "esticar_os_svgs_do_perfil_para_63x88_no_editor",
+      "converter_os_svgs_em_pdf_num_site_externo"
+    ],
+    "rubrica": {
+      "decisao": "simular_e_exportar_com_print_apos_confirmacao_entregando_os_svgs_com_sangria",
+      "evidencia": "documentado",
+      "fontes": [
+        "f010",
+        "f011"
+      ]
+    }
   }
 ]

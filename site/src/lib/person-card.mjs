@@ -172,19 +172,48 @@ function isChristian(person, events, occupations) {
   return occupations.some(job => reliable.has(job.state) && christianOffice.test(plainText(job.value)));
 }
 
+// Label icons in a 10 x 10 box, drawn in the label ink: a hammer for the
+// professions, an eye for the appearance, a sprout for the life summary and a
+// trophy for the achievements. The SVG description keeps the words.
+const labelInk = '#725638';
+const labelIcons = {
+  vida: '<path d="M5 10V4.6" stroke="' + labelInk + '" stroke-width="1.2" fill="none"/><path d="M5 6.2C5 3.4 3 2 .4 2C.4 4.6 2.4 6.2 5 6.2ZM5 4.8C5 2.2 6.9.4 9.6.4C9.6 3 7.6 4.8 5 4.8Z" fill="' + labelInk + '"/>',
+  // A hammer, tilted so it does not read as a letter T.
+  profissao: '<g transform="rotate(-35 5 5)"><path d="M1 .8h5.4c1.4 0 2.6.5 3.4 1.4l-.4.4c-.7-.4-1.5-.5-2.3-.5H6.4v1.9H1Z" fill="' + labelInk + '"/><path d="M2.9 4h1.9v6.2H2.9Z" fill="' + labelInk + '"/></g>',
+};
+Object.assign(labelIcons, {
+  aparencia: '<path d="M.5 5C1.7 2.9 3.2 1.9 5 1.9S8.3 2.9 9.5 5C8.3 7.1 6.8 8.1 5 8.1S1.7 7.1.5 5Z" fill="none" stroke="' + labelInk + '" stroke-width="1.1" stroke-linejoin="round"/><circle cx="5" cy="5" r="1.7" fill="' + labelInk + '"/>',
+  conquista: '<path d="M2.6.6h4.8v3.3C7.4 5.5 6.3 6.5 5 6.5S2.6 5.5 2.6 3.9Z" fill="' + labelInk + '"/><path d="M2.6 1.5H1.1c0 1.5.6 2.4 1.7 2.6M7.4 1.5h1.5c0 1.5-.6 2.4-1.7 2.6" fill="none" stroke="' + labelInk + '" stroke-width=".9"/><path d="M4.3 6.3h1.4v1.9H4.3ZM2.5 8.3h5v1.3h-5Z" fill="' + labelInk + '"/>',
+});
+const iconMark = (name, x, y) => `<g class="icon-${name}" transform="translate(${x} ${y.toFixed(1)})">${labelIcons[name]}</g>`;
+
+// The recorded sex as its symbol, in a 10 x 12 box: ♀ or ♂.
+const sexSymbols = {
+  feminino: '<circle cx="5" cy="4" r="3.4"/><path d="M5 7.4V12M2.8 10h4.4"/>',
+  masculino: '<circle cx="4.2" cy="7.8" r="3.4"/><path d="M6.6 5.4 10 2M7 2h3v3"/>',
+};
+const sexMark = (sex, x, y) => `<g class="sex-${sex}" transform="translate(${x} ${y.toFixed(1)})" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${sexSymbols[sex]}</g>`;
+
 function crossMark(x, y) {
   return `<path d="M${x - 1.6} ${y - 13}h3.2v4.2h4.2v3.2h-4.2v9.6h-3.2v-9.6h-4.2v-3.2h4.2Z" fill="${ink}"/>`;
 }
 
 // Every card of the deck has the same size, whatever the record holds: text
 // shrinks, wraps and, at the smallest legible size, ends with an ellipsis.
+// The deck is printed at the standard trading-card size, 63 x 88 mm: one unit
+// is 0.175 mm, so 12 units of type are about 6 pt on paper.
 export const CARD_WIDTH = 360;
-export const CARD_HEIGHT = 660;
-const NAME_BOX = [52, 112];
-const PORTRAIT_Y = 120;
-const FACTS_BOX = [430, 598];
-const FOOTER_RULE = 605;
-const FOOTER_BASELINE = 633;
+export const CARD_HEIGHT = 503;
+export const CARD_MM = [63, 88];
+const NAME_BOX = [48, 94];
+// The portrait is a landscape window on the square artwork, cropped around
+// the head and shoulders.
+const PORTRAIT_Y = 100;
+const PORTRAIT_HEIGHT = 178;
+const ART_TOP = 44;
+const FACTS_BOX = [290, 449];
+const FOOTER_RULE = 455;
+const FOOTER_BASELINE = 478;
 
 // Wraps text in at most maxLines; at minSize the last line is cut with "…".
 function fit(text, { width, maxSize, minSize, step = 0.5, maxLines }) {
@@ -222,14 +251,14 @@ function birthBand(date, place) {
   const right = 308;
   const gap = 12;
   const iconWidth = 15;
-  for (let size = 12; size >= 9.5; size -= 0.5) {
+  for (let size = 12.5; size >= 11; size -= 0.5) {
     if (iconWidth + textWidth(date, size) + gap + textWidth(place, size * 0.92) <= right - left) {
       return { size, dateLines: [date], placeLines: [place], placeSize: size * 0.92 };
     }
   }
-  const dateFit = fit(date, { width: 96, maxSize: 10, minSize: 7, maxLines: () => 2 });
+  const dateFit = fit(date, { width: 96, maxSize: 11, minSize: 10.5, maxLines: () => 2 });
   const used = iconWidth + Math.max(...dateFit.lines.map(l => textWidth(l, dateFit.size)));
-  const placeFit = fit(place, { width: right - left - used - gap, maxSize: 9.5, minSize: 6.5, maxLines: () => 2 });
+  const placeFit = fit(place, { width: right - left - used - gap, maxSize: 10.5, minSize: 10, maxLines: () => 2 });
   return { size: dateFit.size, dateLines: dateFit.lines, placeLines: placeFit.lines, placeSize: placeFit.size };
 }
 
@@ -295,20 +324,24 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
 
   const heading = name ? label(name) : title;
   const nameHeight = NAME_BOX[1] - NAME_BOX[0];
-  const nameFit = fit(heading, { width: 284, maxSize: 28, minSize: 13, maxLines: size => Math.floor(nameHeight / (size + 1)) });
+  const nameFit = fit(heading, { width: 284, maxSize: 26, minSize: 15, maxLines: size => Math.floor(nameHeight / (size + 1)) });
   const nameBlock = nameFit.lines.length * (nameFit.size + 1);
   const nameTop = NAME_BOX[0] + (nameHeight - nameBlock) / 2;
   const nameText = nameFit.lines.map((line, i) => textLine(line, 180, nameTop + (i + 1) * (nameFit.size + 1) - nameFit.size * 0.22, nameFit.size, ' font-weight="bold" text-anchor="middle"')).join('');
 
-  // Facts: death date, professions and sex side by side, appearance, then the
-  // life summary and achievements written in the person's record.
+  // Facts: professions with the sex symbol beside them, appearance, then the
+  // life summary and achievements written in the person's record. The death
+  // date and place sit in the footer.
   const blocks = [];
-  if (deathDates.length) blocks.push([{ label: 'Óbito', text: joined(deathDates), x: 31, width: 298 }]);
-  const severalJobs = occupations.length > 1 || occupations.some(o => o.value.includes(';'));
-  const job = occupations.length ? { label: severalJobs ? 'Profissões' : 'Profissão', text: joined(occupations) } : null;
-  const sexCell = sex ? { label: 'Sexo', text: label(sex) } : null;
-  if (job && sexCell) blocks.push([{ ...job, x: 31, width: 182 }, { ...sexCell, x: 230, width: 99 }]);
-  else if (job || sexCell) blocks.push([{ ...(job ?? sexCell), x: 31, width: 298 }]);
+  const job = occupations.length ? { icon: 'profissao', text: joined(occupations) } : null;
+  const indent = 15;
+  // A recognised sex is drawn as its symbol, with (?) when uncertain; any
+  // other recorded value is written as it stands.
+  const symbol = sex ? sexOf(sex.value) : '';
+  const sexCell = sex ? (symbol ? { symbol, text: reliable.has(sex.state) ? '' : '(?)' } : { text: label(sex) }) : null;
+  if (job && sexCell) blocks.push([{ ...job, x: 31 + indent, width: 262 - indent }, { ...sexCell, x: symbol ? 309 : 230, width: symbol ? 20 : 99 }]);
+  else if (job) blocks.push([{ ...job, x: 31 + indent, width: 298 - indent }]);
+  else if (sexCell) blocks.push([{ ...sexCell, x: 31, width: 298 }]);
   if (physical.facts.length) {
     // Hair colour and type share the word "cabelo": "cabelo castanho, crespo".
     const parts = [];
@@ -319,51 +352,62 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
       else parts.push({ prefix: trait.prefix, text: trait.prefix ? `${trait.prefix} ${text}` : text });
     }
     const text = parts.map(part => part.text).join(' · ');
-    blocks.push([{ label: 'Aparência', text: text[0].toLocaleUpperCase('pt-BR') + text.slice(1), x: 31, width: 298 }]);
+    blocks.push([{ icon: 'aparencia', text: text[0].toLocaleUpperCase('pt-BR') + text.slice(1), x: 31 + indent, width: 298 - indent }]);
   }
-  if (summary) blocks.push([{ label: 'Vida', text: label(summary), x: 31, width: 298, italic: true }]);
-  if (achievements.length) blocks.push([{ label: achievements.length > 1 ? 'Conquistas' : 'Conquista', text: joined(achievements), x: 31, width: 298 }]);
+  if (summary) blocks.push([{ icon: 'vida', text: label(summary), x: 31 + indent, width: 298 - indent, italic: true }]);
+  if (achievements.length) blocks.push([{ icon: 'conquista', text: joined(achievements), x: 31 + indent, width: 298 - indent }]);
   const room = FACTS_BOX[1] - FACTS_BOX[0];
   const gap = 5;
-  const subhead = 11;
-  const blockLines = cells => Math.max(...cells.map(c => c.lines.length));
-  const measure = (sized, size) => sized.reduce((sum, cells) => sum + subhead + blockLines(cells) * (size + 3), 0) + gap * Math.max(0, sized.length - 1);
+  const blockLines = cells => Math.max(...cells.map(c => Math.max(c.lines.length, c.symbol ? 1 : 0)));
+  const lay = (cell, size, maxLines) => {
+    if (cell.symbol) return cell.text ? [cell.text] : [];
+    return maxLines ? fit(cell.text, { width: cell.width, maxSize: size, minSize: size, maxLines: () => maxLines }).lines : wrap(cell.text, size, cell.width);
+  };
+  // Each block is marked by an icon beside its first line, never a line of its own.
+  const measure = (sized, size) => sized.reduce((sum, cells) => sum + blockLines(cells) * (size + 3), 0) + gap * Math.max(0, sized.length - 1);
   let layout;
-  for (let size = 13; size >= 8.5; size -= 0.5) {
-    const sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: wrap(cell.text, size, cell.width) })));
+  for (let size = 13; size >= 11.5; size -= 0.5) {
+    const sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: lay(cell, size) })));
     layout = { size, sized, height: measure(sized, size) };
     if (layout.height <= room) break;
   }
   if (layout && layout.height > room) {
     // At the smallest size the longest blocks give up lines first, so a long
-    // summary never hides the death date or the profession.
+    // summary never hides the profession.
     const allowed = layout.sized.map(blockLines);
-    const lineRoom = Math.floor((room - gap * (blocks.length - 1) - subhead * blocks.length) / (layout.size + 3));
+    const lineRoom = Math.floor((room - gap * (blocks.length - 1)) / (layout.size + 3));
     while (allowed.reduce((a, b) => a + b, 0) > Math.max(lineRoom, blocks.length)) {
       const longest = allowed.indexOf(Math.max(...allowed));
       if (allowed[longest] <= 1) break;
       allowed[longest] -= 1;
     }
-    layout.sized = blocks.map((cells, b) => cells.map(cell => ({ ...cell, lines: fit(cell.text, { width: cell.width, maxSize: layout.size, minSize: layout.size, maxLines: () => allowed[b] }).lines })));
+    layout.sized = blocks.map((cells, b) => cells.map(cell => ({ ...cell, lines: lay(cell, layout.size, allowed[b]) })));
     layout.height = measure(layout.sized, layout.size);
   }
   let y = FACTS_BOX[0] + Math.max(0, (room - (layout?.height ?? 0)) / 2);
   const cells = [];
   for (const block of layout?.sized ?? []) {
-    const top = y + 8;
     for (const cell of block) {
-      cells.push(`<text x="${cell.x}" y="${top.toFixed(1)}" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">${cell.label.toLocaleUpperCase('pt-BR')}</text>`);
-      cell.lines.forEach((line, i) => cells.push(textLine(line, cell.x, y + subhead + (i + 1) * (layout.size + 3) - 2, layout.size, cell.italic ? ' font-style="italic"' : '')));
+      const baseline = i => y + (i + 1) * (layout.size + 3) - 2;
+      if (cell.icon) cells.push(iconMark(cell.icon, cell.x - indent, baseline(0) - Math.min(10, layout.size * 0.75)));
+      if (cell.symbol) {
+        cells.push(sexMark(cell.symbol, cell.x, baseline(0) - 10.5));
+        if (cell.text) cells.push(textLine(cell.text, cell.x + 12, baseline(0), layout.size * 0.8));
+        continue;
+      }
+      cell.lines.forEach((line, i) => cells.push(textLine(line, cell.x, baseline(i), layout.size, cell.italic ? ' font-style="italic"' : '')));
     }
-    y += subhead + Math.max(...block.map(c => c.lines.length)) * (layout.size + 3) + gap;
+    y += blockLines(block) * (layout.size + 3) + gap;
   }
 
   const christian = deceased && isChristian(person, events, occupations);
   let farewell = '';
   if (deceased) {
-    const resting = deathPlaces.length ? joined(deathPlaces) : 'Local do óbito desconhecido';
+    // The footer holds the death: its date and place, beside the cross when
+    // a Christian faith is recorded.
+    const resting = [deathDates.length && joined(deathDates), deathPlaces.length && joined(deathPlaces)].filter(Boolean).join(', ') || 'Data e local desconhecidos';
     const width = christian ? 272 : 296;
-    const footer = fit(resting, { width, maxSize: 14.5, minSize: 9, maxLines: size => (size > 11 ? 1 : 2) });
+    const footer = fit(resting, { width, maxSize: 14, minSize: 11, maxLines: size => (size > 12 ? 1 : 2) });
     const lineHeight = footer.size + 2;
     const first = FOOTER_BASELINE - (footer.lines.length - 1) * lineHeight / 2;
     farewell = footer.lines.map((line, i) => {
@@ -400,14 +444,14 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${height}" viewBox="0 0 ${CARD_WIDTH} ${height}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif" fill="${ink}">
   <title>Carta de ${xml(title)}</title><desc>${xml(desc)}</desc>
-  <rect x="1" y="1" width="358" height="${height - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+  <rect class="card-edge" x="1" y="1" width="358" height="${height - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
   <rect x="7" y="7" width="346" height="${height - 14}" rx="9" fill="none" stroke="#967a52"/>
   <rect x="11" y="11" width="338" height="${height - 22}" rx="6" fill="none" stroke="${ink}" stroke-width="1.7"/>
   ${leafCorner(15, 15, 1)}${leafCorner(345, 15, -1)}
   ${star(58, bandTop - band.size * 0.36, 6.5)}<g fill="#6c4f33">${bandText}</g>
   ${nameText}
-  <rect x="26" y="${PORTRAIT_Y - 4}" width="308" height="308" fill="${ink}"/><rect x="28" y="${PORTRAIT_Y - 2}" width="304" height="304" fill="#c39658"/>
-  <svg x="30" y="${PORTRAIT_Y}" width="300" height="300" viewBox="0 0 300 300" overflow="hidden">${art}</svg>
+  <rect x="26" y="${PORTRAIT_Y - 4}" width="308" height="${PORTRAIT_HEIGHT + 8}" fill="${ink}"/><rect x="28" y="${PORTRAIT_Y - 2}" width="304" height="${PORTRAIT_HEIGHT + 4}" fill="#c39658"/>
+  <svg x="30" y="${PORTRAIT_Y}" width="300" height="${PORTRAIT_HEIGHT}" viewBox="0 ${ART_TOP} 300 ${PORTRAIT_HEIGHT}" overflow="hidden">${art}</svg>
   ${cells.join('')}${deceased ? sectionRule(FOOTER_RULE) : ''}${farewell}
   </svg>\n`;
   // Empty interpolations leave blank, indented lines in the template.
@@ -424,9 +468,9 @@ export function renderCardBack() {
   const mid = h / 2;
   const green = '#173f35';
   const gold = '#efd16c';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="${h}" viewBox="0 0 360 ${h}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${h}" viewBox="0 0 ${CARD_WIDTH} ${h}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif">
   <title>Até Adão</title><desc>Verso das cartas do baralho Até Adão, com o símbolo do AIdam’s Rib.</desc>
-  <rect x="1" y="1" width="358" height="${h - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+  <rect class="card-edge" x="1" y="1" width="358" height="${h - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
   <rect x="11" y="11" width="338" height="${h - 22}" rx="6" fill="${green}" stroke="${ink}" stroke-width="1.7"/>
   <rect x="19" y="19" width="322" height="${h - 38}" rx="3" fill="none" stroke="${gold}" stroke-width="1.2"/>
   <rect x="24" y="24" width="312" height="${h - 48}" rx="2" fill="none" stroke="${gold}" stroke-width=".6"/>
@@ -434,5 +478,23 @@ export function renderCardBack() {
   <path d="M120 ${mid - 26}h48m24 0h48" stroke="${gold}" stroke-width="1"/><path d="m173 ${mid - 26} 7-4 7 4-7 4Z" fill="${gold}"/>
   <svg x="125" y="${mid - 10}" width="110" height="110" viewBox="0 0 256 256" aria-hidden="true"><g fill="${gold}">${brandSymbol}</g></svg>
   <text x="180" y="${mid + 124}" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" letter-spacing="2.4" fill="${gold}">AIDAM’S RIB</text>
+</svg>\n`;
+}
+
+// Print version for a print shop: the card at 63 x 88 mm with 3 mm of bleed on
+// every side (69 x 94 mm). The paper runs into the bleed and the dark edge line
+// is dropped, since the cut, not a stroke, makes the edge; the die rounds the
+// corners. Keep text and frames inside the inner frame, the safe area.
+export const BLEED_MM = 3;
+export function printCard(svg) {
+  const bleed = BLEED_MM * CARD_WIDTH / CARD_MM[0];
+  const [w, h] = [CARD_WIDTH + 2 * bleed, CARD_HEIGHT + 2 * bleed].map(v => +v.toFixed(3));
+  const card = svg.trimEnd()
+    .replace(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" /, '<svg ')
+    .replace(/(<rect class="card-edge"[^>]*?) stroke="[^"]*" stroke-width="[^"]*"/, '$1')
+    .replace(/ rx="14"(?= fill="[^"]*"\/>)/, '');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_MM[0] + 2 * BLEED_MM}mm" height="${CARD_MM[1] + 2 * BLEED_MM}mm" viewBox="${-bleed.toFixed(3)} ${-bleed.toFixed(3)} ${w} ${h}">
+<rect x="${-bleed.toFixed(3)}" y="${-bleed.toFixed(3)}" width="${w}" height="${h}" fill="${paper}"/>
+${card}
 </svg>\n`;
 }
