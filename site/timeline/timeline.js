@@ -30,15 +30,18 @@
         return path && { traveler, path, length: path.getTotalLength() };
       }).filter(Boolean);
       if (!routes.length || reduced.matches) { layer.dataset.arrived = ''; return; }
+      // A person's later moves in the decade wait for the earlier ones (data-step).
+      const last = Math.max(...routes.map(({ traveler }) => Number(traveler.dataset.step || 0)));
       const begin = performance.now();
       const step = (now) => {
-        const k = Math.min(1, (now - begin) / TRAVEL_MS);
+        const elapsed = (now - begin) / TRAVEL_MS;
         for (const { traveler, path, length } of routes) {
+          const k = Math.min(1, Math.max(0, elapsed - Number(traveler.dataset.step || 0)));
           const point = path.getPointAtLength(length * ease(k));
           traveler.setAttribute('transform', `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`);
-          traveler.classList.toggle('is-moving', k < 1);
+          traveler.classList.toggle('is-moving', k > 0 && k < 1);
         }
-        if (k < 1) frame = requestAnimationFrame(step);
+        if (elapsed < last + 1) frame = requestAnimationFrame(step);
         else layer.dataset.arrived = '';
       };
       frame = requestAnimationFrame(step);
@@ -73,7 +76,7 @@
     let first = true;
 
     const stop = () => {
-      clearInterval(timer);
+      clearTimeout(timer);
       timer = null;
       play.setAttribute('aria-pressed', 'false');
       playLabel.textContent = 'Reproduzir';
@@ -82,11 +85,16 @@
       if (current === panels.length - 1) show(0, { scroll: true });
       play.setAttribute('aria-pressed', 'true');
       playLabel.textContent = 'Pausar';
-      timer = setInterval(() => {
-        if (current >= panels.length - 1) { stop(); return; }
-        show(current + 1, { scroll: true });
-        if (current === panels.length - 1) stop();
-      }, STEP_MS);
+      // Each decade holds long enough for its moves, births and deaths to play out.
+      const next = () => {
+        timer = setTimeout(() => {
+          if (current >= panels.length - 1) { stop(); return; }
+          show(current + 1, { scroll: true });
+          if (current === panels.length - 1) stop();
+          else next();
+        }, Number(layers[current]?.dataset.hold) || STEP_MS);
+      };
+      next();
     };
 
     play.addEventListener('click', () => (timer ? stop() : start()));
