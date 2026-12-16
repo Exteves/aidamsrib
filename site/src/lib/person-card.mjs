@@ -290,22 +290,47 @@ function physicalDescription(person) {
 
 // Pass the tree's people and relations to let a recorded parental role guide
 // the figure; the printed facts always come from the person's own record.
-export function renderPersonCard(person, { currentYear = new Date().getUTCFullYear(), people = [], relations = [] } = {}) {
+const unique = values => [...new Map(values.filter(Boolean).map(v => [v.value + '\u0000' + v.state, v])).values()];
+
+// The records that shape the illustration, shared by the card and the portrait.
+function artRecords(person) {
   const events = Array.isArray(person.eventos) ? person.eventos : [];
-  const births = lifeEvents(person, 'nascimento');
-  const deaths = lifeEvents(person, 'obito');
+  const occupations = unique([fact(person.ocupacao), ...events.filter(e => e.tipo === 'ocupacao').map(e => fact(e.valor ?? e.ocupacao, e.estado))]);
+  return { events, births: lifeEvents(person, 'nascimento'), deaths: lifeEvents(person, 'obito'), occupations, sex: fact(person.sexo), physical: physicalDescription(person) };
+}
+
+function artFor(person, { currentYear, people, relations }, { events, births, deaths, occupations, sex, physical }) {
+  const identity = typeof person.id === 'string' ? person.id : '';
+  const variant = [...identity].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) >>> 0, 0);
+  const family = parentage(person, { people, relations });
+  const sexes = new Set([sex && reliable.has(sex.state) ? sexOf(sex.value) : '', family.sex].filter(Boolean));
+  return renderCardArt({
+    ...artworkPeriod(births, deaths, events, currentYear, family.childBirths),
+    occupation: occupations.find(f => reliable.has(f.state))?.value ?? '',
+    sex: sexes.size === 1 ? [...sexes][0] : '',
+    traits: physical.traits,
+    variant,
+  });
+}
+
+// Head and shoulders of the card's illustration, square, for avatars such as the timeline map's.
+export const PORTRAIT_BOX = [66, 46, 164, 164];
+export function renderPortrait(person, { currentYear = new Date().getUTCFullYear(), people = [], relations = [] } = {}) {
+  const art = artFor(person, { currentYear, people, relations }, artRecords(person));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${PORTRAIT_BOX.join(' ')}" aria-hidden="true"><rect x="0" y="0" width="300" height="300" fill="#c39658"/>${art}</svg>`;
+}
+
+export function renderPersonCard(person, { currentYear = new Date().getUTCFullYear(), people = [], relations = [] } = {}) {
+  const records = artRecords(person);
+  const { events, births, deaths, occupations, sex, physical } = records;
   const name = fact(person.nome);
   const title = name?.value ?? 'Pessoa sem nome registrado';
-  const unique = values => [...new Map(values.filter(Boolean).map(v => [v.value + '\u0000' + v.state, v])).values()];
   const birthDates = unique(births.map(eventDate));
   const deathDates = unique(deaths.map(eventDate));
   const birthPlaces = [...new Map(births.map(eventPlace).filter(Boolean).map(p => [p.value, p])).values()];
   const deathPlaces = [...new Map(deaths.map(eventPlace).filter(Boolean).map(p => [p.value, p])).values()];
   const vital = fact(person.estado_vital);
   const deceased = deaths.length > 0 || Boolean(vital && /^falecid/.test(plainText(vital.value)));
-  const occupations = unique([fact(person.ocupacao), ...events.filter(e => e.tipo === 'ocupacao').map(e => fact(e.valor ?? e.ocupacao, e.estado))]);
-  const sex = fact(person.sexo);
-  const physical = physicalDescription(person);
   const summary = fact(person.resumo_vida);
   const achievements = unique((Array.isArray(person.conquistas) ? person.conquistas : []).map(a => fact(a)));
   // The card shows uncertainty with (?); the evidence grade of every value
@@ -431,17 +456,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     ...achievements.map(a => `Conquista — ${a.value} (${evidence[a.state][1]})`),
     ...deathPlaces.map(p => `Local do óbito — ${p.value} (${evidence[p.state][1]})`),
     christian && 'Cruz: fé cristã registrada', 'A figura é uma ilustração simbólica.'].filter(Boolean).join('. ');
-  const identity = typeof person.id === 'string' ? person.id : '';
-  const variant = [...identity].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) >>> 0, 0);
-  const family = parentage(person, { people, relations });
-  const sexes = new Set([sex && reliable.has(sex.state) ? sexOf(sex.value) : '', family.sex].filter(Boolean));
-  const art = renderCardArt({
-    ...artworkPeriod(births, deaths, events, currentYear, family.childBirths),
-    occupation: occupations.find(f => reliable.has(f.state))?.value ?? '',
-    sex: sexes.size === 1 ? [...sexes][0] : '',
-    traits: physical.traits,
-    variant,
-  });
+  const art = artFor(person, { currentYear, people, relations }, records);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${height}" viewBox="0 0 ${CARD_WIDTH} ${height}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif" fill="${ink}">
   <title>Carta de ${xml(title)}</title><desc>${xml(desc)}</desc>
   <rect class="card-edge" x="1" y="1" width="358" height="${height - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>

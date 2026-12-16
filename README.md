@@ -31,10 +31,11 @@
 | **Concilia com o FamilySearch** | Compara perfis e registra divergências, sem alterar o portal sem sua autorização. |
 | **Pesquisa por território e época** | Planeja buscas em Registro Civil, registros paroquiais, Hemeroteca e arquivos conforme o lugar e o período de cada ramo. |
 | **Site local da árvore** | Visões Landscape e Fan Chart em Three.js, uma página por pessoa, documentos, recortes de evidência e relatórios. |
+| **Linha do tempo com mapa** | Mostra, década a década, por onde a família passou, com um botão para reproduzir o percurso. Cada ponto fica na sede atual do município citado no registro, segundo o IBGE, e funciona sem internet. Um nome histórico que não corresponde a um município atual aparece no estado, com contorno tracejado, em vez de ser atribuído a um município pela grafia. |
 | **Baralho Até Adão** | Cada perfil exibe uma carta em SVG com ilustração de época, nascimento no topo, profissões, aparência, resumo da vida e conquistas marcados por ícones, o símbolo do sexo e, no rodapé, a data e o local do óbito; um toque vira a carta. **Quanto mais você contar sobre a aparência e a vida da pessoa, mais completa e fiel fica a carta:** a foto antiga em que se vê o cabelo, a certidão que traz a cor e a profissão, a história da tia sobre o bisavô sanfoneiro. Cada detalhe mostra se é documentado, relato ou hipótese, e nada é inventado. As cartas têm o tamanho padrão de cartas colecionáveis (63 × 88 mm, como Pokémon). Peça ao agente para exportar uma carta ou a coleção da árvore, inclusive na versão para gráfica, com sangria. [Ver exemplos fictícios](examples/person-cards/) · [Skill de geração](skills/generate-person-card/SKILL.md) |
 | **Histórico e proteção** | Toda gravação é simulada antes, registrada e reversível; backups verificados por restauração, com retenção automática das cópias antigas. |
 | **Exporta em GEDCOM** | Leva a árvore validada a outros programas, com fontes e o grau de evidência de cada fato. |
-| **Compartilha um artefato** | Gera uma árvore interativa com perfis e referências às fontes, pronta para hospedagem no assistente em uso e compartilhamento pelo WhatsApp. [Veja o fluxo](references/artifacts.md). |
+| **Compartilha um artefato** | Gera uma árvore interativa com perfis e referências às fontes, ou a linha do tempo com mapa, prontas para hospedagem no assistente em uso e compartilhamento pelo WhatsApp. [Veja o fluxo](references/artifacts.md). |
 
 ## Como funciona
 
@@ -109,6 +110,7 @@ flowchart TD
 | Pesquisar | "Investigue os pais do meu bisavô João. Por onde começo?" |
 | Comparar com o FamilySearch | "Compare a árvore com o FamilySearch e me mostre as diferenças." |
 | Ver a árvore | "Abra o site da árvore." |
+| Ver por onde a família passou | "Mostre a linha do tempo da família no mapa." / "Gere o artefato da linha do tempo para eu compartilhar." |
 | Proteger o trabalho | "Faça e verifique um backup." / "Apague os backups antigos." |
 | Levar a árvore a outro programa | "Exporte a árvore em GEDCOM." (ou "só com o que está documentado") |
 | Conhecer o harness sem seus dados | "Instale a árvore de exemplo." |

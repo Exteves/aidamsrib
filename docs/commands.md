@@ -146,6 +146,16 @@ npm run site:preview
 
 A página inicial permite escolher a genealogia. Perfis usam `/trees/<id>/people/<pessoa>/`; fontes, recortes, tarefas e Registro Civil mantêm o mesmo contexto. O build contém dados familiares privados: não publique sem autorização. Originais, recortes e a página Enviar documentos são servidos localmente pelos middlewares do site no desenvolvimento e na prévia, sem cópias em `public/` ou `dist/`. A prévia (`npm run site:preview`, depois de `site:build`) usa `site/scripts/preview.mjs`, porque o `astro preview` do Astro 7 descarta os plugins do projeto. Não há instalação de hospedagem ou autenticação.
 
+A **Linha do tempo** (`/trees/<id>/timeline/`) mostra, década a década, os lugares dos eventos datados em um mapa offline, com botão de reproduzir. O mesmo gerador exporta um HTML único para compartilhar:
+
+```sh
+python3 scripts/timeline_map.py --arvore trees/<id>
+npm run artefato -- linha-do-tempo --arvore trees/<id> --toda-arvore
+npm run artefato -- linha-do-tempo --arvore trees/<id> --ramo p001 --gravar
+```
+
+O primeiro comando resume décadas, lugares e eventos fora do mapa sem gravar nada. As regras de posição estão em [Linha do tempo com mapa](../references/artifacts.md#linha-do-tempo-com-mapa).
+
 ## Nomes das pastas
 
 As pastas do projeto usam inglês: `trees/`, `data/`, `sources/`, `inbox/`, `.history/`, `.archive/` e `evaluations/`. As skills ficam em `skills/{create-family-tree,add-family-members,reconcile-familysearch}/`. Nomes próprios, arquivos e campos dos JSON são preservados.
