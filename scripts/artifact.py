@@ -171,7 +171,8 @@ def render_timeline(data, ids, title):
   if not ids:
     raise ValueError('Escolha ao menos uma pessoa para o recorte.')
   model = timeline_map.build(data, set(ids))
-  fragment, summary, cited = timeline_map.render(model, title, source_href=lambda sid: f'#fonte-{sid}')
+  fragment, summary, cited = timeline_map.render(model, title, source_href=lambda sid: f'#fonte-{sid}',
+    portraits=timeline_map.portraits(data, set(ids)))
   bibliography = {entry['id']: entry for entry in data['fontes']}
   rows = []
   for sid in cited:

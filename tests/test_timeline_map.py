@@ -84,6 +84,32 @@ class BuildTests(unittest.TestCase):
       [('p001', 1950, 'Cotegipe', 'São Paulo')])
     self.assertIn('class="trail"', t.render(model, 'Teste')[0])
 
+  def test_seta_e_retrato_mostram_quem_vai_de_onde_para_onde(self):
+    self.data['pessoas'][0]['eventos'] = [{'tipo': 'casamento_registrado', 'data': {'valor': '1955-02-01', 'estado': 'documentado', 'fontes': [{'id': 'f001'}]},
+      'local': {'valor': 'Barra do Rio Grande, Bahia, Brasil', 'estado': 'documentado', 'fontes': [{'id': 'f001'}]}, 'estado': 'documentado', 'fontes': [{'id': 'f001'}]}]
+    model = t.build(self.data, {'p001', 'p002'})
+    portrait = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 46 164 164" aria-hidden="true"><rect width="300" height="300"/></svg>'
+    fragment = t.render(model, 'Teste', portraits={'p001': portrait})[0]
+    self.assertIn('<symbol id="retrato-p001" viewBox="66 46 164 164"><rect width="300" height="300"/></symbol>', fragment)
+    self.assertIn('href="#retrato-p001"', fragment)
+    self.assertNotIn('id="retrato-p002"', fragment)
+    self.assertIn('class="avatar-initials" y="4.5">BT</text>', fragment)  # No portrait: the initials stand in.
+    self.assertIn('class="arrowhead"', fragment)
+    self.assertIn('class="traveler" data-trail="trajeto-1950-0"', fragment)
+    self.assertIn('Mudanças de lugar entre registros', fragment)
+    self.assertIn('Cotegipe, BA<svg class="move-arrow"', fragment)
+    self.assertIn('Bahia (estado)</span>', fragment)
+    self.assertIn('class="avatar is-arriving" data-person="p001"', fragment)
+
+  def test_retratos_saem_do_gerador_das_cartas(self):
+    data = g.read_tree(EXAMPLE.resolve())
+    ids = {p['id'] for p in data['pessoas'][:2]}
+    portraits = t.portraits(data, ids)
+    self.assertEqual(set(portraits), ids)
+    for svg in portraits.values():
+      self.assertTrue(t.symbol('x', svg).startswith('<symbol id="retrato-x" viewBox="66 46 164 164">'))
+    self.assertEqual(t.portraits(data, set()), {})
+
 
 class ExportTests(unittest.TestCase):
   def test_artefato_da_linha_do_tempo_funciona_sem_rede(self):

@@ -1,6 +1,9 @@
 // Family timeline: decade stepping and the play animation. Plain script so the artifact can inline it.
 (() => {
-  const STEP_MS = 2400;
+  const STEP_MS = 3200;
+  const TRAVEL_MS = 1600;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
   for (const root of document.querySelectorAll('[data-timeline]')) {
     const panels = [...root.querySelectorAll('[data-decade-panel]')];
     const layers = [...root.querySelectorAll('.decade-layer')];
@@ -15,6 +18,31 @@
     if (!panels.length || !controls) continue;
     let current = 0;
     let timer = null;
+    let frame = 0;
+
+    // Each traveller rides its arrow while the arrow draws, then hands over to the portrait at the destination.
+    const travel = (layer) => {
+      cancelAnimationFrame(frame);
+      for (const other of layers) delete other.dataset.arrived;
+      for (const moving of root.querySelectorAll('.traveler.is-moving')) moving.classList.remove('is-moving');
+      const routes = [...layer.querySelectorAll('.traveler')].map((traveler) => {
+        const path = root.querySelector(`#${CSS.escape(traveler.dataset.trail)}`);
+        return path && { traveler, path, length: path.getTotalLength() };
+      }).filter(Boolean);
+      if (!routes.length || reduced.matches) { layer.dataset.arrived = ''; return; }
+      const begin = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - begin) / TRAVEL_MS);
+        for (const { traveler, path, length } of routes) {
+          const point = path.getPointAtLength(length * ease(k));
+          traveler.setAttribute('transform', `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`);
+          traveler.classList.toggle('is-moving', k < 1);
+        }
+        if (k < 1) frame = requestAnimationFrame(step);
+        else layer.dataset.arrived = '';
+      };
+      frame = requestAnimationFrame(step);
+    };
 
     // Labels and markers keep their on-screen size whatever the map's width.
     const resize = () => {
@@ -25,6 +53,7 @@
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(svg);
 
     const show = (index, { scroll = false } = {}) => {
+      const previous = current;
       current = Math.max(0, Math.min(panels.length - 1, index));
       layers.forEach((layer, i) => { layer.dataset.state = i < current ? 'past' : i === current ? 'current' : 'future'; });
       panels.forEach((panel, i) => { panel.hidden = i !== current; });
@@ -38,7 +67,10 @@
       const panel = panels[current];
       status.textContent = `${panel.dataset.label}: ${panel.dataset.summary}`;
       steps.forEach((step) => { step.disabled = Number(step.dataset.step) < 0 ? current === 0 : current === panels.length - 1; });
+      if (layers[current] && (previous !== current || first)) travel(layers[current]);
+      first = false;
     };
+    let first = true;
 
     const stop = () => {
       clearInterval(timer);
@@ -66,5 +98,7 @@
     controls.hidden = false;
     root.dataset.ready = '';
     show(fromHash >= 0 ? fromHash : 0);
+    // Transitions start once the first decade is in place, so loading never replays every arrow backwards.
+    requestAnimationFrame(() => requestAnimationFrame(() => { root.dataset.settled = ''; }));
   }
 })();
