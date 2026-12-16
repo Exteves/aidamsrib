@@ -65,3 +65,51 @@ class ArtifactTests(unittest.TestCase):
     for bad in ['http://127.0.0.1:4321/', 'https://127.0.0.1/', 'https://localhost/', 'file:///tmp/index.html']:
       with self.subTest(bad=bad), self.assertRaises(ValueError):
         whatsapp(bad)
+
+
+class FamilyArtifactTests(unittest.TestCase):
+  def setUp(self):
+    import genealogia as g
+    self.root = Path(__file__).resolve().parents[1] / 'examples/familia-exemplo'
+    self.data = g.read_tree(self.root)
+    g.validate(self.data, self.root)
+    self.ids = branch_ids(self.data, self.data['arvore']['raiz'])
+
+  def test_arvore_mostra_cartas_casal_filho_e_linha_do_tempo_sem_rede(self):
+    import re
+    result, people, _sources = render(self.data, self.ids, 'Família <Exemplo>')
+    self.assertEqual(people, len(self.ids))
+    self.assertEqual(re.findall(r'(?:src|href)="(?:https?:)?//', result), [])
+    self.assertIn('<h1>Família &lt;Exemplo&gt;</h1>', result)
+    self.assertIn('class="family-history"><p>Este recorte reúne', result)
+    self.assertEqual(result.count('class="tree-node'), len(self.ids))
+    self.assertIn('class="link link-parent"', result)
+    self.assertIn('class="link link-descent"', result)
+    self.assertIn('<figure class="person-card"><svg', result)
+    self.assertIn('<figure class="unit">', result)
+    self.assertIn('data-timeline', result)
+    self.assertIn('id="retrato-', result)
+    # The page defines each portrait once; the timeline reuses the page's symbols.
+    for pid in self.ids:
+      self.assertLessEqual(result.count(f'id="retrato-{pid}"'), 1)
+
+  def test_resumo_escrito_substitui_o_automatico_e_e_escapado(self):
+    result, *_ = render(self.data, self.ids, 'Exemplo', ['Primeiro <b>parágrafo</b>.', 'Segundo.'])
+    self.assertIn('<div class="family-history"><p>Primeiro &lt;b&gt;parágrafo&lt;/b&gt;.</p><p>Segundo.</p></div>', result)
+    self.assertNotIn('Este recorte reúne', result)
+
+  def test_cli_mostra_o_resumo_na_simulacao_sem_gravar(self):
+    import contextlib
+    import io
+    import tempfile
+    from artifact import main
+    output = self.root / 'research'
+    before = sorted(output.rglob('*')) if output.exists() else []
+    with tempfile.TemporaryDirectory() as folder:
+      text = Path(folder) / 'resumo.txt'
+      text.write_text('Uma história\ncurta.\n\nOutro parágrafo.', encoding='utf-8')
+      printed = io.StringIO()
+      with contextlib.redirect_stdout(printed):
+        self.assertEqual(main(['gerar', '--arvore', str(self.root), '--toda-arvore', '--resumo', str(text)]), 0)
+    self.assertIn('Resumo (do arquivo):\nUma história curta.\n\nOutro parágrafo.', printed.getvalue())
+    self.assertEqual(sorted(output.rglob('*')) if output.exists() else [], before)

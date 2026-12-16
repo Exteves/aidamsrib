@@ -6,8 +6,23 @@ O artefato abre em um diagrama de ascendência com cartões por geração e linh
 
 1. Identifique a genealogia. Se o escopo ainda estiver aberto, pergunte se o usuário prefere **a árvore inteira ou a ascendência de uma pessoa escolhida**. Para um ramo, confirme a pessoa de partida pelo nome e, se houver homônimos, pelos vínculos ou fatos registrados. Em seguida, pergunte se ele quer toda a ascendência registrada desse ramo ou um limite de gerações. Faça uma pergunta por vez e aproveite as respostas já dadas.
 2. Simule com `npm run artefato -- gerar --arvore trees/<id>` e acrescente `--toda-arvore` para a árvore inteira ou `--ramo <id>` para um ramo ascendente. No ramo, `--geracoes <n>` limita as gerações exportadas, contando a pessoa de partida como primeira. A seleção manual usa `--pessoa <id>` repetido na ordem desejada, começando pela pessoa de partida. Use `--titulo` se o usuário indicar um título.
-3. Apresente a pessoa inicial e a cobertura simulada e obtenha confirmação para gravar. Rode o mesmo comando com `--gravar`. O arquivo fica em `research/exports/artifact-<versão>/dist/index.html`, dentro da genealogia. Confira o diagrama, os perfis e os títulos e localizadores das fontes, que também podem identificar pessoas. Use o HTML gerado como o artefato em qualquer assistente.
+3. Apresente a pessoa inicial, a cobertura simulada e o resumo, e obtenha confirmação para gravar. Rode o mesmo comando com `--gravar`. O arquivo fica em `research/exports/artifact-<versão>/dist/index.html`, dentro da genealogia. Confira o diagrama, os perfis e os títulos e localizadores das fontes, que também podem identificar pessoas. Use o HTML gerado como o artefato em qualquer assistente.
 4. O exportador preserva o estado da evidência e apresenta filiações e uniões entre pessoas selecionadas. As referências mostram títulos e localizadores. Originais, recortes, caminhos locais, URLs de fontes, notas de pesquisa e sessões ficam no acervo. Obtenha autorização para a audiência pretendida antes de publicar dados de pessoas vivas.
+
+## Resumo da história
+
+O artefato da árvore abre com o título e um resumo de dois a quatro parágrafos curtos sobre o recorte.
+
+- **Conteúdo:** use só registros das pessoas incluídas: nascimentos, casamentos, óbitos, residências e propriedades, com ano e lugar como foram escritos. Siga as gerações, da mais antiga à pessoa de partida.
+- **Evidência:** escreva relatos como relatos ("segundo o relato de…", "segundo um questionário atribuído a…") e diga quais uniões ou filiações ainda são hipóteses. Nunca transforme uma hipótese em fato nem ligue pessoas por sobrenome.
+- **Privacidade e delicadeza:** não inclua dados de pessoas de fora do recorte, códigos locais, caminhos, notas de pesquisa ou alegações delicadas sobre a família. Pessoas vivas aparecem só com o que a audiência autorizada já vai ver no artefato.
+- **Revisão:** o texto aparece na simulação. Mostre-o ao usuário e só grave depois da confirmação.
+
+## Cartas, casal e filho
+
+Cada pessoa aparece na árvore com o retrato da sua carta Até Adão, o nome e os anos. O casal fica lado a lado, ligado por uma barra, e uma linha desce até o filho na geração de baixo. As linhas seguem o estado da evidência da filiação.
+
+Ao tocar numa pessoa, a carta dela entra no painel, a pessoa com quem teve o filho e o próprio filho se destacam, e as linhas do casal até o filho se desenham. O painel repete a família em miniatura: a pessoa e o parceiro em cima, o filho embaixo. Logo abaixo vem a união registrada com o seu estado, ou o aviso de que não há registro de união no recorte. Os links de pessoas da página e da linha do tempo abrem a mesma carta.
 
 ## Linha do tempo com mapa
 
