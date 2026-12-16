@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>${title} | AIdam’s Rib</title>
+  <!--
+${font_license}
+  -->
+  <style>
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("data:font/woff2;base64,${font}") format("woff2");
+      font-weight: 200 900;
+      font-display: swap;
+    }
+${tokens}
+${styles}
+    .badge { font: 500 var(--text-xs)/1.5 var(--font-body); padding: var(--space-3xs) var(--space-xs); border: 1px solid var(--color-badge-edge); border-radius: var(--radius-control); display: inline-block; white-space: nowrap; color: var(--color-ink); }
+    .badge.documentado { background: var(--color-doc-bg); color: var(--color-accent); border-color: var(--color-doc-edge); }
+    .badge.relato { background: var(--color-rel-bg); color: var(--color-rel-ink); border-color: var(--color-rel-edge); }
+    .badge.hipotese { background: var(--color-hyp-bg); color: var(--color-gules); border-color: var(--color-hyp-edge); }
+    .timeline-page { padding-block: var(--space-xl) var(--space-2xl); display: grid; gap: var(--space-xl); }
+    .timeline-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-md) var(--space-xl); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--color-rule); }
+    .timeline-head h1 { font-size: clamp(2rem, 5vw, 2.592rem); font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; color: var(--color-ink); }
+    .timeline-head p { max-width: 62ch; margin-top: var(--space-xs); color: var(--color-muted); }
+    .figures { display: flex; flex-wrap: wrap; gap: var(--space-md) 0; margin: 0; }
+    .figures > div { min-width: 7rem; padding: 0 var(--space-lg); border-left: 1px solid var(--color-rule); }
+    .figures > div:first-child { padding-left: 0; border-left: 0; }
+    .figures dt { font-size: var(--text-xs); color: var(--color-muted); }
+    .figures dd { margin: 0; font-size: var(--text-2xl); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--color-accent); }
+    .timeline-sources h2 { font-size: var(--text-2xl); font-weight: 500; }
+    .timeline-sources ol { margin: var(--space-md) 0 0; padding-left: 1.4rem; border-top: var(--fillet); padding-top: var(--space-sm); }
+    .timeline-sources li { padding: var(--space-2xs) 0; }
+    .timeline-sources small { display: inline; margin-left: var(--space-xs); }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a class="brand" href="#inicio">
+        <img src="data:image/svg+xml;base64,${mark}" alt="" width="26" height="26">
+        AIdam’s Rib
+      </a>
+      <nav class="section-links" aria-label="Seções do artefato">
+        <a href="#inicio">Linha do tempo</a>
+        <a href="#fontes">Fontes</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container timeline-page" id="inicio">
+    <div class="timeline-head">
+      <div>
+        <h1>${title}</h1>
+        <p>Por onde a família passou em cada década, a partir dos eventos com data e local registrados. ${span} Aperte Reproduzir para acompanhar o percurso.</p>
+      </div>
+      <dl class="figures" aria-label="Números da linha do tempo">
+        <div><dt>Décadas</dt><dd>${decades}</dd></div>
+        <div><dt>Lugares no mapa</dt><dd>${places}</dd></div>
+        <div><dt>Eventos datados</dt><dd>${events}</dd></div>
+      </dl>
+    </div>
+    ${timeline}
+    <section class="timeline-sources" id="fontes" aria-labelledby="sources-title">
+      <h2 id="sources-title">Referências às fontes</h2>
+      ${sources}
+    </section>
+  </main>
+  <footer class="colophon"><div class="container">AIdam’s Rib <span>Genealogias brasileiras</span></div></footer>
+  <script>
+${script}
+  </script>
+</body>
+</html>

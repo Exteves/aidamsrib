@@ -1,6 +1,6 @@
 ---
 name: generate-family-artifact
-description: Gerar, hospedar ou encaminhar pelo WhatsApp um artefato da árvore genealógica existente. Use quando o usuário pedir uma árvore interativa para familiares, um recorte de ramo ou a publicação de um HTML já exportado.
+description: Gerar, hospedar ou encaminhar pelo WhatsApp um artefato da árvore genealógica existente. Use quando o usuário pedir uma árvore interativa para familiares, um recorte de ramo, a linha do tempo da família com mapa ou a publicação de um HTML já exportado.
 ---
 
 # Gerar artefato genealógico
@@ -9,7 +9,8 @@ description: Gerar, hospedar ou encaminhar pelo WhatsApp um artefato da árvore 
 
 1. Identifique a árvore e aproveite as preferências já registradas. Se faltar o escopo, pergunte se o usuário quer a árvore inteira ou um ramo ascendente. Para um ramo, confirme a pessoa de partida e se há limite de gerações. Faça uma pergunta por mensagem.
 2. Leia [Preparar o recorte](../../references/artifacts.md#preparar-o-recorte). Simule com `npm run artefato -- gerar`, mostre a pessoa de partida e a quantidade de pessoas e fontes, e confirme a gravação desse recorte. Confira o HTML completo gravado antes de entregá-lo.
-3. Use o HTML produzido pelo gerador como versão final em qualquer assistente. O modelo versionado já contém o diagrama, a busca, os perfis e as referências às fontes. Explique que este é um recorte do site local e que originais, recortes de evidência, tarefas e relatórios ficam no acervo. Para um pedido de geração local, entregue o caminho do arquivo verificado e a cobertura.
+3. Para a **linha do tempo com mapa**, use `npm run artefato -- linha-do-tempo` com o mesmo escopo, conforme [Linha do tempo com mapa](../../references/artifacts.md#linha-do-tempo-com-mapa). Mostre na simulação as décadas, os lugares no mapa e os eventos que ficaram fora da animação. Explique que cada ponto é a sede atual do município citado e que um lugar sem posição exata aparece no estado ou no país. Não corrija nem resolva lugares para melhorar o mapa.
+4. Use o HTML produzido pelo gerador como versão final em qualquer assistente. O modelo versionado já contém o diagrama, a busca, os perfis e as referências às fontes. Explique que este é um recorte do site local e que originais, recortes de evidência, tarefas e relatórios ficam no acervo. Para um pedido de geração local, entregue o caminho do arquivo verificado e a cobertura.
 
 ## Hospedar ou encaminhar
 

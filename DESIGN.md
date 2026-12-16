@@ -199,6 +199,20 @@ Rótulos do canvas usam Source Sans 3, texturas com `SRGBColorSpace` e retângul
 
 A busca textual mostra contagem, estado vazio e ação de limpar com retorno de foco. Falha de WebGL oculta o canvas vazio e desativa ações de câmera, preservando contexto HTML, busca, perfis e fontes. Pessoa, modo, gerações e checkbox familiar permanecem na URL; preserve essas escolhas ao navegar pelo estado da árvore.
 
+### Linha do tempo
+
+A página **Linha do tempo** e o artefato compartilham `site/timeline/timeline.css` e `timeline.js`. A ordem da página é esta: os controles (Reproduzir na cor de sinople, que passa a ouro com o rótulo Pausar enquanto toca; década anterior e próxima; um estado textual com a década e os totais), a régua das décadas, o mapa e a lista da década.
+
+- **Régua:** fica sob o filete duplo de latão. Cada década é um botão com uma barra de latão proporcional aos eventos. A década atual usa ouro, com `aria-current`.
+- **Mapa:** é um SVG plano, com terra em superfície, mar em papel-3, divisas em filete e nenhuma sombra.
+  - Pontos da década atual: ouro com borda de sinople e o nome do lugar.
+  - Pontos aproximados (estado ou país): contorno tracejado.
+  - Décadas anteriores: pontos pequenos de latão.
+  - Linhas entre eventos seguintes da mesma pessoa: traço de tinta de latão.
+  - Os rótulos mantêm o tamanho na tela em qualquer largura.
+- **Lista da década:** é um livro de registro com data, evento e pessoa, local citado com a nota de precisão, etiqueta de evidência e fontes. No celular, os botões de década mostram só os ícones e a régua rola por dentro, sem rolagem lateral da página.
+- **Movimento reduzido:** as transições de pontos e linhas são desligadas. Com o JavaScript desligado, todas as décadas aparecem juntas.
+
 ### Inputs / Fields
 
 Campos herdam a fonte de leitura, usam superfície clara, borda e cantos de controle. Rótulos permanecem visíveis. Não substitua controles nativos sem preservar teclado e identificação acessível.

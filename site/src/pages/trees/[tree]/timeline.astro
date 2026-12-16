@@ -1,0 +1,26 @@
+---
+import { allTrees } from '../../../../lib/genealogies.js';
+import { loadTimeline } from '../../../../lib/timeline.js';
+import Base from '../../../layouts/Base.astro';
+import '../../../../timeline/timeline.css';
+export function getStaticPaths() {
+  return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree, timeline: loadTimeline(tree) } }));
+}
+const { tree, timeline } = Astro.props;
+const { resumo } = timeline;
+const format = new Intl.NumberFormat('pt-BR');
+const span = resumo.primeira_decada === null ? 'Nenhum evento tem década delimitada.' : `De ${resumo.primeira_decada} a ${resumo.ultima_decada + 9}, década por década.`;
+---
+<Base tree={tree} title="Linha do tempo">
+  <div class="page-head">
+    <div>
+      <h1>Linha do tempo da família</h1>
+      <p>Por onde a família passou em cada década, a partir dos nascimentos, casamentos, óbitos e demais eventos com data e local registrados. {span} Aperte Reproduzir para acompanhar o percurso.</p>
+    </div>
+    <dl class="figures" aria-label="Números da linha do tempo"><div><dt>Décadas</dt><dd>{format.format(resumo.decadas)}</dd></div><div><dt>Lugares no mapa</dt><dd>{format.format(resumo.lugares_no_mapa)}</dd></div><div><dt>Eventos datados</dt><dd>{format.format(resumo.eventos_datados)}</dd></div></dl>
+  </div>
+  <Fragment set:html={timeline.html} />
+</Base>
+<script>
+  import '../../../../timeline/timeline.js';
+</script>
