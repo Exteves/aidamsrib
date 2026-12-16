@@ -82,6 +82,13 @@ function showPerson(id, relation, trigger = null, path = null) {
   if (trigger) $('painel-nome').focus();
 }
 function redraw() { updateState(); graphApi?.draw(); selectState(); }
+// Animated when the chart is available: the chosen person slides from where they were into the centre.
+function moveCenter(id, from = null) {
+  if (!people.has(id) || id === state.root) return;
+  if (graphApi?.recenter) graphApi.recenter(id, from);
+  else changeCenter(id);
+  $('tree-status').textContent = `${personName(id)} agora é a pessoa central.`;
+}
 function changeCenter(id) {
   if (!people.has(id)) return;
   state.root = id; selected = id; selectedRelation = null; selectedPath = null; closePanel(); renderFamily(); redraw();
@@ -104,14 +111,14 @@ $('fechar-painel').onclick = () => closePanel(true);
 $('pessoa-painel').addEventListener('keydown', (event) => { if (event.key === 'Escape') { closePanel(true); event.preventDefault(); } });
 $('landscape').onclick = () => { state.view = 'landscape'; redraw(); };
 $('fan').onclick = () => { state.view = 'fan'; redraw(); };
-$('central').onchange = (event) => changeCenter(event.target.value);
+$('central').onchange = (event) => moveCenter(event.target.value);
 $('geracoes').onchange = (event) => { state.generations = Number(event.target.value); redraw(); };
 $('descendentes').onchange = (event) => { state.family = event.target.checked; redraw(); };
 $('reenquadrar').onclick = () => graphApi?.fit();
 $('zoom-in').onclick = () => graphApi?.zoom(1.6);
 $('zoom-out').onclick = () => graphApi?.zoom(1 / 1.6);
 $('zoom-person').onclick = () => graphApi?.focus(selected, selectedRelation);
-$('mudar-centro').onclick = () => { changeCenter(selected); $('central').focus(); };
+$('mudar-centro').onclick = () => { moveCenter(selected); $('central').focus(); };
 for (const disclosure of document.querySelectorAll('.toolbar-settings')) {
   document.addEventListener('click', (event) => { if (!disclosure.contains(event.target)) disclosure.open = false; });
   disclosure.addEventListener('keydown', (event) => { if (event.key === 'Escape' && disclosure.open) { disclosure.open = false; disclosure.querySelector('summary').focus(); event.preventDefault(); } });
@@ -356,6 +363,62 @@ try {
       : `Landscape: até ${state.generations} gerações. Família imediata à esquerda e ascendentes em colunas à direita.`;
     fit(); selectState(); updateGuide();
   }
+  // Recentring transition: the chosen card swells while the rest fades, the chart redraws around the new central
+  // person, and the camera glides from where that person was on screen to the new full view.
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const materialsOf = (o) => (o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []);
+  let tween = 0, moving = false;
+  const animate = (duration, step) => new Promise((resolve) => {
+    cancelAnimationFrame(tween);
+    const begin = performance.now();
+    const tick = (now) => {
+      const k = Math.min(1, (now - begin) / duration);
+      step(1 - (1 - k) ** 3);
+      if (k < 1) tween = requestAnimationFrame(tick); else resolve();
+    };
+    tween = requestAnimationFrame(tick);
+  });
+  const fade = (amount, keep = new Set()) => graph.traverse((o) => {
+    for (const m of materialsOf(o)) {
+      if (m.userData.base === undefined) m.userData.base = { opacity: m.opacity, transparent: m.transparent };
+      m.transparent = true;
+      m.opacity = m.userData.base.opacity * (keep.has(o) ? 1 : amount);
+    }
+  });
+  const unfade = () => graph.traverse((o) => {
+    for (const m of materialsOf(o)) if (m.userData.base) { m.opacity = m.userData.base.opacity; m.transparent = m.userData.base.transparent; delete m.userData.base; }
+  });
+  async function recenter(id, from) {
+    if (moving) return;
+    if (reducedMotion.matches) { changeCenter(id); return; }
+    moving = true;
+    try {
+      const spot = from ? from.position.clone().project(camera) : new Vector3(0, 0, 0);
+      const before = { zoom: camera.zoom, half: (camera.top - camera.bottom) / 2 };
+      const scale = from?.scale.clone();
+      await animate(240, (e) => {
+        fade(1 - .85 * e, new Set(from ? [from] : []));
+        if (from) from.scale.set(scale.x * (1 + .08 * e), scale.y * (1 + .08 * e), 1);
+      });
+      changeCenter(id);
+      const end = { x: camera.position.x, y: camera.position.y, zoom: camera.zoom };
+      const half = { w: (camera.right - camera.left) / 2, h: (camera.top - camera.bottom) / 2 };
+      // Same pixels per unit as before the redraw, with the central card (at the origin) where the click was.
+      const zoom = from ? before.zoom * half.h / before.half : end.zoom * 1.12;
+      const start = { x: -spot.x * half.w / zoom, y: -spot.y * half.h / zoom, zoom };
+      const keep = new Set(labels.filter((l) => l.userData.id === id && Math.hypot(l.position.x, l.position.y) < .5));
+      fade(.15, keep);
+      await animate(from ? 640 : 420, (e) => {
+        const x = start.x + (end.x - start.x) * e, y = start.y + (end.y - start.y) * e;
+        camera.position.set(x, y, 100); controls.target.set(x, y, 0);
+        camera.zoom = start.zoom + (end.zoom - start.zoom) * e; camera.updateProjectionMatrix();
+        fade(.15 + .85 * e, keep);
+      });
+      unfade(); controls.update(); updateGuide();
+    } finally {
+      moving = false;
+    }
+  }
   const targetFor = (id, relationId) => labels.find(({ userData }) => userData.id === id &&
     (!relationId || userData.relation?.id === relationId) && (!selectedPath || userData.path === selectedPath));
   function updateGuide() {
@@ -383,6 +446,7 @@ try {
       }
     },
     hasTarget: (id, relationId) => !!targetFor(id, relationId),
+    recenter,
     zoom(factor) { camera.zoom = Math.max(controls.minZoom, Math.min(controls.maxZoom, camera.zoom * factor)); camera.updateProjectionMatrix(); controls.update(); updateGuide(); },
     focus(id, relationId) {
       const target = targetFor(id, relationId); if (!target) return;
@@ -422,7 +486,7 @@ try {
     if (!target) return;
     const { id, relation, path } = target.userData;
     if (id === state.root) showPerson(id, relation, null, path);
-    else { changeCenter(id); $('tree-status').textContent = `${personName(id)} agora é a pessoa central.`; }
+    else moveCenter(id, target);
   });
   // The pointer shows which cards can be clicked; dragging still pans the chart.
   let hoverFrame = 0;
