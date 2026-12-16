@@ -44,6 +44,10 @@ Relatos colhidos na entrevista, com informante e data. Registre o que foi dito, 
 - FamilySearch: a registrar
 - Registro Civil: a registrar
 
+## Testes de DNA para genealogia
+- Já houve testes na família? A registrar.
+- Quantidade de pessoas e de testes, titular, laboratório e ramo a investigar por teste (relato): a registrar.
+
 ## Perguntas pendentes
 """
 

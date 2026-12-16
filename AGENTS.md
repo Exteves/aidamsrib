@@ -38,6 +38,8 @@ Leia a skill aplicável antes de executar o trabalho:
 As skills ficam em `skills/` porque `.agents/` está somente para leitura neste ambiente. Estes links permitem descobri-las no repositório; não pressupõem instalação global.
 
 ## Documentos e ferramentas
+
+Para testes de DNA na entrevista ou em uma árvore existente, download da Genera, transferência ao GEDmatch e pistas de parentes, siga o [fluxo privado por titular e ramo](references/dna.md).
 Crie `trees/<identificador>/inbox/` ao criar cada genealogia: esta é a pasta onde o usuário sempre depositará os arquivos. Antes de existir uma genealogia, `inbox/` na raiz é a caixa de entrada inicial; inventarie-a com `npm run entrada -- inventario` e, criada a genealogia, transfira os arquivos com `npm run entrada -- transferir`, sem catalogá-los diretamente da raiz. Ao recebê-los, catalogue e reorganize os documentos em `sources/`, preservando o conteúdo original e registrando nome de entrada, caminho final e ID estável em `data/fontes.json`. Mantenha arquivos ainda não identificados em `inbox/`. Um documento pode sustentar afirmações sobre vários membros e relações: reutilize o mesmo ID de fonte, com página ou trecho específico em cada citação, sem duplicar o arquivo por pessoa. Detalhes do processamento estão no [protocolo documental](references/leitura-documental.md).
 
 Use os [comandos de importação, PDF e coleta](references/automacao-documental.md) em vez de scripts descartáveis. Simule antes de gravar, preserve os manifestos e confira a cobertura. OCR e capturas de portais não criam parentescos automaticamente; resultados incompletos e revisão visual pendente devem continuar explícitos.
