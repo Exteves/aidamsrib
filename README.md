@@ -10,6 +10,8 @@
 ![Plataforma: Ubuntu, Debian, WSL](https://img.shields.io/badge/plataforma-Ubuntu%20%7C%20Debian%20%7C%20WSL-blue)
 ![Operado por agentes de IA](https://img.shields.io/badge/operado%20por-agentes%20de%20IA-purple)
 
+🌐 **Site do projeto:** [aidamsrib.com](https://aidamsrib.com/)
+
 > ☕ **Curtiu o projeto e quer mandar um incentivo?** Manda um café no Pix `mirandarenan.e@gmail.com`.
 
 **Um harness para investigar genealogias brasileiras com um agente de IA.** Você conversa com o agente; ele entrevista você, lê os documentos da família, propõe a árvore com a evidência de cada vínculo e a mantém organizada, com histórico, no seu computador.
@@ -29,7 +31,7 @@
 | **Concilia com o FamilySearch** | Compara perfis e registra divergências, sem alterar o portal sem sua autorização. |
 | **Pesquisa por território e época** | Planeja buscas em Registro Civil, registros paroquiais, Hemeroteca e arquivos conforme o lugar e o período de cada ramo. |
 | **Site local da árvore** | Visões Landscape e Fan Chart em Three.js, uma página por pessoa, documentos, recortes de evidência e relatórios. |
-| **Baralho Até Adão** | Cada perfil exibe uma carta em SVG com ilustração de época, nascimento, traços físicos, profissões, resumo da vida, conquistas e local do óbito; um toque vira a carta. **Quanto mais você contar sobre a aparência e a vida da pessoa, mais completa e fiel fica a carta:** a foto antiga em que se vê o cabelo, a certidão que traz a cor e a profissão, a história da tia sobre o bisavô sanfoneiro. Cada detalhe mostra se é documentado, relato ou hipótese, e nada é inventado. Peça ao agente para exportar uma carta ou a coleção da árvore. [Ver exemplos fictícios](examples/person-cards/) · [Skill de geração](skills/generate-person-card/SKILL.md) |
+| **Baralho Até Adão** | Cada perfil exibe uma carta em SVG com ilustração de época, nascimento no topo, profissões e resumo da vida marcados por ícones, o símbolo do sexo, traços físicos e conquistas, e, no rodapé, a data e o local do óbito; um toque vira a carta. **Quanto mais você contar sobre a aparência e a vida da pessoa, mais completa e fiel fica a carta:** a foto antiga em que se vê o cabelo, a certidão que traz a cor e a profissão, a história da tia sobre o bisavô sanfoneiro. Cada detalhe mostra se é documentado, relato ou hipótese, e nada é inventado. Peça ao agente para exportar uma carta ou a coleção da árvore. [Ver exemplos fictícios](examples/person-cards/) · [Skill de geração](skills/generate-person-card/SKILL.md) |
 | **Histórico e proteção** | Toda gravação é simulada antes, registrada e reversível; backups verificados por restauração, com retenção automática das cópias antigas. |
 | **Exporta em GEDCOM** | Leva a árvore validada a outros programas, com fontes e o grau de evidência de cada fato. |
 | **Compartilha um artefato** | Gera uma árvore interativa com perfis e referências às fontes, pronta para hospedagem no assistente em uso e compartilhamento pelo WhatsApp. [Veja o fluxo](references/artifacts.md). |
