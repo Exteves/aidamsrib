@@ -172,6 +172,23 @@ function isChristian(person, events, occupations) {
   return occupations.some(job => reliable.has(job.state) && christianOffice.test(plainText(job.value)));
 }
 
+// Label icons in a 10 x 10 box, drawn in the label ink. Vida is a sprout,
+// profissão a hammer. The SVG description keeps the words.
+const labelInk = '#725638';
+const labelIcons = {
+  vida: '<path d="M5 10V4.6" stroke="' + labelInk + '" stroke-width="1.2" fill="none"/><path d="M5 6.2C5 3.4 3 2 .4 2C.4 4.6 2.4 6.2 5 6.2ZM5 4.8C5 2.2 6.9.4 9.6.4C9.6 3 7.6 4.8 5 4.8Z" fill="' + labelInk + '"/>',
+  // A hammer, tilted so it does not read as a letter T.
+  profissao: '<g transform="rotate(-35 5 5)"><path d="M1 .8h5.4c1.4 0 2.6.5 3.4 1.4l-.4.4c-.7-.4-1.5-.5-2.3-.5H6.4v1.9H1Z" fill="' + labelInk + '"/><path d="M2.9 4h1.9v6.2H2.9Z" fill="' + labelInk + '"/></g>',
+};
+const iconMark = (name, x, y) => `<g class="icon-${name}" transform="translate(${x} ${y.toFixed(1)})">${labelIcons[name]}</g>`;
+
+// The recorded sex as its symbol, in a 10 x 12 box: ♀ or ♂.
+const sexSymbols = {
+  feminino: '<circle cx="5" cy="4" r="3.4"/><path d="M5 7.4V12M2.8 10h4.4"/>',
+  masculino: '<circle cx="4.2" cy="7.8" r="3.4"/><path d="M6.6 5.4 10 2M7 2h3v3"/>',
+};
+const sexMark = (sex, x, y) => `<g class="sex-${sex}" transform="translate(${x} ${y.toFixed(1)})" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${sexSymbols[sex]}</g>`;
+
 function crossMark(x, y) {
   return `<path d="M${x - 1.6} ${y - 13}h3.2v4.2h4.2v3.2h-4.2v9.6h-3.2v-9.6h-4.2v-3.2h4.2Z" fill="${ink}"/>`;
 }
@@ -300,15 +317,19 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   const nameTop = NAME_BOX[0] + (nameHeight - nameBlock) / 2;
   const nameText = nameFit.lines.map((line, i) => textLine(line, 180, nameTop + (i + 1) * (nameFit.size + 1) - nameFit.size * 0.22, nameFit.size, ' font-weight="bold" text-anchor="middle"')).join('');
 
-  // Facts: death date, professions and sex side by side, appearance, then the
-  // life summary and achievements written in the person's record.
+  // Facts: professions with the sex symbol beside them, appearance, then the
+  // life summary and achievements written in the person's record. The death
+  // date and place sit in the footer.
   const blocks = [];
-  if (deathDates.length) blocks.push([{ label: 'Óbito', text: joined(deathDates), x: 31, width: 298 }]);
-  const severalJobs = occupations.length > 1 || occupations.some(o => o.value.includes(';'));
-  const job = occupations.length ? { label: severalJobs ? 'Profissões' : 'Profissão', text: joined(occupations) } : null;
-  const sexCell = sex ? { label: 'Sexo', text: label(sex) } : null;
-  if (job && sexCell) blocks.push([{ ...job, x: 31, width: 182 }, { ...sexCell, x: 230, width: 99 }]);
-  else if (job || sexCell) blocks.push([{ ...(job ?? sexCell), x: 31, width: 298 }]);
+  const job = occupations.length ? { icon: 'profissao', text: joined(occupations) } : null;
+  const indent = 15;
+  // A recognised sex is drawn as its symbol, with (?) when uncertain; any
+  // other recorded value is written as it stands.
+  const symbol = sex ? sexOf(sex.value) : '';
+  const sexCell = sex ? (symbol ? { symbol, text: reliable.has(sex.state) ? '' : '(?)' } : { text: label(sex) }) : null;
+  if (job && sexCell) blocks.push([{ ...job, x: 31 + indent, width: 262 - indent }, { ...sexCell, x: symbol ? 309 : 230, width: symbol ? 20 : 99 }]);
+  else if (job) blocks.push([{ ...job, x: 31 + indent, width: 298 - indent }]);
+  else if (sexCell) blocks.push([{ ...sexCell, x: 31, width: 298 }]);
   if (physical.facts.length) {
     // Hair colour and type share the word "cabelo": "cabelo castanho, crespo".
     const parts = [];
@@ -321,47 +342,63 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     const text = parts.map(part => part.text).join(' · ');
     blocks.push([{ label: 'Aparência', text: text[0].toLocaleUpperCase('pt-BR') + text.slice(1), x: 31, width: 298 }]);
   }
-  if (summary) blocks.push([{ label: 'Vida', text: label(summary), x: 31, width: 298, italic: true }]);
+  if (summary) blocks.push([{ icon: 'vida', text: label(summary), x: 31 + indent, width: 298 - indent, italic: true }]);
   if (achievements.length) blocks.push([{ label: achievements.length > 1 ? 'Conquistas' : 'Conquista', text: joined(achievements), x: 31, width: 298 }]);
   const room = FACTS_BOX[1] - FACTS_BOX[0];
   const gap = 5;
   const subhead = 11;
-  const blockLines = cells => Math.max(...cells.map(c => c.lines.length));
-  const measure = (sized, size) => sized.reduce((sum, cells) => sum + subhead + blockLines(cells) * (size + 3), 0) + gap * Math.max(0, sized.length - 1);
+  const blockLines = cells => Math.max(...cells.map(c => Math.max(c.lines.length, c.symbol ? 1 : 0)));
+  const lay = (cell, size, maxLines) => {
+    if (cell.symbol) return cell.text ? [cell.text] : [];
+    return maxLines ? fit(cell.text, { width: cell.width, maxSize: size, minSize: size, maxLines: () => maxLines }).lines : wrap(cell.text, size, cell.width);
+  };
+  // Only text labels take a line of their own; icons sit beside the first line.
+  const head = cells => (cells.some(c => c.label) ? subhead : 0);
+  const measure = (sized, size) => sized.reduce((sum, cells) => sum + head(cells) + blockLines(cells) * (size + 3), 0) + gap * Math.max(0, sized.length - 1);
   let layout;
   for (let size = 13; size >= 8.5; size -= 0.5) {
-    const sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: wrap(cell.text, size, cell.width) })));
+    const sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: lay(cell, size) })));
     layout = { size, sized, height: measure(sized, size) };
     if (layout.height <= room) break;
   }
   if (layout && layout.height > room) {
     // At the smallest size the longest blocks give up lines first, so a long
-    // summary never hides the death date or the profession.
+    // summary never hides the profession.
     const allowed = layout.sized.map(blockLines);
-    const lineRoom = Math.floor((room - gap * (blocks.length - 1) - subhead * blocks.length) / (layout.size + 3));
+    const lineRoom = Math.floor((room - gap * (blocks.length - 1) - blocks.reduce((sum, cells) => sum + head(cells), 0)) / (layout.size + 3));
     while (allowed.reduce((a, b) => a + b, 0) > Math.max(lineRoom, blocks.length)) {
       const longest = allowed.indexOf(Math.max(...allowed));
       if (allowed[longest] <= 1) break;
       allowed[longest] -= 1;
     }
-    layout.sized = blocks.map((cells, b) => cells.map(cell => ({ ...cell, lines: fit(cell.text, { width: cell.width, maxSize: layout.size, minSize: layout.size, maxLines: () => allowed[b] }).lines })));
+    layout.sized = blocks.map((cells, b) => cells.map(cell => ({ ...cell, lines: lay(cell, layout.size, allowed[b]) })));
     layout.height = measure(layout.sized, layout.size);
   }
   let y = FACTS_BOX[0] + Math.max(0, (room - (layout?.height ?? 0)) / 2);
   const cells = [];
   for (const block of layout?.sized ?? []) {
     const top = y + 8;
+    const offset = head(block);
     for (const cell of block) {
-      cells.push(`<text x="${cell.x}" y="${top.toFixed(1)}" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="#725638">${cell.label.toLocaleUpperCase('pt-BR')}</text>`);
-      cell.lines.forEach((line, i) => cells.push(textLine(line, cell.x, y + subhead + (i + 1) * (layout.size + 3) - 2, layout.size, cell.italic ? ' font-style="italic"' : '')));
+      const baseline = i => y + offset + (i + 1) * (layout.size + 3) - 2;
+      if (cell.icon) cells.push(iconMark(cell.icon, cell.x - indent, baseline(0) - Math.min(10, layout.size * 0.75)));
+      else if (cell.label) cells.push(`<text x="${cell.x}" y="${top.toFixed(1)}" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="${labelInk}">${cell.label.toLocaleUpperCase('pt-BR')}</text>`);
+      if (cell.symbol) {
+        cells.push(sexMark(cell.symbol, cell.x, baseline(0) - 10.5));
+        if (cell.text) cells.push(textLine(cell.text, cell.x + 12, baseline(0), layout.size * 0.8));
+        continue;
+      }
+      cell.lines.forEach((line, i) => cells.push(textLine(line, cell.x, baseline(i), layout.size, cell.italic ? ' font-style="italic"' : '')));
     }
-    y += subhead + Math.max(...block.map(c => c.lines.length)) * (layout.size + 3) + gap;
+    y += offset + blockLines(block) * (layout.size + 3) + gap;
   }
 
   const christian = deceased && isChristian(person, events, occupations);
   let farewell = '';
   if (deceased) {
-    const resting = deathPlaces.length ? joined(deathPlaces) : 'Local do óbito desconhecido';
+    // The footer holds the death: its date and place, beside the cross when
+    // a Christian faith is recorded.
+    const resting = [deathDates.length && joined(deathDates), deathPlaces.length && joined(deathPlaces)].filter(Boolean).join(', ') || 'Data e local desconhecidos';
     const width = christian ? 272 : 296;
     const footer = fit(resting, { width, maxSize: 14.5, minSize: 9, maxLines: size => (size > 11 ? 1 : 2) });
     const lineHeight = footer.size + 2;
