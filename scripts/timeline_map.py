@@ -7,6 +7,7 @@ import json
 import math
 from pathlib import Path
 import re
+import subprocess
 import sys
 import unicodedata
 
@@ -16,6 +17,7 @@ import relatorios
 
 VERSION = 1
 GEODATA = Path(__file__).resolve().parents[1] / 'geodata'
+PORTRAITS = Path(__file__).resolve().parents[1] / 'site/scripts/portraits.mjs'
 WIDTH, HEIGHT = 1000, 560
 EVIDENCE = {'documentado': 'Documentado', 'relato': 'Relato', 'hipotese': 'Hipótese', 'nao_avaliada': 'Não avaliado'}
 EVENT_LABELS = {
@@ -28,8 +30,11 @@ METHOD = (
   'Cada ponto fica na sede atual do município citado imediatamente antes da UF, conforme o IBGE. '
   'Distritos, fazendas e bairros permanecem no texto do local. Quando o texto não nomeia um município atual daquela UF, '
   'o lugar aparece no estado ou no país, com contorno tracejado, sem atribuir um município pela grafia. '
-  'Linhas ligam eventos seguintes da mesma pessoa em lugares diferentes; não comprovam deslocamento nem residência.'
+  'Cada seta vai de um registro da pessoa ao registro seguinte dela em outro lugar; mostra a ordem dos registros, '
+  'não comprova o caminho, a data da mudança nem a residência. Os retratos são as ilustrações das cartas Até Adão, interpretações gráficas de época.'
 )
+AVATAR = 19  # Radius, in screen pixels, of a portrait on the map.
+SHOWN = 4  # Portraits drawn beside one place before the rest become a count.
 
 
 def fold(text):
@@ -77,7 +82,7 @@ def resolve_part(text):
     found = None if '/' in written else municipalities.get((fold(written), state['uf']))
     if found:
       code, name, uf, lat, lon = found
-      return {'chave': f'm:{code}', 'nome': name, 'precisao': 'municipio', 'lat': lat, 'lon': lon, 'ibge': code,
+      return {'chave': f'm:{code}', 'nome': name, 'uf': uf, 'precisao': 'municipio', 'lat': lat, 'lon': lon, 'ibge': code,
         'nota': f'Sede atual do município de {name} ({uf}), IBGE {code}.'}
     reason = 'Mais de um município citado' if '/' in written else f'“{written}” não é o nome de um município atual de {state["uf"]}'
     return {'chave': 'e:' + state['uf'], 'nome': state['nome'], 'precisao': 'estado', 'lat': state['lat'], 'lon': state['lon'],
@@ -115,10 +120,56 @@ def build(data, selected):
   for pid in sorted(selected):
     own = [e for e in dated if pid in e['pessoas'] and any('chave' in p for p in e['lugares'])]
     stops = [(e, p) for e in own for p in e['lugares'] if 'chave' in p]
-    for (_before, a), (after, b) in zip(stops, stops[1:]):
+    for (before, a), (after, b) in zip(stops, stops[1:]):
       if a['chave'] != b['chave']:
-        paths.append({'pessoa': pid, 'decada': after['inicio_decada'], 'de': a, 'para': b})
+        paths.append({'pessoa': pid, 'decada': after['inicio_decada'], 'de': a, 'para': b, 'evento_de': before, 'evento_para': after})
   return {'eventos': events, 'decadas': decades, 'trajetos': paths}
+
+
+def portraits(data, ids):
+  """Card portraits drawn by the site's card generator; an empty result falls back to initials."""
+  people = [p for p in data['pessoas'] if p['id'] in ids]
+  if not people:
+    return {}
+  payload = json.dumps({'pessoas': data['pessoas'], 'relacoes': data.get('relacoes', []), 'ids': sorted(ids)}, ensure_ascii=False)
+  try:
+    done = subprocess.run(['node', str(PORTRAITS), '--stdin'], input=payload, capture_output=True, text=True, timeout=120, check=False)
+  except (OSError, subprocess.SubprocessError):
+    return {}
+  if done.returncode != 0:
+    return {}
+  try:
+    return {pid: svg for pid, svg in json.loads(done.stdout).items() if isinstance(svg, str)}
+  except ValueError:
+    return {}
+
+
+def place_name(place):
+  """A place as the moves list writes it, so a state never reads as its capital."""
+  if place['precisao'] == 'municipio':
+    return f'{place["nome"]}, {place["uf"]}'
+  return f'{place["nome"]} (estado)' if place['precisao'] == 'estado' else place['nome']
+
+
+def symbol(pid, svg):
+  match = re.fullmatch(r'<svg [^>]*viewBox="([\d. -]+)"[^>]*>(.*)</svg>', svg.strip(), re.S)
+  if not match:
+    return ''
+  return f'<symbol id="retrato-{html(pid)}" viewBox="{match.group(1)}">{match.group(2)}</symbol>'
+
+
+def initials(name):
+  words = [w for w in re.split(r'\s+', name) if w and w[0].isalpha() and w.lower() not in {'da', 'de', 'do', 'das', 'dos', 'e'}]
+  return ''.join(w[0] for w in (words[:1] + words[-1:] if len(words) > 1 else words)).upper()
+
+
+def avatar(pid, name, drawn, x=0.0, y=0.0, extra=''):
+  """One portrait in a ring; coordinates are screen pixels inside a scaled group."""
+  # The clip sits on a group centred on the avatar: browsers disagree on the user space of a clipped <use> with x and y.
+  inner = (f'<g clip-path="url(#avatar-clip)"><use href="#retrato-{html(pid)}" x="{-AVATAR + 2}" y="{-AVATAR + 2}" width="{2 * AVATAR - 4}" height="{2 * AVATAR - 4}"/></g>'
+    if pid in drawn else f'<text class="avatar-initials" y="4.5">{html(initials(name))}</text>')
+  return (f'<g class="avatar{extra}" data-person="{html(pid)}" transform="translate({x:.1f} {y:.1f})"><title>{html(name)}</title>'
+    f'<circle class="avatar-ring" r="{AVATAR}"/>{inner}</g>')
 
 
 def view(points):
@@ -173,7 +224,7 @@ def display_date(when):
   return literal or 'Data não informada'
 
 
-def render(model, title, person_href=None, source_href=None):
+def render(model, title, person_href=None, source_href=None, portraits=None):
   """Render the shared timeline fragment; the site and the artifact link people and sources differently."""
   *_, states, countries = gazetteer()
   events, decades = model['eventos'], model['decadas']
@@ -192,6 +243,9 @@ def render(model, title, person_href=None, source_href=None):
     if country['iso'] != 'BR' and 0 < x < WIDTH and 0 < y < HEIGHT:
       labels.append(f'<text class="country-label" x="{x:.1f}" y="{y:.1f}">{html(country["nome"])}</text>')
 
+  drawn = portraits or {}
+  name_of = {pid: name for e in events for pid, name in zip(e['pessoas'], e['nomes'])}
+  used = set()
   layers, panels, ticks = [], [], []
   for index, decade in enumerate(decades):
     own = [e for e in events if e['inicio_decada'] == decade]
@@ -199,33 +253,80 @@ def render(model, title, person_href=None, source_href=None):
     for event in own:
       for place in event['lugares']:
         if 'chave' in place:
-          places.setdefault(place['chave'], {'lugar': place, 'eventos': set()})['eventos'].add(event['id'])
-    shapes = []
-    for trip in (t for t in model['trajetos'] if t['decada'] == decade):
+          entry = places.setdefault(place['chave'], {'lugar': place, 'eventos': set(), 'pessoas': []})
+          entry['eventos'].add(event['id'])
+          entry['pessoas'].extend(pid for pid in event['pessoas'] if pid not in entry['pessoas'])
+    trips = [t for t in model['trajetos'] if t['decada'] == decade]
+    radius_of = {key: 7 + 3.2 * math.sqrt(len(entry['eventos']) - 1) for key, entry in places.items()}
+    # A person who arrives by an arrow shows at the destination once the portrait has travelled.
+    arriving = {(t['pessoa'], t['para']['chave']) for t in trips}
+    trails, markers, travelers, moves = [], [], [], []
+    from_above = set()  # Places an arrow reaches from above: their portraits go below, clear of the arrowhead.
+    for number, trip in enumerate(trips):
+      pid, name = trip['pessoa'], name_of.get(trip['pessoa'], trip['pessoa'])
+      used.add(pid)
       (x1, y1), (x2, y2) = project(trip['de']['lon'], trip['de']['lat']), project(trip['para']['lon'], trip['para']['lat'])
-      bend = 0.18
+      # A short hop is a straight tick between the two rings: an arrowhead would be longer than the chord.
+      short = math.hypot(x2 - x1, y2 - y1) < 45
+      bend = 0 if short else 0.18
       cx, cy = (x1 + x2) / 2 - (y2 - y1) * bend, (y1 + y2) / 2 + (x2 - x1) * bend
-      shapes.append(f'<path class="trail" pathLength="1" d="M{x1:.1f} {y1:.1f}Q{cx:.1f} {cy:.1f} {x2:.1f} {y2:.1f}"/>')
-    for _key, entry in sorted(places.items(), key=lambda item: -len(item[1]['eventos'])):
+      angle = math.degrees(math.atan2(y2 - cy, x2 - cx))
+      if 20 < angle < 160 and not short:
+        from_above.add(trip['para']['chave'])
+      tip = radius_of.get(trip['para']['chave'], 7) + 2
+      trail_id = f'trajeto-{decade}-{number}'
+      head = '' if short else (f'<g class="arrowhead" transform="translate({x2:.1f} {y2:.1f}) rotate({angle:.1f})">'
+        f'<path class="arrowhead-body" d="M{-tip:.1f} 0l-13 -7.5 4 7.5 -4 7.5z"/></g>')
+      trails.append(
+        f'<g class="trip"><g transform="translate({x1:.1f} {y1:.1f})"><circle class="trip-origin" r="5"/></g>'
+        f'<path class="trail" id="{trail_id}" pathLength="1" d="M{x1:.1f} {y1:.1f}Q{cx:.1f} {cy:.1f} {x2:.1f} {y2:.1f}"/>{head}</g>')
+      travelers.append(f'<g class="traveler" data-trail="{trail_id}" transform="translate({x2:.1f} {y2:.1f})">'
+        f'<g class="traveler-body">{avatar(pid, name, drawn)}</g></g>')
+      who = f'<a href="{html(person_href(pid))}">{html(name)}</a>' if person_href else html(name)
+      before, after = trip['evento_de'], trip['evento_para']
+      moves.append(
+        f'<li class="timeline-move"><svg class="move-avatar" viewBox="-16 -16 32 32" width="40" height="40" aria-hidden="true">{avatar(pid, name, drawn)}</svg>'
+        f'<span class="move-who">{who}</span>'
+        f'<span class="move-route">{html(place_name(trip["de"]))}'
+        '<svg class="move-arrow" width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h17M13 2l6 5-6 5"/></svg>'
+        f'{html(place_name(trip["para"]))}</span>'
+        f'<small>{html(event_kind(before))}, {html(display_date(before["data"]))} → {html(event_kind(after))}, {html(display_date(after["data"]))}</small></li>')
+    for key, entry in sorted(places.items(), key=lambda item: -len(item[1]['eventos'])):
       place, count = entry['lugar'], len(entry['eventos'])
       x, y = project(place['lon'], place['lat'])
-      radius = 7 + 3.2 * math.sqrt(count - 1)
+      radius = radius_of[key]
       exact = place['precisao'] == 'municipio'
-      label = place['nome'] + (f' ({count})' if count > 1 else '')
-      shapes.append(
+      label = (place['nome'] if exact else place_name(place)) + (f' ({count})' if count > 1 else '')
+      people = entry['pessoas']
+      shown, rest = people[:SHOWN], len(people) - SHOWN
+      spacing = 2 * AVATAR - 6
+      left = -(len(shown) - 1 + (rest > 0)) * spacing / 2
+      top = (radius + AVATAR + 5) * (1 if key in from_above else -1)
+      used.update(shown)
+      faces = ''.join(avatar(pid, name_of.get(pid, pid), drawn, left + i * spacing, top, ' is-arriving' if (pid, key) in arriving else '')
+        for i, pid in enumerate(shown))
+      if rest > 0:
+        faces += (f'<g class="avatar-more" transform="translate({left + len(shown) * spacing:.1f} {top:.1f})">'
+          f'<circle r="{AVATAR - 2}"/><text y="4.5">+{rest}</text></g>')
+      markers.append(
         f'<g class="marker{"" if exact else " is-approximate"}" transform="translate({x:.1f} {y:.1f})">'
-        f'<g class="marker-body"><circle r="{radius:.1f}"/><text class="marker-label" x="{radius + 5:.1f}" y="4">{html(label)}</text></g></g>')
-    layers.append(f'<g class="decade-layer" data-decade="{index}">{"".join(shapes)}</g>')
+        f'<g class="marker-body"><circle r="{radius:.1f}"/><text class="marker-label" x="{radius + 5:.1f}" y="4">{html(label)}</text>'
+        f'<g class="avatars">{faces}</g></g></g>')
+    layers.append(f'<g class="decade-layer" data-decade="{index}">{"".join(trails + markers + travelers)}</g>')
     label = f'{decade}–{decade + 9}'
     summary = f'{len(own)} {"evento" if len(own) == 1 else "eventos"} em {len(places)} {"lugar" if len(places) == 1 else "lugares"} no mapa' if own else 'Nenhum evento datado nesta década.'
     ticks.append(f'<li><button type="button" data-decade-button="{index}" aria-controls="decada-{decade}"'
       f' style="--weight:{min(len(own), 6)}"><span>{decade}</span></button></li>')
     rows = ''.join(event_row(e, person_href, source_href) for e in own)
+    move_list = ''
+    if moves:
+      move_list = (f'<section class="timeline-moves" aria-labelledby="decada-{decade}-mudancas"><h3 id="decada-{decade}-mudancas">Mudanças de lugar entre registros</h3>'
+        f'<ul>{"".join(moves)}</ul></section>')
     panels.append(
       f'<section class="timeline-decade" id="decada-{decade}" data-decade-panel="{index}" data-label="{html(label)}"'
       f' data-summary="{html(summary)}" aria-labelledby="decada-{decade}-titulo">'
       f'<h2 id="decada-{decade}-titulo">Década de {decade}</h2><p class="timeline-decade-summary">{html(summary)}</p>'
-      + (f'<ol class="timeline-events">{rows}</ol>' if rows else '') + '</section>')
+      + move_list + (f'<ol class="timeline-events">{rows}</ol>' if rows else '') + '</section>')
 
   # Undated events with a place are listed; those with neither date nor place are only counted.
   outside = [e for e in events if e['inicio_decada'] is None and e['local']]
@@ -236,6 +337,7 @@ def render(model, title, person_href=None, source_href=None):
   svg = (
     f'<svg class="timeline-svg" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="timeline-map-title timeline-map-desc">'
     f'<title id="timeline-map-title">{html(title)}</title><desc id="timeline-map-desc">{html(description)}</desc>'
+    f'<defs><clipPath id="avatar-clip"><circle r="{AVATAR - 2}"/></clipPath>{"".join(symbol(pid, drawn[pid]) for pid in sorted(used) if pid in drawn)}</defs>'
     f'<rect class="sea" width="{WIDTH}" height="{HEIGHT}"/><g class="land">{land}</g><g class="states">{borders}</g>'
     f'<g class="map-labels" aria-hidden="true">{"".join(labels)}</g><g class="layers" aria-hidden="true">{"".join(layers)}</g></svg>')
   legend = (
@@ -243,7 +345,8 @@ def render(model, title, person_href=None, source_href=None):
     '<li><svg width="18" height="18" aria-hidden="true"><circle class="key-exact" cx="9" cy="9" r="6"/></svg>Sede do município citado</li>'
     '<li><svg width="18" height="18" aria-hidden="true"><circle class="key-approximate" cx="9" cy="9" r="6"/></svg>Estado ou país, sem posição exata</li>'
     '<li><svg width="18" height="18" aria-hidden="true"><circle class="key-past" cx="9" cy="9" r="3.5"/></svg>Décadas anteriores</li>'
-    '<li><svg width="26" height="18" aria-hidden="true"><path class="key-trail" d="M2 13Q13 1 24 13"/></svg>Eventos seguintes da mesma pessoa</li></ul>')
+    '<li><svg width="30" height="18" aria-hidden="true"><path class="key-trail" d="M2 14Q12 2 22 9"/><path class="key-arrow" d="M28 13l-8 -1.5 2.5 -2.5 -0.5 -3.5z"/></svg>Do registro anterior ao seguinte da mesma pessoa</li>'
+    '<li><svg width="18" height="18" aria-hidden="true"><circle class="key-avatar" cx="9" cy="9" r="7.5"/></svg>Retrato da carta da pessoa</li></ul>')
   controls = (
     '<div class="timeline-controls" data-timeline-controls hidden>'
     '<div class="timeline-buttons">'
@@ -276,8 +379,12 @@ def render(model, title, person_href=None, source_href=None):
   return fragment, summary, cited
 
 
+def event_kind(event):
+  return EVENT_LABELS.get(event['tipo'], event['tipo'].replace('_', ' ').capitalize())
+
+
 def event_row(event, person_href, source_href):
-  kind = EVENT_LABELS.get(event['tipo'], event['tipo'].replace('_', ' ').capitalize())
+  kind = event_kind(event)
   people = ', '.join(
     f'<a href="{html(person_href(pid))}">{html(name)}</a>' if person_href else html(name)
     for pid, name in zip(event['pessoas'], event['nomes']))
@@ -311,9 +418,11 @@ def main(argv=None):
     root = args.arvore.resolve()
     data, metadata = load(root)
     slug = metadata['id']
-    model = build(data, {p['id'] for p in data['pessoas']})
+    everyone = {p['id'] for p in data['pessoas']}
+    model = build(data, everyone)
     fragment, summary, _ = render(model, f'Lugares da família {metadata.get("titulo", slug)} por década',
-      person_href=lambda pid: f'/trees/{slug}/people/{pid}/', source_href=lambda sid: f'/trees/{slug}/sources/{sid}/')
+      person_href=lambda pid: f'/trees/{slug}/people/{pid}/', source_href=lambda sid: f'/trees/{slug}/sources/{sid}/',
+      portraits=portraits(data, everyone) if args.stdout else None)
     if args.stdout:
       print(json.dumps({'versao': VERSION, 'arvore': slug, 'resumo': summary, 'html': fragment}, ensure_ascii=False))
     else:

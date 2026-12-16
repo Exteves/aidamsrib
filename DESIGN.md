@@ -208,10 +208,12 @@ A página **Linha do tempo** e o artefato compartilham `site/timeline/timeline.c
   - Pontos da década atual: ouro com borda de sinople e o nome do lugar.
   - Pontos aproximados (estado ou país): contorno tracejado.
   - Décadas anteriores: pontos pequenos de latão.
-  - Linhas entre eventos seguintes da mesma pessoa: traço de tinta de latão.
-  - Os rótulos mantêm o tamanho na tela em qualquer largura.
+  - Retratos: a ilustração da carta Até Adão de cada pessoa, recortada na cabeça e nos ombros, num anel de sinople acima do lugar (abaixo, quando uma seta chega de cima). Até quatro retratos por lugar; os demais viram um selo “+n” em sinople. Sem retrato, as iniciais em sinople sobre a superfície.
+  - Setas entre registros seguintes da mesma pessoa em outro lugar: traço de tinta de latão, anel vazado na origem e ponta triangular no destino. Ao chegar a década, a seta se desenha e o retrato da pessoa, com anel de ouro, percorre o caminho; ao chegar, entrega o lugar ao retrato do destino. Décadas anteriores mantêm a seta a 30%.
+  - Os rótulos, os retratos e as pontas mantêm o tamanho na tela em qualquer largura; no celular os retratos ficam a 62%.
+- **Mudanças de lugar entre registros:** acima da lista da década, uma grade com o retrato, a pessoa, origem → destino (município com UF ou “estado”) e os dois registros com data.
 - **Lista da década:** é um livro de registro com data, evento e pessoa, local citado com a nota de precisão, etiqueta de evidência e fontes. No celular, os botões de década mostram só os ícones e a régua rola por dentro, sem rolagem lateral da página.
-- **Movimento reduzido:** as transições de pontos e linhas são desligadas. Com o JavaScript desligado, todas as décadas aparecem juntas.
+- **Movimento reduzido:** as transições de pontos, setas e retratos são desligadas e ninguém percorre o caminho. Com o JavaScript desligado, todas as décadas aparecem juntas, com as setas desenhadas e os retratos.
 
 ### Inputs / Fields
 
