@@ -55,7 +55,7 @@ test('a carta tem tamanho fixo e reduz o texto longo até caber', () => {
     resumo_vida: documented('Viveu muitos anos ensinando e viajando pelo sertão. '.repeat(12)),
     conquistas: Array.from({ length: 8 }, (_, i) => documented(`Conquista longa número ${i} com descrição extensa`)),
   }, options);
-  assert.equal(size(ordinary), '360x660');
+  assert.equal(size(ordinary), '360x503');
   assert.equal(size(long), size(ordinary));
   assert.equal(size(renderCardBack()), size(ordinary));
   for (const [tag] of long.matchAll(/<text [^>]*textLength[^>]*>/g)) {
@@ -63,7 +63,7 @@ test('a carta tem tamanho fixo e reduz o texto longo até caber', () => {
     const [x, y, length] = ['x', 'y', 'textLength'].map(name => Number(attr(name)));
     const start = { middle: x - length / 2, end: x - length }[attr('text-anchor')] ?? x;
     assert.ok(start >= 30 && start + length <= 330, `texto fora da borda em ${x},${y}`);
-    assert.ok(y < 646, `texto abaixo da borda em ${y}`);
+    assert.ok(y < 489, `texto abaixo da borda em ${y}`);
   }
   assert.match(long, /…</);
   const nameSize = svg => Number(svg.match(/font-size="([\d.]+)"[^>]*font-weight="bold" text-anchor="middle"/)[1]);

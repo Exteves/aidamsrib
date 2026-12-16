@@ -200,13 +200,20 @@ function crossMark(x, y) {
 
 // Every card of the deck has the same size, whatever the record holds: text
 // shrinks, wraps and, at the smallest legible size, ends with an ellipsis.
+// The deck is printed at the standard trading-card size, 63 x 88 mm: one unit
+// is 0.175 mm, so 12 units of type are about 6 pt on paper.
 export const CARD_WIDTH = 360;
-export const CARD_HEIGHT = 660;
-const NAME_BOX = [52, 112];
-const PORTRAIT_Y = 120;
-const FACTS_BOX = [430, 598];
-const FOOTER_RULE = 605;
-const FOOTER_BASELINE = 633;
+export const CARD_HEIGHT = 503;
+export const CARD_MM = [63, 88];
+const NAME_BOX = [48, 94];
+// The portrait is a landscape window on the square artwork, cropped around
+// the head and shoulders.
+const PORTRAIT_Y = 100;
+const PORTRAIT_HEIGHT = 178;
+const ART_TOP = 44;
+const FACTS_BOX = [290, 449];
+const FOOTER_RULE = 455;
+const FOOTER_BASELINE = 478;
 
 // Wraps text in at most maxLines; at minSize the last line is cut with "…".
 function fit(text, { width, maxSize, minSize, step = 0.5, maxLines }) {
@@ -244,14 +251,14 @@ function birthBand(date, place) {
   const right = 308;
   const gap = 12;
   const iconWidth = 15;
-  for (let size = 12; size >= 9.5; size -= 0.5) {
+  for (let size = 12.5; size >= 11; size -= 0.5) {
     if (iconWidth + textWidth(date, size) + gap + textWidth(place, size * 0.92) <= right - left) {
       return { size, dateLines: [date], placeLines: [place], placeSize: size * 0.92 };
     }
   }
-  const dateFit = fit(date, { width: 96, maxSize: 10, minSize: 7, maxLines: () => 2 });
+  const dateFit = fit(date, { width: 96, maxSize: 11, minSize: 10.5, maxLines: () => 2 });
   const used = iconWidth + Math.max(...dateFit.lines.map(l => textWidth(l, dateFit.size)));
-  const placeFit = fit(place, { width: right - left - used - gap, maxSize: 9.5, minSize: 6.5, maxLines: () => 2 });
+  const placeFit = fit(place, { width: right - left - used - gap, maxSize: 10.5, minSize: 10, maxLines: () => 2 });
   return { size: dateFit.size, dateLines: dateFit.lines, placeLines: placeFit.lines, placeSize: placeFit.size };
 }
 
@@ -317,7 +324,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
 
   const heading = name ? label(name) : title;
   const nameHeight = NAME_BOX[1] - NAME_BOX[0];
-  const nameFit = fit(heading, { width: 284, maxSize: 28, minSize: 13, maxLines: size => Math.floor(nameHeight / (size + 1)) });
+  const nameFit = fit(heading, { width: 284, maxSize: 26, minSize: 15, maxLines: size => Math.floor(nameHeight / (size + 1)) });
   const nameBlock = nameFit.lines.length * (nameFit.size + 1);
   const nameTop = NAME_BOX[0] + (nameHeight - nameBlock) / 2;
   const nameText = nameFit.lines.map((line, i) => textLine(line, 180, nameTop + (i + 1) * (nameFit.size + 1) - nameFit.size * 0.22, nameFit.size, ' font-weight="bold" text-anchor="middle"')).join('');
@@ -359,7 +366,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   // Each block is marked by an icon beside its first line, never a line of its own.
   const measure = (sized, size) => sized.reduce((sum, cells) => sum + blockLines(cells) * (size + 3), 0) + gap * Math.max(0, sized.length - 1);
   let layout;
-  for (let size = 13; size >= 8.5; size -= 0.5) {
+  for (let size = 13; size >= 11.5; size -= 0.5) {
     const sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: lay(cell, size) })));
     layout = { size, sized, height: measure(sized, size) };
     if (layout.height <= room) break;
@@ -400,7 +407,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     // a Christian faith is recorded.
     const resting = [deathDates.length && joined(deathDates), deathPlaces.length && joined(deathPlaces)].filter(Boolean).join(', ') || 'Data e local desconhecidos';
     const width = christian ? 272 : 296;
-    const footer = fit(resting, { width, maxSize: 14.5, minSize: 9, maxLines: size => (size > 11 ? 1 : 2) });
+    const footer = fit(resting, { width, maxSize: 14, minSize: 11, maxLines: size => (size > 12 ? 1 : 2) });
     const lineHeight = footer.size + 2;
     const first = FOOTER_BASELINE - (footer.lines.length - 1) * lineHeight / 2;
     farewell = footer.lines.map((line, i) => {
@@ -437,14 +444,14 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${height}" viewBox="0 0 ${CARD_WIDTH} ${height}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif" fill="${ink}">
   <title>Carta de ${xml(title)}</title><desc>${xml(desc)}</desc>
-  <rect x="1" y="1" width="358" height="${height - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+  <rect class="card-edge" x="1" y="1" width="358" height="${height - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
   <rect x="7" y="7" width="346" height="${height - 14}" rx="9" fill="none" stroke="#967a52"/>
   <rect x="11" y="11" width="338" height="${height - 22}" rx="6" fill="none" stroke="${ink}" stroke-width="1.7"/>
   ${leafCorner(15, 15, 1)}${leafCorner(345, 15, -1)}
   ${star(58, bandTop - band.size * 0.36, 6.5)}<g fill="#6c4f33">${bandText}</g>
   ${nameText}
-  <rect x="26" y="${PORTRAIT_Y - 4}" width="308" height="308" fill="${ink}"/><rect x="28" y="${PORTRAIT_Y - 2}" width="304" height="304" fill="#c39658"/>
-  <svg x="30" y="${PORTRAIT_Y}" width="300" height="300" viewBox="0 0 300 300" overflow="hidden">${art}</svg>
+  <rect x="26" y="${PORTRAIT_Y - 4}" width="308" height="${PORTRAIT_HEIGHT + 8}" fill="${ink}"/><rect x="28" y="${PORTRAIT_Y - 2}" width="304" height="${PORTRAIT_HEIGHT + 4}" fill="#c39658"/>
+  <svg x="30" y="${PORTRAIT_Y}" width="300" height="${PORTRAIT_HEIGHT}" viewBox="0 ${ART_TOP} 300 ${PORTRAIT_HEIGHT}" overflow="hidden">${art}</svg>
   ${cells.join('')}${deceased ? sectionRule(FOOTER_RULE) : ''}${farewell}
   </svg>\n`;
   // Empty interpolations leave blank, indented lines in the template.
@@ -461,9 +468,9 @@ export function renderCardBack() {
   const mid = h / 2;
   const green = '#173f35';
   const gold = '#efd16c';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="${h}" viewBox="0 0 360 ${h}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${h}" viewBox="0 0 ${CARD_WIDTH} ${h}" role="img" xml:lang="pt-BR" font-family="Georgia, 'Times New Roman', serif">
   <title>Até Adão</title><desc>Verso das cartas do baralho Até Adão, com o símbolo do AIdam’s Rib.</desc>
-  <rect x="1" y="1" width="358" height="${h - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+  <rect class="card-edge" x="1" y="1" width="358" height="${h - 2}" rx="14" fill="${paper}" stroke="${ink}" stroke-width="2"/>
   <rect x="11" y="11" width="338" height="${h - 22}" rx="6" fill="${green}" stroke="${ink}" stroke-width="1.7"/>
   <rect x="19" y="19" width="322" height="${h - 38}" rx="3" fill="none" stroke="${gold}" stroke-width="1.2"/>
   <rect x="24" y="24" width="312" height="${h - 48}" rx="2" fill="none" stroke="${gold}" stroke-width=".6"/>
@@ -471,5 +478,23 @@ export function renderCardBack() {
   <path d="M120 ${mid - 26}h48m24 0h48" stroke="${gold}" stroke-width="1"/><path d="m173 ${mid - 26} 7-4 7 4-7 4Z" fill="${gold}"/>
   <svg x="125" y="${mid - 10}" width="110" height="110" viewBox="0 0 256 256" aria-hidden="true"><g fill="${gold}">${brandSymbol}</g></svg>
   <text x="180" y="${mid + 124}" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" letter-spacing="2.4" fill="${gold}">AIDAM’S RIB</text>
+</svg>\n`;
+}
+
+// Print version for a print shop: the card at 63 x 88 mm with 3 mm of bleed on
+// every side (69 x 94 mm). The paper runs into the bleed and the dark edge line
+// is dropped, since the cut, not a stroke, makes the edge; the die rounds the
+// corners. Keep text and frames inside the inner frame, the safe area.
+export const BLEED_MM = 3;
+export function printCard(svg) {
+  const bleed = BLEED_MM * CARD_WIDTH / CARD_MM[0];
+  const [w, h] = [CARD_WIDTH + 2 * bleed, CARD_HEIGHT + 2 * bleed].map(v => +v.toFixed(3));
+  const card = svg.trimEnd()
+    .replace(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" /, '<svg ')
+    .replace(/(<rect class="card-edge"[^>]*?) stroke="[^"]*" stroke-width="[^"]*"/, '$1')
+    .replace(/ rx="14"(?= fill="[^"]*"\/>)/, '');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_MM[0] + 2 * BLEED_MM}mm" height="${CARD_MM[1] + 2 * BLEED_MM}mm" viewBox="${-bleed.toFixed(3)} ${-bleed.toFixed(3)} ${w} ${h}">
+<rect x="${-bleed.toFixed(3)}" y="${-bleed.toFixed(3)}" width="${w}" height="${h}" fill="${paper}"/>
+${card}
 </svg>\n`;
 }
