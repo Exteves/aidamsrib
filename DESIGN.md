@@ -219,6 +219,13 @@ A página **Linha do tempo** e o artefato compartilham `site/timeline/timeline.c
   - Décadas anteriores: pontos pequenos de latão.
   - Retratos: a ilustração da carta Até Adão de cada pessoa, recortada na cabeça e nos ombros, num anel de sinople acima do lugar (abaixo, quando uma seta chega de cima). Até quatro retratos por lugar; os demais viram um selo “+n” em sinople. Sem retrato, as iniciais em sinople sobre a superfície.
   - Setas entre registros seguintes da mesma pessoa em outro lugar: traço de tinta de latão, anel vazado na origem e ponta triangular no destino. Ao chegar a década, a seta se desenha e o retrato da pessoa, com anel de ouro, percorre o caminho; ao chegar, entrega o lugar ao retrato do destino. Décadas anteriores mantêm a seta a 30%.
+  - Cada retrato tem embaixo o nome e o último sobrenome, com halo de superfície. A pessoa fica no mapa de uma década para outra, no último lugar registrado. Numa década sem registro dela, o anel fica tracejado e o rosto, um pouco apagado. O nascimento de um filho conta como registro da mãe, e um casamento com data e lugar conta para os dois cônjuges.
+  - Os eventos da década viram animação, nesta ordem:
+    1. as mudanças, uma depois da outra;
+    2. o nascimento, com o retrato surgindo;
+    3. o óbito registrado: um † em tinta à esquerda do retrato, que depois se apaga;
+    4. a saída de quem não tem óbito registrado: o retrato se apaga sem o †, na década seguinte a 90 anos do nascimento.
+  - A reprodução espera os eventos da década antes de avançar. Lugares próximos alternam os grupos de retratos acima e abaixo do ponto.
   - Os rótulos, os retratos e as pontas mantêm o tamanho na tela em qualquer largura; no celular os retratos ficam a 62%.
 - **Mudanças de lugar entre registros:** acima da lista da década, uma grade com o retrato, a pessoa, origem → destino (município com UF ou “estado”) e os dois registros com data.
 - **Lista da década:** é um livro de registro com data, evento e pessoa, local citado com a nota de precisão, etiqueta de evidência e fontes. No celular, os botões de década mostram só os ícones e a régua rola por dentro, sem rolagem lateral da página.

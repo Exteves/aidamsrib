@@ -101,6 +101,38 @@ class BuildTests(unittest.TestCase):
     self.assertIn('Bahia (estado)</span>', fragment)
     self.assertIn('class="avatar is-arriving" data-person="p001"', fragment)
 
+  def test_pessoa_permanece_no_ultimo_lugar_ate_o_obito(self):
+    self.data['pessoas'][0]['eventos'] = [{'tipo': 'obito', 'data': {'valor': '1975-03-02', 'estado': 'documentado', 'fontes': [{'id': 'f001'}]},
+      'local': {'valor': 'São Paulo, SP, Brasil', 'estado': 'documentado', 'fontes': [{'id': 'f001'}]}, 'estado': 'documentado', 'fontes': [{'id': 'f001'}]}]
+    model = t.build(self.data, {'p001', 'p002'})
+    presence = t.presence_by_decade(model['eventos'], model['decadas'])
+    self.assertEqual(presence[1930]['p001'][1], 'nascimento')
+    self.assertEqual((presence[1950]['p001'][0]['nome'], presence[1950]['p001'][1]), ('Cotegipe', 'presumida'))
+    self.assertEqual((presence[1970]['p001'][0]['nome'], presence[1970]['p001'][1]), ('São Paulo', 'obito'))
+    self.assertNotIn('p002', presence[1940])  # Nobody appears before their first positioned record.
+    self.assertEqual(presence[1960]['p002'][1], 'presumida')
+    fragment = t.render(model, 'Teste')[0]
+    self.assertIn('class="avatar is-arriving is-dying" data-person="p001"', fragment)
+    self.assertIn('class="avatar-cross"', fragment)
+    self.assertIn('<tspan x="0">Ana</tspan>', fragment)
+    self.assertIn('data-hold="', fragment)
+
+  def test_registro_so_com_a_uf_nao_tira_a_pessoa_do_municipio(self):
+    city, state = t.resolve('Cotegipe, BA, Brasil')[0], t.resolve('Bahia, Brasil')[0]
+    self.assertTrue(t.within(state, city))
+    self.assertFalse(t.within(t.resolve('Barra do Rio Grande, Bahia, Brasil')[0], city))  # Another, unresolved locality.
+    events = [{'inicio_decada': 1900, 'pessoas': ['p9'], 'tipo': 'nascimento', 'data': {'inicio': '1901-01-01'}, 'lugares': [city]},
+      {'inicio_decada': 1950, 'pessoas': ['p9'], 'tipo': 'obito', 'data': {'inicio': '1950-01-01'}, 'lugares': [state]}]
+    self.assertEqual(t.presence_by_decade(events, [1900, 1950])[1950]['p9'][0]['nome'], 'Cotegipe')
+
+  def test_sem_obito_a_pessoa_sai_sem_cruz(self):
+    events = [{'inicio_decada': 1900, 'pessoas': ['p9'], 'tipo': 'nascimento', 'data': {'inicio': '1901-01-01'},
+      'lugares': [t.resolve('Cotegipe, BA, Brasil')[0]]}]
+    presence = t.presence_by_decade(events, list(range(1900, 2010, 10)))
+    self.assertEqual(presence[1990]['p9'][1], 'presumida')
+    self.assertEqual(presence[2000]['p9'][1], 'saindo')
+    self.assertNotIn(2010, presence)
+
   def test_retratos_saem_do_gerador_das_cartas(self):
     data = g.read_tree(EXAMPLE.resolve())
     ids = {p['id'] for p in data['pessoas'][:2]}
