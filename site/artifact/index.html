@@ -16,6 +16,7 @@ ${font_license}
       font-weight: 200 900;
       font-display: swap;
     }
+${tokens}
 ${styles}
   </style>
 </head>
@@ -27,62 +28,48 @@ ${styles}
         AIdam’s Rib
       </a>
       <nav class="section-links" aria-label="Seções do artefato">
-        <a href="#inicio" id="tree-link">Árvore</a>
+        <a href="#arvore">Árvore</a>
+        <a href="#linha-do-tempo">Linha do tempo</a>
         <a href="#pessoas">Pessoas</a>
         <a href="#fontes">Fontes</a>
       </nav>
     </div>
   </header>
+  <svg class="sprite" width="0" height="0" aria-hidden="true"><defs><clipPath id="node-clip"><circle r="27"/></clipPath>${sprite}</defs></svg>
   <main class="container" id="inicio">
-    <div class="introduction">
-      <div>
-        <h1>${title}</h1>
-        <p>Pessoa de partida <strong>${root_name}</strong></p>
-      </div>
-      <p class="coverage"><strong>${people_count}</strong> <span>${people_label}</span> <strong>${source_count}</strong> <span>${source_label}</span></p>
-    </div>
+    <header class="family-head">
+      <h1>${title}</h1>
+      <div class="family-history">${history}</div>
+      <dl class="figures">
+        <div><dt>Pessoas</dt><dd>${people_count}</dd></div>
+        <div><dt>Gerações</dt><dd>${generations}</dd></div>
+        <div><dt>Fontes citadas</dt><dd>${source_count}</dd></div>
+      </dl>
+    </header>
 
-    <section class="tree" id="arvore" aria-labelledby="tree-title" hidden>
-      <div class="tree-toolbar">
-        <div>
-          <h2 id="tree-title">Árvore de ascendentes</h2>
-          <p>Selecione uma pessoa para consultar o perfil.</p>
+    <section class="family-stage" id="arvore" aria-labelledby="tree-title">
+      <div class="family-tree">
+        <div class="family-tree-head">
+          <h2 id="tree-title">Árvore a partir de ${root_name}</h2>
+          <p>Toque numa pessoa para ver a carta e com quem ela teve o filho da geração de baixo.</p>
         </div>
-        <div class="tree-controls">
-          <label for="depth">Gerações</label>
-          <select id="depth">
-            <option value="2">2</option>
-            <option value="3" selected>3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-          </select>
-          <button type="button" id="reset-tree" hidden>Voltar à raiz</button>
-        </div>
-      </div>
-      <div class="chart-scroll" tabindex="0" role="region" aria-label="Diagrama de ascendência">
-        <div class="diagram" id="diagram"></div>
-      </div>
-      <div class="tree-footer">
+        <div class="tree-scroll" tabindex="0" role="region" aria-label="Árvore de ascendentes">${tree}</div>
         <ul class="legend" aria-label="Evidência dos vínculos">
           <li data-evidence="documentado">Documentado</li>
           <li data-evidence="relato">Relato</li>
           <li data-evidence="hipotese">Hipótese</li>
           <li data-evidence="nao_avaliada">Não avaliado</li>
         </ul>
-        <p class="scroll-hint" hidden>Deslize no diagrama para ver mais pessoas.</p>
-        <p id="tree-status" class="tree-status" role="status"></p>
-        <a href="#inicio" id="selected-profile">Ver perfil selecionado</a>
       </div>
+      <section class="profile-register" id="perfil" aria-label="Carta e perfil" aria-live="polite">
+        ${profiles}
+      </section>
     </section>
 
-    <section class="profile-register" aria-label="Perfis">
-      <div class="profile-toolbar">
-        <h2>Perfil</h2>
-        <div class="profile-actions" hidden>
-          <button type="button" id="focus-person">Usar como pessoa de partida</button>
-        </div>
-      </div>
-      ${profiles}
+    <section class="family-timeline" id="linha-do-tempo" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">Linha do tempo</h2>
+      <p class="family-timeline-lead">${span}</p>
+      ${timeline}
     </section>
 
     <section class="register" id="pessoas" aria-labelledby="people-title">
@@ -96,7 +83,6 @@ ${styles}
       <p id="people-status" role="status" hidden></p>
       <ul class="people-list">${index}</ul>
     </section>
-
     <section class="register" id="fontes" aria-labelledby="sources-title">
       <div class="register-heading"><h2 id="sources-title">Referências às fontes</h2></div>
       ${sources}

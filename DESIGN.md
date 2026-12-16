@@ -199,6 +199,15 @@ Rótulos do canvas usam Source Sans 3, texturas com `SRGBColorSpace` e retângul
 
 A busca textual mostra contagem, estado vazio e ação de limpar com retorno de foco. Falha de WebGL oculta o canvas vazio e desativa ações de câmera, preservando contexto HTML, busca, perfis e fontes. Pessoa, modo, gerações e checkbox familiar permanecem na URL; preserve essas escolhas ao navegar pelo estado da árvore.
 
+### Artefato da família
+
+O artefato da árvore (`site/artifact/index.html`, `family.css`, `artifact.js`) segue esta ordem:
+- **Cabeçalho:** o título e o resumo da história em texto corrido, em duas colunas no desktop. Abaixo vêm os números de pessoas, gerações e fontes, e depois o filete duplo de latão.
+- **Palco:** à esquerda, a árvore numa área rolável em papel-2. Os mais antigos ficam em cima. Cada pessoa tem um retrato da carta num anel de sinople, o nome e os anos. O casal fica lado a lado, ligado por uma barra, e uma linha desce até o filho. A cor e o tracejado das linhas seguem a evidência da filiação. À direita, fixo, fica o painel com a carta Até Adão, o nome, a família em miniatura (casal em cima, filho embaixo), a união com o seu estado, os fatos e os vínculos.
+- **Seleção:** a pessoa escolhida fica em ouro claro com borda de ouro. O parceiro ganha borda de sinople e o filho, borda tracejada de sinople. As linhas do casal até o filho se desenham em sinople. A carta entra girando, depois a barra do casal cresce, a linha desce e o filho aparece. Com movimento reduzido, tudo aparece pronto.
+- **Celular:** o painel vai para baixo da árvore, e a página rola até a carta ao tocar numa pessoa.
+- Depois do palco vêm a linha do tempo com mapa do mesmo recorte, as pessoas e as fontes.
+
 ### Linha do tempo
 
 A página **Linha do tempo** e o artefato compartilham `site/timeline/timeline.css` e `timeline.js`. A ordem da página é esta: os controles (Reproduzir na cor de sinople, que passa a ouro com o rótulo Pausar enquanto toca; década anterior e próxima; um estado textual com a década e os totais), a régua das décadas, o mapa e a lista da década.

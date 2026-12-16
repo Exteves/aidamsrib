@@ -126,22 +126,30 @@ def build(data, selected):
   return {'eventos': events, 'decadas': decades, 'trajetos': paths}
 
 
-def portraits(data, ids):
-  """Card portraits drawn by the site's card generator; an empty result falls back to initials."""
-  people = [p for p in data['pessoas'] if p['id'] in ids]
-  if not people:
-    return {}
+def illustrations(data, ids, cards=False):
+  """Card portraits (and, with cards, whole cards) drawn by the site's card generator; empty without Node."""
+  if not any(p['id'] in ids for p in data['pessoas']):
+    return ({}, {}) if cards else {}
   payload = json.dumps({'pessoas': data['pessoas'], 'relacoes': data.get('relacoes', []), 'ids': sorted(ids)}, ensure_ascii=False)
+  empty = ({}, {}) if cards else {}
   try:
-    done = subprocess.run(['node', str(PORTRAITS), '--stdin'], input=payload, capture_output=True, text=True, timeout=120, check=False)
+    done = subprocess.run(['node', str(PORTRAITS), '--stdin', *(['--cards'] if cards else [])], input=payload,
+      capture_output=True, text=True, timeout=180, check=False)
   except (OSError, subprocess.SubprocessError):
-    return {}
+    return empty
   if done.returncode != 0:
-    return {}
+    return empty
   try:
-    return {pid: svg for pid, svg in json.loads(done.stdout).items() if isinstance(svg, str)}
+    result = json.loads(done.stdout)
   except ValueError:
-    return {}
+    return empty
+  def clean(found):
+    return {pid: svg for pid, svg in found.items() if isinstance(svg, str)}
+  return (clean(result['portraits']), clean(result['cards'])) if cards else clean(result)
+
+
+def portraits(data, ids):
+  return illustrations(data, ids)
 
 
 def place_name(place):
@@ -224,8 +232,11 @@ def display_date(when):
   return literal or 'Data não informada'
 
 
-def render(model, title, person_href=None, source_href=None, portraits=None):
-  """Render the shared timeline fragment; the site and the artifact link people and sources differently."""
+def render(model, title, person_href=None, source_href=None, portraits=None, symbols=True):
+  """Render the shared timeline fragment; the site and the artifact link people and sources differently.
+
+  symbols=False leaves the portrait <symbol>s to a page that already defines them.
+  """
   *_, states, countries = gazetteer()
   events, decades = model['eventos'], model['decadas']
   positioned = {p['chave']: p for e in events if e['inicio_decada'] is not None for p in e['lugares'] if 'chave' in p}
@@ -337,7 +348,7 @@ def render(model, title, person_href=None, source_href=None, portraits=None):
   svg = (
     f'<svg class="timeline-svg" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="timeline-map-title timeline-map-desc">'
     f'<title id="timeline-map-title">{html(title)}</title><desc id="timeline-map-desc">{html(description)}</desc>'
-    f'<defs><clipPath id="avatar-clip"><circle r="{AVATAR - 2}"/></clipPath>{"".join(symbol(pid, drawn[pid]) for pid in sorted(used) if pid in drawn)}</defs>'
+    f'<defs><clipPath id="avatar-clip"><circle r="{AVATAR - 2}"/></clipPath>{"".join(symbol(pid, drawn[pid]) for pid in sorted(used) if pid in drawn) if symbols else ""}</defs>'
     f'<rect class="sea" width="{WIDTH}" height="{HEIGHT}"/><g class="land">{land}</g><g class="states">{borders}</g>'
     f'<g class="map-labels" aria-hidden="true">{"".join(labels)}</g><g class="layers" aria-hidden="true">{"".join(layers)}</g></svg>')
   legend = (
