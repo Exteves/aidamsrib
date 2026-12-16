@@ -172,14 +172,19 @@ function isChristian(person, events, occupations) {
   return occupations.some(job => reliable.has(job.state) && christianOffice.test(plainText(job.value)));
 }
 
-// Label icons in a 10 x 10 box, drawn in the label ink. Vida is a sprout,
-// profissão a hammer. The SVG description keeps the words.
+// Label icons in a 10 x 10 box, drawn in the label ink: a hammer for the
+// professions, an eye for the appearance, a sprout for the life summary and a
+// trophy for the achievements. The SVG description keeps the words.
 const labelInk = '#725638';
 const labelIcons = {
   vida: '<path d="M5 10V4.6" stroke="' + labelInk + '" stroke-width="1.2" fill="none"/><path d="M5 6.2C5 3.4 3 2 .4 2C.4 4.6 2.4 6.2 5 6.2ZM5 4.8C5 2.2 6.9.4 9.6.4C9.6 3 7.6 4.8 5 4.8Z" fill="' + labelInk + '"/>',
   // A hammer, tilted so it does not read as a letter T.
   profissao: '<g transform="rotate(-35 5 5)"><path d="M1 .8h5.4c1.4 0 2.6.5 3.4 1.4l-.4.4c-.7-.4-1.5-.5-2.3-.5H6.4v1.9H1Z" fill="' + labelInk + '"/><path d="M2.9 4h1.9v6.2H2.9Z" fill="' + labelInk + '"/></g>',
 };
+Object.assign(labelIcons, {
+  aparencia: '<path d="M.5 5C1.7 2.9 3.2 1.9 5 1.9S8.3 2.9 9.5 5C8.3 7.1 6.8 8.1 5 8.1S1.7 7.1.5 5Z" fill="none" stroke="' + labelInk + '" stroke-width="1.1" stroke-linejoin="round"/><circle cx="5" cy="5" r="1.7" fill="' + labelInk + '"/>',
+  conquista: '<path d="M2.6.6h4.8v3.3C7.4 5.5 6.3 6.5 5 6.5S2.6 5.5 2.6 3.9Z" fill="' + labelInk + '"/><path d="M2.6 1.5H1.1c0 1.5.6 2.4 1.7 2.6M7.4 1.5h1.5c0 1.5-.6 2.4-1.7 2.6" fill="none" stroke="' + labelInk + '" stroke-width=".9"/><path d="M4.3 6.3h1.4v1.9H4.3ZM2.5 8.3h5v1.3h-5Z" fill="' + labelInk + '"/>',
+});
 const iconMark = (name, x, y) => `<g class="icon-${name}" transform="translate(${x} ${y.toFixed(1)})">${labelIcons[name]}</g>`;
 
 // The recorded sex as its symbol, in a 10 x 12 box: ♀ or ♂.
@@ -340,21 +345,19 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
       else parts.push({ prefix: trait.prefix, text: trait.prefix ? `${trait.prefix} ${text}` : text });
     }
     const text = parts.map(part => part.text).join(' · ');
-    blocks.push([{ label: 'Aparência', text: text[0].toLocaleUpperCase('pt-BR') + text.slice(1), x: 31, width: 298 }]);
+    blocks.push([{ icon: 'aparencia', text: text[0].toLocaleUpperCase('pt-BR') + text.slice(1), x: 31 + indent, width: 298 - indent }]);
   }
   if (summary) blocks.push([{ icon: 'vida', text: label(summary), x: 31 + indent, width: 298 - indent, italic: true }]);
-  if (achievements.length) blocks.push([{ label: achievements.length > 1 ? 'Conquistas' : 'Conquista', text: joined(achievements), x: 31, width: 298 }]);
+  if (achievements.length) blocks.push([{ icon: 'conquista', text: joined(achievements), x: 31 + indent, width: 298 - indent }]);
   const room = FACTS_BOX[1] - FACTS_BOX[0];
   const gap = 5;
-  const subhead = 11;
   const blockLines = cells => Math.max(...cells.map(c => Math.max(c.lines.length, c.symbol ? 1 : 0)));
   const lay = (cell, size, maxLines) => {
     if (cell.symbol) return cell.text ? [cell.text] : [];
     return maxLines ? fit(cell.text, { width: cell.width, maxSize: size, minSize: size, maxLines: () => maxLines }).lines : wrap(cell.text, size, cell.width);
   };
-  // Only text labels take a line of their own; icons sit beside the first line.
-  const head = cells => (cells.some(c => c.label) ? subhead : 0);
-  const measure = (sized, size) => sized.reduce((sum, cells) => sum + head(cells) + blockLines(cells) * (size + 3), 0) + gap * Math.max(0, sized.length - 1);
+  // Each block is marked by an icon beside its first line, never a line of its own.
+  const measure = (sized, size) => sized.reduce((sum, cells) => sum + blockLines(cells) * (size + 3), 0) + gap * Math.max(0, sized.length - 1);
   let layout;
   for (let size = 13; size >= 8.5; size -= 0.5) {
     const sized = blocks.map(cells => cells.map(cell => ({ ...cell, lines: lay(cell, size) })));
@@ -365,7 +368,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
     // At the smallest size the longest blocks give up lines first, so a long
     // summary never hides the profession.
     const allowed = layout.sized.map(blockLines);
-    const lineRoom = Math.floor((room - gap * (blocks.length - 1) - blocks.reduce((sum, cells) => sum + head(cells), 0)) / (layout.size + 3));
+    const lineRoom = Math.floor((room - gap * (blocks.length - 1)) / (layout.size + 3));
     while (allowed.reduce((a, b) => a + b, 0) > Math.max(lineRoom, blocks.length)) {
       const longest = allowed.indexOf(Math.max(...allowed));
       if (allowed[longest] <= 1) break;
@@ -377,12 +380,9 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
   let y = FACTS_BOX[0] + Math.max(0, (room - (layout?.height ?? 0)) / 2);
   const cells = [];
   for (const block of layout?.sized ?? []) {
-    const top = y + 8;
-    const offset = head(block);
     for (const cell of block) {
-      const baseline = i => y + offset + (i + 1) * (layout.size + 3) - 2;
+      const baseline = i => y + (i + 1) * (layout.size + 3) - 2;
       if (cell.icon) cells.push(iconMark(cell.icon, cell.x - indent, baseline(0) - Math.min(10, layout.size * 0.75)));
-      else if (cell.label) cells.push(`<text x="${cell.x}" y="${top.toFixed(1)}" font-family="sans-serif" font-size="9" letter-spacing="1.5" font-weight="bold" fill="${labelInk}">${cell.label.toLocaleUpperCase('pt-BR')}</text>`);
       if (cell.symbol) {
         cells.push(sexMark(cell.symbol, cell.x, baseline(0) - 10.5));
         if (cell.text) cells.push(textLine(cell.text, cell.x + 12, baseline(0), layout.size * 0.8));
@@ -390,7 +390,7 @@ export function renderPersonCard(person, { currentYear = new Date().getUTCFullYe
       }
       cell.lines.forEach((line, i) => cells.push(textLine(line, cell.x, baseline(i), layout.size, cell.italic ? ' font-style="italic"' : '')));
     }
-    y += offset + blockLines(block) * (layout.size + 3) + gap;
+    y += blockLines(block) * (layout.size + 3) + gap;
   }
 
   const christian = deceased && isChristian(person, events, occupations);

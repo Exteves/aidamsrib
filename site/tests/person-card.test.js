@@ -153,10 +153,10 @@ test('verso do baralho traz a marca', () => {
   assert.ok(back.includes('Até Adão') && back.includes('AIDAM’S RIB'));
 });
 
-test('traços físicos registrados mudam a figura e aparecem na linha Aparência', () => {
+test('traços físicos registrados mudam a figura e aparecem na linha do olho', () => {
   const person = { id: 'p1', nome: documented('Pessoa de exemplo') };
   const neutral = renderPersonCard(person, options);
-  assert.doesNotMatch(neutral, /APARÊNCIA/);
+  assert.doesNotMatch(neutral, /icon-aparencia/);
   // Without sex or traits the hair still shows, in ink, over the paper-toned face.
   assert.ok(portrait(neutral).includes('M133 128q-16-6-17-24'));
   const traits = {
@@ -168,7 +168,7 @@ test('traços físicos registrados mudam a figura e aparecem na linha Aparência
   const art = portrait(svg);
   for (const colour of ['#a4532c', '#4f7fa6', '#c8956a']) assert.ok(art.includes(colour), colour);
   assert.ok(art.includes('M150 113q3 16 14 24'), 'barba');
-  assert.ok(svg.includes('>APARÊNCIA<'));
+  assert.ok(svg.includes('class="icon-aparencia"') && !svg.includes('APARÊNCIA'));
   const text = [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(m => m[1]).join(" ");
   assert.ok(text.includes("Cabelo ruivo, cacheado · olhos azuis · pele parda") && text.includes("cicatriz na testa (?)"), text);
   assert.ok(svg.includes('cor pele — parda (Documentado)'));
@@ -187,16 +187,16 @@ test('resumo da vida e conquistas ficam no corpo da carta, sem esconder profiss�
   };
   const svg = renderPersonCard(person, options);
   const text = [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(m => m[1]).join(' ');
-  for (const icon of ['icon-profissao', 'icon-vida']) assert.ok(svg.includes(`class="${icon}"`), icon);
-  assert.ok(text.includes('CONQUISTAS') && !/PROFISS|VIDA/.test(text), text);
+  for (const icon of ['icon-profissao', 'icon-vida', 'icon-conquista']) assert.ok(svg.includes(`class="${icon}"`), icon);
+  assert.ok(!/PROFISS|VIDA|CONQUISTA|APARÊNCIA/.test(text), text);
   assert.ok(text.includes('Padre; proprietário; professor · Lavrador'), text);
   assert.ok(text.includes('Fundou a escola da vila (?)'), text);
   assert.match(svg, /font-style="italic"[^>]*>Lecionou/);
   for (const d of ['Resumo da vida — Lecionou na Escola Normal e administrou as terras da família. (Relato)', 'Conquista — Fundou a escola da vila (Hipótese)']) assert.ok(svg.includes(d), d);
   const single = renderPersonCard({ nome: documented('X'), ocupacao: documented('Costureira'), conquistas: [documented('Abriu oficina')] }, options);
-  assert.ok(single.includes('class="icon-profissao"') && single.includes('>CONQUISTA<'));
+  assert.ok(single.includes('class="icon-profissao"') && single.includes('class="icon-conquista"'));
   const crowded = renderPersonCard({ ...person, resumo_vida: documented('Texto longo da vida. '.repeat(60)) }, options);
   assert.ok(crowded.includes('>01/01/1930<') || crowded.includes('>1930<'));
   assert.ok(/>Padre; proprietário;/.test(crowded) && /Lecionou|Texto longo/.test(crowded) && crowded.includes('…'));
-  assert.doesNotMatch(renderPersonCard({ nome: documented('X') }, options), /icon-vida|icon-profissao|CONQUISTA/);
+  assert.doesNotMatch(renderPersonCard({ nome: documented('X') }, options), /icon-vida|icon-profissao|icon-conquista/);
 });
