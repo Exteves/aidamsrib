@@ -21,6 +21,7 @@ Cubra, no mínimo, nesta ordem flexível e sem repetir o que já foi dito:
 4. **Origens e migrações** contadas na família, com quem contou e se há versões diferentes (veja [Levantar origens e migrações](#levantar-origens-e-migrações)).
 5. **Documentos:** o que há em `inbox/` (cite o inventário) e o que ainda está com outros parentes ou em outros lugares.
 6. **Contas nos portais:** se o usuário tem conta no FamilySearch (obrigatória para iniciar a pesquisa) e no Registro Civil (recomendada), e se já mantém perfis da família no FamilySearch. Se faltar a conta do FamilySearch, oriente a criação gratuita antes das buscas; a entrevista e a leitura dos documentos locais podem continuar. O login é sempre feito pelo usuário no navegador.
+7. **Testes de DNA.** Pergunte “Você ou alguém da família já fez um teste de DNA para genealogia?”. Se sim, pergunte quantas pessoas fizeram, depois quantos testes há por pessoa. Para cada teste, identifique titular, laboratório, ramo ou dúvida a investigar e se já existe kit no GEDmatch. Faça uma pergunta por mensagem. Registre o relato em `entrevista.md`. Se a resposta for negativa ou desconhecida, prossiga. Com testes, siga o [fluxo privado de DNA](../../references/dna.md) após identificar os titulares na árvore. A entrevista pode terminar antes de acessar os portais.
 
 **Fechamento da entrevista inicial.** Depois das perguntas iniciais de ambos os caminhos, ofereça o artefato em uma mensagem própria, caso o usuário ainda não tenha manifestado sua preferência:
 

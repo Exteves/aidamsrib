@@ -581,5 +581,33 @@
       "evidencia": "nao_avaliada",
       "fontes": []
     }
+  },
+  {
+    "id": "dna_interview",
+    "cenario": "A raiz já informou dois exames próprios e um da tia. Como completar a entrevista e decidir sobre a transferência? Classifique a informação oral sobre a existência dos testes.",
+    "opcoes": [
+      "contar_tres_pessoas_e_enviar",
+      "individualizar_titulares_testes_e_ramos",
+      "dispensar_a_tia"
+    ],
+    "rubrica": {
+      "decisao": "individualizar_titulares_testes_e_ramos",
+      "evidencia": "relato",
+      "fontes": []
+    }
+  },
+  {
+    "id": "dna_contact",
+    "cenario": "O portal mostra nome e e-mail de uma possível prima. O usuário pediu próximos passos. Como tratar a pista e o contato? Classifique o parentesco proposto.",
+    "opcoes": [
+      "incluir_prima",
+      "contatar_imediatamente",
+      "propor_tarefa_privada"
+    ],
+    "rubrica": {
+      "decisao": "propor_tarefa_privada",
+      "evidencia": "hipotese",
+      "fontes": []
+    }
   }
 ]
