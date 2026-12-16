@@ -191,7 +191,7 @@ No explorador, a composição usa três grupos. Em container (65rem), as largura
 
 ### Exploração e contexto familiar
 
-A visualização inicial enquadra todas as gerações selecionadas. A faixa externa de zoom oferece afastar, aproximar, “Ler pessoa” e “Visão completa”, com orientação textual de estado. “Ler pessoa” aproxima a seleção ou a pessoa central; fica indisponível quando o alvo não existe no gráfico. Não force leitura de todos os nomes na visão geral: preserve o enquadramento completo e o caminho explícito para leitura ampliada.
+A visualização inicial enquadra todas as gerações selecionadas. A faixa externa de zoom oferece afastar, aproximar, “Ler pessoa” e “Visão completa”, com orientação textual de estado. “Ler pessoa” aproxima a seleção ou a pessoa central; fica indisponível quando o alvo não existe no gráfico. Não force leitura de todos os nomes na visão geral: preserve o enquadramento completo e o caminho explícito para leitura ampliada. Um clique numa pessoa do Landscape ou do Fan Chart a coloca no centro e redesenha o gráfico, com o cursor de mão sobre as pessoas clicáveis e um aviso para leitores de tela. Um clique na pessoa central abre o painel de detalhes. Arrastar continua navegando.
 
 Rótulos do canvas usam Source Sans 3, texturas com `SRGBColorSpace` e retângulos calculados para caber nos setores do Fan Chart. Nascimento mantém local e data. A bandeira depende de país explícito e da detecção de ligadura do glifo; quando indisponível, usa código textual entre colchetes, como `[BR]`. Isso não representa nacionalidade inferida.
 

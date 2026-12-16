@@ -35,7 +35,8 @@ const payload = JSON.stringify({ pessoas: pessoas.map((p) => ({ id:p.id, nome:p.
     <div class="tree-shell"><div id="mapa" role="application" tabindex="0" aria-roledescription="árvore interativa" aria-label="Árvore genealógica. Setas deslocam, + e − ampliam, 0 reenquadra." aria-describedby="zoom-hint mapa-status"></div></div>
     <div class="tree-foot">
       <ul class="legend" aria-label="Legenda"><li><span class="key documentado" aria-hidden="true"></span>Documentado</li><li><span class="key relato" aria-hidden="true"></span>Relato</li><li><span class="key hipotese" aria-hidden="true"></span>Hipótese</li><li><span class="key desconhecido" aria-hidden="true"></span>Desconhecido ou filiação ambígua</li><li><span class="key linhagem" aria-hidden="true"></span>Caminho até a pessoa selecionada</li></ul>
-      <p class="tree-gestures">Arraste para navegar ou, com o gráfico em foco, use as setas, + e − e 0. No celular, use pinça para ampliar; no computador, use a roda ou os botões de zoom. Selecione uma pessoa no gráfico ou nos vínculos abaixo.</p>
+      <p class="tree-gestures">Arraste para navegar ou, com o gráfico em foco, use as setas, + e − e 0. No celular, use pinça para ampliar; no computador, use a roda ou os botões de zoom. Clique numa pessoa do gráfico para colocá-la no centro; clique na pessoa central para ver os detalhes. Os vínculos abaixo levam às mesmas pessoas pelo teclado.</p>
+      <p id="tree-status" class="sr-only" role="status" aria-live="polite"></p>
     </div>
     <aside id="pessoa-painel" class="panel person-preview" hidden aria-labelledby="painel-nome">
       <div><p class="record-id" id="painel-id"></p><h2 id="painel-nome" tabindex="-1"></h2><p id="painel-detalhes"></p></div>
