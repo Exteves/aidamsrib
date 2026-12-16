@@ -407,15 +407,30 @@ try {
     else return;
     event.preventDefault();
   });
-  renderer.domElement.addEventListener('pointerdown',(e) => {start=[e.clientX,e.clientY];});
-  renderer.domElement.addEventListener('pointerup',(e) => {
-    if (!start || Math.hypot(e.clientX-start[0],e.clientY-start[1])>6) return;
+  const personAt = (e) => {
     const rect=renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);
     const hit=ray.intersectObjects(targets,false)[0];
-    if (hit) showPerson(hit.object.userData.id, hit.object.userData.relation, null, hit.object.userData.path);
+    return hit && people.has(hit.object.userData.id) ? hit.object : null;
+  };
+  renderer.domElement.addEventListener('pointerdown',(e) => {start=[e.clientX,e.clientY];});
+  // A click on a person makes them the central person; a click on the central person opens their details.
+  renderer.domElement.addEventListener('pointerup',(e) => {
+    if (!start || Math.hypot(e.clientX-start[0],e.clientY-start[1])>6) return;
     start=null;
+    const target = personAt(e);
+    if (!target) return;
+    const { id, relation, path } = target.userData;
+    if (id === state.root) showPerson(id, relation, null, path);
+    else { changeCenter(id); $('tree-status').textContent = `${personName(id)} agora é a pessoa central.`; }
   });
+  // The pointer shows which cards can be clicked; dragging still pans the chart.
+  let hoverFrame = 0;
+  renderer.domElement.addEventListener('pointermove',(e) => {
+    if (e.buttons || hoverFrame) return;
+    hoverFrame = requestAnimationFrame(() => { hoverFrame = 0; renderer.domElement.style.cursor = personAt(e) ? 'pointer' : ''; });
+  });
+  renderer.domElement.addEventListener('pointerleave',() => { renderer.domElement.style.cursor = ''; });
   const resize=new ResizeObserver(() => {
     renderer.setSize(host.clientWidth,host.clientHeight);
     if (camera.zoom === 1) fit();
