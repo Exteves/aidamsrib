@@ -1,3 +1,4 @@
+import { familyForm } from './family-review.js';
 import { treeUrl } from './routes.js';
 
 function el(tag, ...children) {
@@ -64,18 +65,92 @@ function renderers(data, slug) {
     }
     if (Object.values(data.omitidos).some(Boolean)) out.append(el('p', 'Exibição limitada às primeiras 100 tarefas de cada fila.'));
   }
+  function cases(out) {
+    out.append(el('p', 'Compare explicações antes de propor mudanças. Nenhuma destas pistas cria um vínculo na árvore.'));
+    if (!data.alternativas.length) out.append(el('p', 'Nenhuma hipótese em análise.'));
+    const board = el('div');
+    board.className = 'case-board';
+    out.append(board);
+    for (const row of data.alternativas) {
+      board.append(el('article', el('h3', profile(row.pessoa), row.outra && ' e ', row.outra && profile(row.outra)),
+        el('small', row.pergunta), el('h4', row.candidato),
+        row.sinais?.length ? el('p', row.sinais.join(' · ')) : null,
+        el('p', 'A favor ', row.favor.length ? refs(row.favor) : '· sem fontes classificadas'),
+        el('p', 'Contra ', row.contra.length ? refs(row.contra) : '· sem fontes classificadas'),
+        row.fontes?.length ? el('p', 'Para conferir ', refs(row.fontes)) : null,
+        el('p', row.teste || 'Definir a próxima verificação.')));
+    }
+  }
+  function identities(out) {
+    out.append(el('p', 'Possíveis duplicatas para revisão. Grafias e vínculos em comum também podem ocorrer entre pessoas distintas.'));
+    if (!data.pares.length) out.append(el('p', 'Nenhum par encontrado pelos critérios atuais.'));
+    for (const pair of data.pares) out.append(el('article', el('h3', profile(pair.par[0]), ' e ', profile(pair.par[1])),
+      el('p', pair.favor.join(' · ')), el('p', pair.contra.join(' · ') || 'Sem divergências detectadas nos campos comparados.'), refs(pair.fontes)));
+  }
+  function collateral(out) {
+    out.append(el('p', 'Vínculos documentados ou relatados, incluindo filiações não biológicas. Confira a natureza de cada vínculo no perfil. Investigue habilitações e inventários dos familiares para esclarecer a filiação.'));
+    const links = (ids) => ids.length ? el('span', ...ids.flatMap((id) => [profile(id), ' '])) : '—';
+    filter(out, data.colaterais.map((r) => ({ ...r, nome: names.get(r.id) })), 'Procurar pessoa', (rows) =>
+      table(['Pessoa', 'Irmãos e meios-irmãos', 'Tios', 'Primos'], rows.map((r) => [profile(r.id), links(r.irmaos), links(r.tios), links(r.primos)])));
+  }
+  function archives(out) {
+    out.append(el('p', 'Prepare consultas para os acervos. Confira a circulação do jornal e o período coberto pelo arquivo antes de pesquisar.'));
+    const person = el('select', ...pessoas.map((p) => {
+      const option = el('option', p.nome);
+      option.value = p.id;
+      return option;
+    }));
+    const alias = el('input');
+    const place = el('input');
+    const period = el('input');
+    const results = el('div');
+    const update = () => {
+      const queries = [...new Set([names.get(person.value), alias.value.trim()].filter(Boolean))];
+      const rows = queries.flatMap((name) => ['falecimento', 'proclamas', 'lista de passageiros', 'naturalização'].map((term, i) =>
+        [i < 2 ? 'Hemeroteca' : i === 2 ? 'Arquivo portuário' : 'Arquivo Nacional', ['"' + name + '"', term, place.value, period.value].filter(Boolean).join(' ')]));
+      results.replaceChildren(table(['Acervo', 'Consulta sugerida'], rows));
+    };
+    for (const [label, input] of [['Pessoa', person], ['Outro nome ou grafia', alias], ['Local ou porto', place], ['Período', period]]) {
+      out.append(el('label', label, input));
+      input.oninput = update;
+    }
+    out.append(results, el('p', 'Registre edição, página e coluna ou navio, data e porto. Confira a imagem original antes de associar a pessoa.'));
+    update();
+  }
   function dna(out) {
     if (!testes.length) return out.append(el('p', 'Nenhum teste cadastrado. Informe ao agente quem fez o exame, o laboratório e qual ramo investigar.'));
     out.append(el('p', 'Grupos reúnem pistas conectadas no mesmo teste. O ramo é uma hipótese. Os contatos aparecem pelo código da pista.'));
+    for (const cross of data.intersecoes) {
+      out.append(el('h3', 'Possível ancestral comum · ', cross.ancestral),
+        ...Object.entries(cross.ramos).map(([key, row]) => el('p', key, ' → ', row.passos.join(' → '), refs(row.fontes))));
+    }
     for (const t of testes) {
       out.append(el('h3', profile(t.pessoa), ' · ', t.laboratorio), el('p', t.id, ' · ', t.ramo, t.duplicado_de && ' · Repetição de ' + t.duplicado_de));
       if (!t.pistas.length) { out.append(el('p', 'Nenhuma correspondência registrada.')); continue; }
-      out.append(table(['Pista', 'DNA compartilhado', 'Maior segmento', 'Grupo', 'Ramo possível', 'Contato'],
+      const groups = new Map();
+      for (const m of t.pistas) {
+        if (!m.grupo) continue;
+        if (!groups.has(m.grupo)) groups.set(m.grupo, []);
+        groups.get(m.grupo).push(m);
+      }
+      for (const [id, matches] of groups) {
+        const block = el('article', el('h4', 'Grupo ' + id));
+        for (const m of matches) {
+          const meter = el('meter');
+          meter.max = Math.max(1, ...matches.map((row) => row.cm || 0));
+          meter.value = m.cm || 0;
+          meter.setAttribute('aria-label', 'DNA compartilhado de ' + m.id);
+          block.append(el('p', m.id, ' ', meter, ' ', cm(m.cm), m.compartilhadas.length ? ' ↔ ' + m.compartilhadas.join(', ') : ''));
+        }
+        out.append(block);
+      }
+      out.append(table(['Pista', 'DNA compartilhado', 'Maior segmento', 'Grupo', 'Ramo possível', 'Graus compatíveis', 'Contato'],
         t.pistas.map((m) => {
           const contact = contatos.find((c) => c.id === m.tarefa);
           return [el('span', m.id, el('small', m.portal + ' · ' + date(m.data)), m.duplicada_de && 'Repetição de ' + m.duplicada_de),
             el('span', cm(m.cm), m.revisao_anterior ? el('small', 'Revisão anterior') : null), cm(m.segmento),
             m.grupo && el('span', m.grupo, el('small', m.compartilhadas.join(', '))), m.ramo,
+            m.graus?.length ? el('span', ...m.graus.map((r) => el('small', r.grau, ' ', source(r.fonte)))) : 'Sem faixa aplicável',
             contact && link(clean(contact.historico.at(-1).estado), '#contacts-' + m.tarefa)];
         })));
     }
@@ -151,7 +226,7 @@ function renderers(data, slug) {
       out.append(page);
     }
   }
-  return { opportunities, dna, contacts, coverage, records, places, book };
+  return { cases, collateral, identities, archives, family: (out) => familyForm(out, el), opportunities, dna, contacts, coverage, records, places, book };
 }
 
 export async function openResearch(root) {

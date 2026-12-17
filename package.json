@@ -25,6 +25,8 @@
     "pesquisa": "python3 scripts/pesquisa.py",
     "dna": "python3 scripts/dna.py",
     "research-center": "python3 scripts/research_center.py",
+    "vault": "python3 scripts/private_vault.py",
+    "family-reply": "python3 scripts/family_reply.py",
     "investigacao": "python3 scripts/investigacao.py",
     "storage": "python3 scripts/storage.py",
     "acervo": "python3 scripts/acervo.py",

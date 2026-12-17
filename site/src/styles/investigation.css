@@ -40,3 +40,12 @@
   .investigation article { break-inside: avoid; }
   .investigation a { text-decoration: none; color: inherit; }
 }
+.investigation .chapter label { display: block; max-width: 38rem; margin: 12px 0; font-weight: 600; }
+.investigation .chapter :is(textarea, select, label input:not([type="checkbox"])) { display: block; width: 100%; margin: 4px 0; }
+.investigation .chapter input[type="checkbox"] { width: auto; margin-right: 8px; }
+.investigation [data-section="cases"] article { max-width: 70ch; }
+.investigation [data-section="cases"] h3 { margin-top: 4px; }
+.investigation [data-section="cases"] h4 { font-size: var(--text-xl); line-height: 1.4; }
+.investigation .case-board { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:24px; }
+.investigation .case-board article { padding:16px 20px; border-left:3px solid var(--color-field); background:var(--color-surface); }
+.investigation meter { width:min(30vw,18rem); }

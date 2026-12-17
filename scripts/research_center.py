@@ -8,6 +8,7 @@ import sys
 import time
 
 import dna
+from investigation_tools import check_tools, tools_view, import_metrics, simulate
 import genealogia as g
 from research_profiles import profiles
 from planejamento import queue
@@ -92,7 +93,8 @@ def tests_view(kits, state, legacy):
 
 
 def update(state, plan, data, kits, today):
-  g.require(plan and set(plan) <= {'contatos', 'medidas', 'intervalo', 'duplicados', 'contextos'}, 'Plano inválido.')
+  g.require(plan and set(plan) <= {'contatos', 'medidas', 'intervalo', 'duplicados', 'contextos', 'alternativas', 'linhagens', 'faixas'}, 'Plano inválido.')
+  check_tools(plan, state, data, kits)
   tasks = {t['id']: t for t in data.get('tarefas', [])}
   for item in plan.get('contatos', []):
     tid = item['tarefa']
@@ -196,12 +198,13 @@ def run(root, plan=None, finish=False, write=False, today=None):
   if plan is not None: update(state, plan, data, kits, today)
   tests = tests_view(kits, state, legacy_metrics(root, kits))
   current = snapshot(root, data, tests, state)
+  simulate(tests, state.get('faixas', []))
   if finish or (plan and plan.get('intervalo') and 'base' not in state):
     state['base'] = current
   if finish: state['ultima'] = today.isoformat()
   people, places = profiles(data, state.get('contextos', []))
   contacts = {t['id']: history for t in data.get('tarefas', []) if (history := contact_history(t, state))}
-  result = {'revisao': review(state, current, today), 'testes': tests, 'pessoas': people, 'lugares': places,
+  result = {**tools_view(data, state, tests), 'revisao': review(state, current, today), 'testes': tests, 'pessoas': people, 'lugares': places,
     'contatos': [{'id': t['id'], 'assunto': t['pergunta'], 'historico': contacts[t['id']]} for t in data.get('tarefas', []) if t['id'] in contacts],
     **priorities(data, contacts, people, today)}
   if plan is not None:
@@ -218,15 +221,16 @@ def main():
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument('--arvore', type=Path, required=True)
   action = parser.add_mutually_exclusive_group()
+  action.add_argument('--csv', help='CSV normalizado de correspondências por pista')
   action.add_argument('--plano', type=Path)
   action.add_argument('--concluir', action='store_true')
   action.add_argument('--monitorar', action='store_true', help='Verificar a agenda a cada hora e emitir o relatório local quando vencer.')
   parser.add_argument('--gravar', action='store_true')
   args = parser.parse_args()
-  if args.gravar and not (args.plano or args.concluir): parser.error('Informe o plano ou a conclusão.')
+  if args.gravar and not (args.plano or args.csv or args.concluir): parser.error('Informe o plano ou a conclusão.')
   previous = None
   while True:
-    report = run(args.arvore, g.load(args.plano) if args.plano else None, args.concluir, args.gravar)
+    report = run(args.arvore, import_metrics(args.arvore.resolve(), args.csv) if args.csv else g.load(args.plano) if args.plano else None, args.concluir, args.gravar)
     schedule = report['revisao']
     if not args.monitorar or (schedule['vencida'] and schedule != previous):
       print(json.dumps(report, ensure_ascii=False), flush=True)

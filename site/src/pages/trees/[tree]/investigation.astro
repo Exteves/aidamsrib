@@ -6,12 +6,12 @@ export function getStaticPaths() {
   return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } }));
 }
 const { tree } = Astro.props;
-const sections = { opportunities: 'Oportunidades', dna: 'DNA', contacts: 'Correspondência', coverage: 'Cobertura', records: 'Documentos', places: 'Lugares', book: 'Livro da família' };
+const sections = { opportunities: 'Oportunidades', cases: 'Hipóteses', collateral: 'Colaterais', identities: 'Identidades', dna: 'DNA', archives: 'Jornais e imigração', family: 'Colaboração', contacts: 'Correspondência', coverage: 'Cobertura', records: 'Documentos', places: 'Lugares', book: 'Livro da família' };
 ---
 <Base tree={tree} title="Central de investigação">
   <div class="investigation" data-tree={tree.slug}>
     <div class="page-head"><div><h1>Central de investigação</h1><p>Consulta privada desta árvore. As pistas precisam de confirmação.</p></div></div>
-    <nav aria-label="Cadernos de investigação">{Object.entries(sections).map(([key, label]) => <a href={`#${key}`}>{label}</a>)}</nav>
+    <nav aria-label="Cadernos de investigação">{Object.entries(sections).map(([key, label]) => <a href={`#${key}`}>{label}</a>)}<a href={`/trees/${tree.slug}/album/`}>Álbum Até Adão</a></nav>
     <p role="status">Consultando os registros locais…</p>
     <noscript>Ative o JavaScript para consultar os dados locais.</noscript>
     <section aria-labelledby="section-title" hidden>

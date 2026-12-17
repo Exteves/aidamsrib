@@ -1,0 +1,50 @@
+---
+import { allTrees } from '../../../../lib/genealogies.js';
+import { renderPersonCard, renderCardBack } from '../../../lib/person-card.mjs';
+import { treeUrl } from '../../../lib/routes.js';
+import Base from '../../../layouts/Base.astro';
+export function getStaticPaths() {
+  return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } }));
+}
+const { tree } = Astro.props;
+const back = renderCardBack();
+---
+<Base tree={tree} title="Até Adão">
+  <div class="page-head"><div><h1>Até Adão</h1><p>{tree.pessoas.length} cartas de família. Selecione uma carta para virá-la ou abra o nome para consultar o perfil.</p></div>
+    <a href={treeUrl(tree.slug, 'investigation/')}>Voltar à investigação</a></div>
+  <label>Buscar no álbum <input type="search" id="album-search" /></label>
+  <p role="status" id="album-count"></p>
+  <div class="album">{tree.pessoas.map((p) => <article>
+    <button type="button" aria-label={`Virar carta de ${p.nome.valor}`} aria-pressed="false">
+      <span set:html={renderPersonCard(p, { people: tree.pessoas, relations: tree.relacoes })} />
+      <span hidden set:html={back} />
+    </button>
+    <a href={treeUrl(tree.slug, 'people/' + p.id + '/')}>{p.nome.valor}</a>
+  </article>)}</div>
+</Base>
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>('.album article')];
+  const search = document.querySelector<HTMLInputElement>('#album-search')!;
+  const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  search.oninput = () => {
+    for (const card of cards) card.hidden = !fold(card.querySelector('a')!.textContent!).includes(fold(search.value.trim()));
+    document.querySelector('#album-count')!.textContent = cards.filter((card) => !card.hidden).length + ' cartas encontradas';
+  };
+  for (const card of cards) {
+    const button = card.querySelector('button')!;
+    button.onclick = () => {
+      const flipped = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(flipped));
+      button.children[0].toggleAttribute('hidden', flipped);
+      button.children[1].toggleAttribute('hidden', !flipped);
+    };
+  }
+</script>
+<style>
+  .album { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr)); gap:32px 24px; margin-top:24px; }
+  article { text-align:center; }
+  .album button { display:block; width:100%; height:auto; padding:0; background:transparent; border:0; box-shadow:none; margin:0 auto 10px; }
+  .album :global(svg) { display:block; width:100%; height:auto; }
+  .album [hidden] { display:none; }
+  .album a { font-weight:650; }
+</style>
