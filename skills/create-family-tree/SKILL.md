@@ -125,6 +125,8 @@ Mostre local e data de nascimento abaixo do nome nas duas visões, com confianç
 Em todas as árvores, aplique [os requisitos comuns da interface](../../references/interface-genealogias.md). Ao documentar parentescos com PDFs ou imagens, prepare recortes reais, revisados e compartilháveis por fonte e relação em `data/recortes.json`, conforme [o protocolo de recortes](../../references/leitura-documental.md#recortes-de-evidências-nos-perfis). Exiba-os nos perfis com página, vínculo, confiança e link ao original; registre capturas pendentes sem inventá-las.
 
 ## Verificar e entregar
+Com a entrevista concluída e a árvore criada, use [Investigar uma pessoa](../investigate-person/SKILL.md) para pesquisar a primeira pergunta dentro do escopo combinado. Aproveite as consultas já realizadas.
+
 Estabeleça a correspondência inicial com os perfis do FamilySearch pela [skill de conciliação](../reconcile-familysearch/SKILL.md). Investigue diferenças, registre a cobertura e mantenha pendentes as identidades ou afirmações ainda não resolvidas. Gere relatórios atuais a partir de `data/conciliacao.json`; capturas e comparações anteriores são histórico.
 
 Confira IDs únicos, referências existentes, ciclos de ascendência e coerência cronológica. Documente anomalias das fontes sem apagar evidências. Execute `npm run site:test` e `npm run site:build` na raiz, validando todas as árvores descobertas, e verifique no navegador a visualização Three.js, navegação e fontes; build sozinho não verifica WebGL. Entregue caminhos, comandos e pendências. Não publique sem autorização.

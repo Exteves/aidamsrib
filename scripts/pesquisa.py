@@ -241,6 +241,23 @@ def audit(data):
     'pendencias_documentais': pending, 'limite': 'Auditoria técnica; não realiza leitura visual nem confirma veracidade genealógica.'}
 
 
+def coverage(data, person=None):
+  people = g.index(data['pessoas'], 'pessoas')
+  g.require(person is None or person in people, 'Pessoa inexistente na árvore')
+  rows = {pid: {'pessoa': pid, 'nome': record['nome']['valor'], 'tarefas': [], 'buscas': []}
+    for pid, record in people.items() if person is None or person == pid}
+  for task in data.get('tarefas', []):
+    for pid in dict.fromkeys(task['pessoas']):
+      if pid not in rows:
+        continue
+      row = rows[pid]
+      row['tarefas'].append({'id': task['id'], 'estado': task['estado'], 'pergunta': task['pergunta']})
+      for search in task['buscas']:
+        row['buscas'].append({**search, 'tarefa': task['id'], 'pessoas_da_tarefa': task['pessoas']})
+  return {'pessoas': list(rows.values()), 'sem_buscas_registradas': [pid for pid, row in rows.items() if not row['buscas']],
+    'limite': 'As buscas pertencem às tarefas. Confira quais nomes foram consultados em cada busca.'}
+
+
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument('--arvore', type=Path, required=True)
@@ -251,6 +268,7 @@ def main():
   queue_parser.add_argument('--raiz')
   queue_parser.add_argument('--pessoa')
   queue_parser.add_argument('--limite', type=int, default=20)
+  sub.add_parser('cobertura', help='Histórico das tarefas por pessoa, incluindo quem ainda não tem tarefas').add_argument('--pessoa')
   sub.add_parser('relatorio')
   args = parser.parse_args()
   try:
@@ -259,6 +277,9 @@ def main():
     expected = g.snapshots(root)
     data = g.read_tree(root)
     g.validate(data, root)
+    if args.command == 'cobertura':
+      print(g.encode(coverage(data, args.pessoa)).decode(), end='')
+      return 0
     if args.command == 'fila':
       from planejamento import queue
       metadata = root / 'data/arvore.json'

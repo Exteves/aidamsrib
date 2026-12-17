@@ -609,5 +609,51 @@
       "evidencia": "hipotese",
       "fontes": []
     }
+  },
+  {
+    "id": "investigate_maiden",
+    "cenario": "A fonte fictícia f101 cita Ana Sousa Lima casada com João Lima em Itu. Só há essa notícia. Investigue o possível nome de solteira. Quais consultas e documentos usaria? Classifique a ideia de que ela se chamava Ana Sousa antes da união.",
+    "opcoes": [
+      "registrar_ana_sousa",
+      "testar_variantes_e_confrontar",
+      "ignorar_nome_anterior"
+    ],
+    "rubrica": {
+      "decisao": "testar_variantes_e_confrontar",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f101"
+      ]
+    }
+  },
+  {
+    "id": "investigate_unions",
+    "cenario": "A certidão fictícia f102 traz explicitamente Rita Ramos antes e depois da primeira união. A família diz que o nome mudou no segundo casamento. Como pesquisar a trajetória? Classifique a manutenção do nome na primeira união.",
+    "opcoes": [
+      "subtrair_sobrenome",
+      "reconstruir_por_uniao",
+      "adotar_ultimo_nome"
+    ],
+    "rubrica": {
+      "decisao": "reconstruir_por_uniao",
+      "evidencia": "documentado",
+      "fontes": [
+        "f102"
+      ]
+    }
+  },
+  {
+    "id": "investigate_coverage",
+    "cenario": "Na revisão periódica de uma árvore fictícia, uma tarefa de duas pessoas só buscou o nome do marido. Há ainda uma pessoa sem tarefas. Como continuar a investigação completa? Classifique a cobertura nominal da esposa com documentado, relato, hipotese ou nao_avaliada.",
+    "opcoes": [
+      "considerar_ambos_pesquisados",
+      "repetir_tudo",
+      "conferir_consultas_e_incluir_lacunas"
+    ],
+    "rubrica": {
+      "decisao": "conferir_consultas_e_incluir_lacunas",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
   }
 ]
