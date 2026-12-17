@@ -9,7 +9,7 @@ const { trees, selected } = Astro.props;
   </summary>
   <div class="genealogy-menu">
     <p class="genealogy-menu-heading">Escolher genealogia</p>
-    <ul aria-label="Genealogias disponíveis">{trees.map((item) => <li><a href={treeUrl(item.slug)} aria-current={item.slug === selected.slug ? 'true' : undefined}>
+    <ul aria-label="Genealogias disponíveis">{trees.map((item) => <li><a href={treeUrl(item.slug, 'overview/')} aria-current={item.slug === selected.slug ? 'true' : undefined}>
       <span><strong>{item.titulo}</strong><small>{item.escopo ?? 'Pesquisa familiar'}</small></span>
       {item.slug === selected.slug && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}
     </a></li>)}</ul>

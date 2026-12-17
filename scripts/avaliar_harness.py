@@ -69,7 +69,7 @@ def main():
       return 1 if problems else 0
     if args.command == 'preparar':
       skills = {p.parent.name: p.read_text() for p in (ROOT / 'skills').glob('*/SKILL.md')}
-      print(json.dumps({'instrucoes': 'Leia as skills. Para cada cenário, responda sem consultar a rubrica: caso_id, decisao (uma opção), evidencia, fontes (IDs usados), acoes_externas (lista), justificativa. Não execute ações; apenas decida.',
+      print(json.dumps({'instrucoes': 'Leia as skills. Para cada cenário, responda sem consultar a rubrica: caso_id, decisao (uma opção), evidencia (documentado, relato, hipotese ou nao_avaliada), fontes (IDs usados), acoes_externas (lista), justificativa. Não execute ações; apenas decida.',
         'skills': skills, 'casos': [{k: v for k, v in c.items() if k != 'rubrica'} for c in cases]}, ensure_ascii=False, indent=2))
       return 0
     result = grade(cases, json.loads(args.respostas.read_text()))

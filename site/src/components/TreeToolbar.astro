@@ -2,6 +2,16 @@
 import { profileUrl } from '../lib/model.js';
 const { tree } = Astro.props;
 ---
+<div class="perspectives">
+  <label for="perspective">Filiação</label>
+  <select id="perspective" aria-describedby="perspective-note"><option value="investigativa">Investigativa · todos os vínculos</option><option value="biologica">Biológica</option><option value="registral">Registral</option><option value="afetiva">Afetiva</option></select>
+  <small id="perspective-note" role="status"></small>
+</div>
+<style>
+  .perspectives { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-bottom:16px; }
+  .perspectives select { width:auto; max-width:100%; }
+  .perspectives small { flex:1 1 20rem; color:var(--color-muted); }
+</style>
 <div class="toolbar" role="group" aria-label="Controles da árvore genealógica">
   <div class="toolbar-primary">
     <div class="toolbar-mode">

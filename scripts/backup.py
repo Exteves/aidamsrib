@@ -214,7 +214,7 @@ def verify(archive, registrar=False):
       if registrar:
         receipt = {'versao': 1, 'arquivo': archive.name, 'sha256_backup': sha_file(archive), 'arvore': manifest['arvore'],
           'verificado_em': datetime.now(timezone.utc).isoformat(), 'metodo': 'restauracao_temporaria_hashes_dados_projecoes', 'arquivos': len(manifest['arquivos']),
-          'dados_sha256': {name: info['sha256'] for name, info in manifest['arquivos'].items() if name.startswith(('data/', 'dados/'))}}
+          'dados_sha256': {name: info['sha256'] for name, info in manifest['arquivos'].items() if name.startswith(('data/', 'dados/')) or name in ('research/center.json', 'research/workbench.json')}}
         path = archive.with_name(archive.name + '.verificacao.json')
         temp_receipt = path.with_name(path.name + '.tmp-' + uuid.uuid4().hex)
         try:

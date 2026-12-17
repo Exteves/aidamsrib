@@ -1,3 +1,6 @@
+import { books, families, protocols, decision } from './workbench.js';
+import { reviews } from './review-desk.js';
+import { historicalMap } from './historical-map.js';
 import { familyForm } from './family-review.js';
 import { treeUrl } from './routes.js';
 
@@ -65,27 +68,39 @@ function renderers(data, slug) {
     }
     if (Object.values(data.omitidos).some(Boolean)) out.append(el('p', 'Exibição limitada às primeiras 100 tarefas de cada fila.'));
   }
+  const active = (item) => !item.decisao || item.reaberta || item.decisao.estado === 'inconclusivo';
+  function past(out, items) {
+    const closed = [...new Map(items.filter((i) => !active(i)).map((i) => [i.chave, i])).values()];
+    if (closed.length) out.append(el('details', el('summary', 'Decisões preservadas · ' + closed.length),
+      ...closed.map((item) => el('article', item.par ? item.par.map((id) => names.get(id)).join(' e ') : item.candidato, decision(data, slug, item)))));
+  }
   function cases(out) {
+    past(out, data.alternativas);
+    const archived = Object.entries(data.decisoes).filter(([key]) => !data.alternativas.some((a) => a.chave === key));
+    if (archived.length) out.append(el('details', el('summary', 'Decisões sem hipótese ativa'),
+      ...archived.map(([, history]) => el('article', el('h3', history.at(-1).assunto),
+        ...history.map((d) => el('p', date(d.data), ' · ', d.pessoas.map((id) => names.get(id) || id).join(' e '), ' · ', clean(d.estado), ' · ', d.motivo))))));
     out.append(el('p', 'Compare explicações antes de propor mudanças. Nenhuma destas pistas cria um vínculo na árvore.'));
     if (!data.alternativas.length) out.append(el('p', 'Nenhuma hipótese em análise.'));
     const board = el('div');
     board.className = 'case-board';
     out.append(board);
-    for (const row of data.alternativas) {
+    for (const row of data.alternativas.filter(active)) {
       board.append(el('article', el('h3', profile(row.pessoa), row.outra && ' e ', row.outra && profile(row.outra)),
         el('small', row.pergunta), el('h4', row.candidato),
         row.sinais?.length ? el('p', row.sinais.join(' · ')) : null,
         el('p', 'A favor ', row.favor.length ? refs(row.favor) : '· sem fontes classificadas'),
         el('p', 'Contra ', row.contra.length ? refs(row.contra) : '· sem fontes classificadas'),
         row.fontes?.length ? el('p', 'Para conferir ', refs(row.fontes)) : null,
-        el('p', row.teste || 'Definir a próxima verificação.')));
+        el('p', row.teste || 'Definir a próxima verificação.'), decision(data, slug, row)));
     }
   }
   function identities(out) {
+    past(out, data.pares);
     out.append(el('p', 'Possíveis duplicatas para revisão. Grafias e vínculos em comum também podem ocorrer entre pessoas distintas.'));
     if (!data.pares.length) out.append(el('p', 'Nenhum par encontrado pelos critérios atuais.'));
-    for (const pair of data.pares) out.append(el('article', el('h3', profile(pair.par[0]), ' e ', profile(pair.par[1])),
-      el('p', pair.favor.join(' · ')), el('p', pair.contra.join(' · ') || 'Sem divergências detectadas nos campos comparados.'), refs(pair.fontes)));
+    for (const pair of data.pares.filter(active)) out.append(el('article', el('h3', profile(pair.par[0]), ' e ', profile(pair.par[1])),
+      el('p', pair.favor.join(' · ')), el('p', pair.contra.join(' · ') || 'Sem divergências detectadas nos campos comparados.'), refs(pair.fontes), decision(data, slug, pair)));
   }
   function collateral(out) {
     out.append(el('p', 'Vínculos documentados ou relatados, incluindo filiações não biológicas. Confira a natureza de cada vínculo no perfil. Investigue habilitações e inventários dos familiares para esclarecer a filiação.'));
@@ -156,6 +171,7 @@ function renderers(data, slug) {
     }
   }
   function contacts(out) {
+    protocols(out, data, slug);
     out.append(el('p', 'O envio informado não confirma entrega. Consulte o histórico antes de repetir um pedido.'));
     if (!contatos.length) out.append(el('p', 'Não há correspondência registrada nesta árvore.'));
     for (const c of contatos) {
@@ -226,7 +242,8 @@ function renderers(data, slug) {
       out.append(page);
     }
   }
-  return { cases, collateral, identities, archives, family: (out) => familyForm(out, el), opportunities, dna, contacts, coverage, records, places, book };
+  return { review: (out) => reviews(out, data, slug), registers: (out) => books(out, data, slug),
+    map: (out) => historicalMap(out, data, slug), branches: (out) => families(out, data, slug), cases, collateral, identities, archives, family: (out) => familyForm(out, el), opportunities, dna, contacts, coverage, records, places, book };
 }
 
 export async function openResearch(root) {
@@ -236,9 +253,15 @@ export async function openResearch(root) {
     const response = await fetch('/api/research/' + slug, { headers: { 'X-Aidams-Research': '1' }, cache: 'no-store' });
     if (!response.ok) throw new Error();
     const sections = renderers(await response.json(), slug);
+    const menu = root.querySelector('.mobile-chapter select');
+    menu.onchange = () => {
+      if (menu.value === 'album') location.assign(treeUrl(slug, 'album/'));
+      else location.hash = menu.value;
+    };
     const show = () => {
       const id = location.hash.slice(1);
       const key = Object.hasOwn(sections, id.split('-')[0]) ? id.split('-')[0] : 'opportunities';
+      menu.value = key;
       const section = root.querySelector('section');
       const title = section.querySelector('h2');
       for (const a of root.querySelectorAll('nav a')) {

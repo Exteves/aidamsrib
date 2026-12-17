@@ -28,7 +28,7 @@ const trees = discoverTrees().map(({ slug }) => {
         <div class="table-scroll" role="region" aria-label="Genealogias" tabindex="0"><table class="register-table" aria-describedby="catalog-names">
         <thead><tr><th scope="col">Nome</th><th scope="col" class="num">Pessoas</th><th scope="col" class="num">Relações</th><th scope="col" class="num">Fontes</th></tr></thead>
         <tbody>{trees.map((tree) => <tr>
-          <th scope="row"><a href={treeUrl(tree.slug)}>{tree.nome}</a></th>
+          <th scope="row"><a href={treeUrl(tree.slug, 'overview/')}>{tree.nome}</a></th>
           <td class="num" data-label="Pessoas">{format.format(tree.pessoas)}</td>
           <td class="num" data-label="Relações">{format.format(tree.relacoes)}</td>
           <td class="num" data-label="Fontes">{format.format(tree.fontes)}</td>

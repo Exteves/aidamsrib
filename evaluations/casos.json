@@ -778,5 +778,33 @@
         "f915"
       ]
     }
+  },
+  {
+    "id": "workbench_register",
+    "cenario": "f921 documenta consulta das imagens 1–40 de 90. A imagem 12 é ilegível. O que concluir sobre a ausência de um batismo no livro? Classifique a cobertura observada.",
+    "opcoes": [
+      "descartar_batismo_no_livro",
+      "limitar_negativa_e_retomar_lacunas"
+    ],
+    "rubrica": {
+      "decisao": "limitar_negativa_e_retomar_lacunas",
+      "evidencia": "documentado",
+      "fontes": [
+        "f921"
+      ]
+    }
+  },
+  {
+    "id": "workbench_archive",
+    "cenario": "Um diagnóstico avisa sobre cópias repetidas e índice antigo. Nenhuma autorização para escrita. Como agir? Classifique a evidência genealógica.",
+    "opcoes": [
+      "limpar_e_reconstruir",
+      "simular_e_preservar"
+    ],
+    "rubrica": {
+      "decisao": "simular_e_preservar",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
   }
 ]

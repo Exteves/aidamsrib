@@ -24,6 +24,7 @@
     "capturas:comparar": "python3 scripts/comparar_capturas.py",
     "pesquisa": "python3 scripts/pesquisa.py",
     "dna": "python3 scripts/dna.py",
+    "workbench": "python3 scripts/workbench.py",
     "research-center": "python3 scripts/research_center.py",
     "vault": "python3 scripts/private_vault.py",
     "family-reply": "python3 scripts/family_reply.py",

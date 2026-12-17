@@ -90,7 +90,7 @@ def tools_view(data, state, tests):
     collateral.append({'id': pid, 'irmaos': sorted(siblings(pid)), 'tios': sorted(uncles), 'primos': sorted(cousins)})
   normalized = {p['id']: fold(p['nome']['valor']) for p in data['pessoas']}
   pairs = [result for a, b in combinations(data['pessoas'], 2) if (result := compare(a, b, parents, normalized))]
-  alternatives = list(state.get('alternativas', []))
+  alternatives = [dict(row) for row in state.get('alternativas', [])]
   for h in data.get('hipoteses', []):
     if h.get('estado') != 'hipotese': continue
     for pid in h.get('pessoas', []):

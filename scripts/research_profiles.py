@@ -73,7 +73,7 @@ def profiles(data, contexts):
       events[pid].append((e, part['papel']))
       if e.get('lugar') in places:
         places[e['lugar']]['ocorrencias'].append({'pessoa': pid, 'tipo': e['tipo'], 'papel': part['papel'],
-          'data': e['data'].get('literal'), 'fontes': e['fontes']})
+          'data': e['data'].get('literal'), 'estado': e['estado'], 'fontes': e['fontes']})
   result = []
   for p in data['pessoas']:
     pid = p['id']

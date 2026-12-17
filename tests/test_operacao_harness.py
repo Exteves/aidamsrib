@@ -114,6 +114,24 @@ class ReviewTests(TreeTests):
     (self.root / 'data/recortes.json').write_bytes(g.encode([crop]))
     return data['afirmacoes'][0]['id']
 
+  def test_workbench_links_a_reviewed_excerpt_after_visual_confirmation(self):
+    import workbench
+    aid = self.fixture()
+    (self.root / 'data/arvore.json').write_bytes(g.encode({'id': 'tree', 'raiz': 'p1', 'titulo': 'Árvore de teste', 'publicacao_autorizada': False}))
+    form = workbench.form_for(self.root, aid)
+    self.assertEqual(form['recortes'][0]['id'], 'c1')
+    citation = dict(form['citacoes'][0], conferido=True, responsavel='Revisor fictício', conhecimento='direto',
+      localizador='Linha 1', transcricao='Pessoa Fictícia', pagina_pdf=1)
+    row = {'tipo': 'revisao', 'id': aid, 'base': form['base'], 'concluir': True, 'citacoes': [citation]}
+    with self.assertRaisesRegex(ValueError, 'recorte'): workbench.execute(self.root, row)
+    citation['recortes'] = ['c1']
+    preview = workbench.execute(self.root, row)
+    workbench.execute(self.root, row, True, preview['simulacao'])
+    data = g.read_tree(self.root)
+    self.assertEqual(data['afirmacoes'][0]['estado'], 'revisada')
+    self.assertFalse(workbench.review_list(data))
+    self.assertEqual(g.load(self.root / workbench.DESK)['qualidade'][aid][0]['conhecimento'], 'direto')
+
   def test_draft_never_confirms_and_plan_does_not_apply(self):
     aid = self.fixture()
     original = (self.root / 'data/afirmacoes.json').read_bytes()
@@ -237,6 +255,18 @@ class DoctorTests(TreeTests):
     finding = next(f for f in report['verificacoes'] if f['codigo'] == 'revisao_interrompida')
     self.assertIn('recuperar', finding['comando'])
     self.assertTrue((self.root / '.history/PENDENTE').exists())
+
+  def test_backup_tracks_private_workbench_changes(self):
+    directory = Path(self.tmp.name) / 'backups'
+    notes = self.root / 'research/workbench.json'
+    notes.parent.mkdir(exist_ok=True)
+    notes.write_text('{}')
+    backup.verify(backup.create(self.root, directory, write=True), registrar=True)
+    def stale():
+      return any(f['codigo'] == 'backup_desatualizado' for f in doctor.diagnose(self.root, directory, check_tools=False)['verificacoes'])
+    self.assertFalse(stale())
+    notes.write_text('{"livros":{}}')
+    self.assertTrue(stale())
 
   def test_backup_receipt_verified_then_stale_and_corrupt(self):
     directory = Path(self.tmp.name) / 'backups'

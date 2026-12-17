@@ -207,6 +207,8 @@ def run(root, plan=None, finish=False, write=False, today=None):
   result = {**tools_view(data, state, tests), 'revisao': review(state, current, today), 'testes': tests, 'pessoas': people, 'lugares': places,
     'contatos': [{'id': t['id'], 'assunto': t['pergunta'], 'historico': contacts[t['id']]} for t in data.get('tarefas', []) if t['id'] in contacts],
     **priorities(data, contacts, people, today)}
+  from workbench import enrich
+  enrich(root, data, result, today)
   if plan is not None:
     result['simulacao'] = {k: len(v) if isinstance(v, (list, dict)) else v for k, v in plan.items()}
   if finish or plan is not None:
@@ -233,6 +235,9 @@ def main():
     report = run(args.arvore, import_metrics(args.arvore.resolve(), args.csv) if args.csv else g.load(args.plano) if args.plano else None, args.concluir, args.gravar)
     schedule = report['revisao']
     if not args.monitorar or (schedule['vencida'] and schedule != previous):
+      if args.monitorar:
+        from workbench import maintenance
+        report['manutencao'] = maintenance(args.arvore.resolve())
       print(json.dumps(report, ensure_ascii=False), flush=True)
     if not args.monitorar: break
     g.require(schedule['intervalo'], 'Escolha o intervalo antes de monitorar.')

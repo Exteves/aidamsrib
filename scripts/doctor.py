@@ -197,6 +197,7 @@ def diagnose(root, backup_dir=None, check_tools=True):
       add('backup', 'ok', 'Última restauração registrada: ' + receipt['verificado_em'] + ' — ' + receipt['arquivo'])
       changed = [name for name, sha in receipt.get('dados_sha256', {}).items() if not g.safe_path(root, name).is_file() or backup.sha_file(g.safe_path(root, name)) != sha]
       current_names = {p.relative_to(root).as_posix() for p in (root / 'data').rglob('*') if p.is_file()}
+      current_names.update(name for name in ('research/center.json', 'research/workbench.json') if (root / name).is_file())
       changed.extend(sorted(current_names - set(receipt.get('dados_sha256', {}))))
       if changed:
         add('backup_desatualizado', 'aviso', f'{len(set(changed))} arquivos de dados diferem do backup verificado', 'npm run backup -- criar --arvore ' + shlex.quote(str(root)) + ' --gravar')

@@ -1,0 +1,32 @@
+---
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { allTrees } from '../../../../lib/genealogies.js';
+import Base from '../../../layouts/Base.astro';
+import { treeUrl } from '../../../lib/routes.js';
+import '../../../styles/workbench.css';
+export function getStaticPaths() {
+  return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } }));
+}
+const { tree } = Astro.props;
+const hash = (content) => createHash('sha256').update(content).digest('hex');
+const dataHash = hash(['arvore', 'pessoas', 'relacoes', 'fontes', 'tarefas', 'afirmacoes', 'hipoteses', 'eventos', 'conciliacao'].map((name) => {
+  const path = resolve(tree.root, 'data', name + '.json');
+  return hash(existsSync(path) ? readFileSync(path) : '');
+}).join(''));
+---
+<Base tree={tree} title="Início">
+  <div class="page-head">
+    <div><h1>{tree.arvore.titulo}</h1><p>{tree.pessoas.length} pessoas · {tree.fontes.length} fontes catalogadas</p></div>
+    <a class="button-link" href={treeUrl(tree.slug)}>Explorar árvore</a>
+  </div>
+  <div class="overview" data-tree={tree.slug} data-snapshot={dataHash}>
+    <p role="status">Consultando a pesquisa local…</p>
+    <noscript>Ative o JavaScript para carregar as pendências locais.</noscript>
+  </div>
+</Base>
+<script>
+  import { overview } from '../../../lib/overview.js';
+  overview(document.querySelector('.overview'));
+</script>

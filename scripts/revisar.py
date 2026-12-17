@@ -24,11 +24,12 @@ def private_json(root, target, value):
   return target
 
 
-def context(root, aid):
+def context(root, aid, include_missing=False):
   g.require(not (root / '.history/PENDENTE').exists(), 'Revisão interrompida; execute recuperar')
   data = g.read_tree(root)
   g.validate(data, root)
-  claim = next((a for a in data.get('afirmacoes', []) if a['id'] == aid), None)
+  claims = pesquisa.seed(data)['afirmacoes'] if include_missing else data.get('afirmacoes', [])
+  claim = next((a for a in claims if a['id'] == aid), None)
   g.require(claim is not None, 'Afirmação inexistente; inicialize a pesquisa ou consulte listar')
   return data, claim
 
@@ -45,8 +46,8 @@ def fingerprint(root, data, claim):
     'originais': originals, 'catalogo_recortes_sha256': g.digest(crops.read_bytes()) if crops.exists() else None}
 
 
-def prepare(root, aid):
-  data, claim = context(root, aid)
+def prepare(root, aid, include_missing=False):
+  data, claim = context(root, aid, include_missing)
   sources = {s['id']: s for s in data['fontes']}
   crops_file = root / 'data/recortes.json'
   crops = g.load(crops_file) if crops_file.exists() else []
@@ -71,7 +72,7 @@ def prepare(root, aid):
             if image.is_file() and g.digest(image.read_bytes()) == item['sha256']:
               images.append(item['caminho'])
     resources.append({'fonte': sid, 'original': source.get('caminho'), 'url': source.get('url'),
-      'imagens_processadas': images, 'recortes_disponiveis': [{k: c.get(k) for k in ('id', 'pagina_pdf', 'localizador', 'descricao', 'relacoes', 'caminho', 'estado')} for c in candidates],
+      'imagens_processadas': images, 'recortes_disponiveis': [{k: c.get(k) for k in ('id', 'pagina_pdf', 'localizador', 'descricao', 'relacoes', 'pessoas', 'caminho', 'estado')} for c in candidates],
       'recortes_sugeridos_por_relacao': [c['id'] for c in suggested], 'limite': 'Sugestão técnica não é conferência nem identificação de pessoas.'})
     citations.append({'fonte': sid, 'pagina_pdf': page, 'localizador': citation.get('localizador', ''),
       'transcricao': citation.get('transcricao'), 'recortes': citation.get('recortes', []), 'imagem': citation.get('imagem'),
@@ -81,9 +82,9 @@ def prepare(root, aid):
     'instrucoes': 'Abra o original/página/recorte, transcreva literalmente e marque conferido_visualmente somente após inspeção. concluir=true exige todas as citações conferidas e válidas. Gere e simule o plano antes de aplicar.'}
 
 
-def plan(root, form):
+def plan(root, form, include_missing=False):
   g.require(form.get('versao') == 1, 'Versão da ficha inválida')
-  data, claim = context(root, form.get('afirmacao'))
+  data, claim = context(root, form.get('afirmacao'), include_missing)
   g.require(form.get('base') == fingerprint(root, data, claim), 'Ficha desatualizada: afirmação, valor, original ou catálogo de recortes mudou; prepare novamente')
   g.require(type(form.get('concluir')) is bool, 'concluir deve ser booleano')
   g.require(isinstance(form.get('citacoes'), list) and form['citacoes'], 'Ficha sem citações')
@@ -96,7 +97,7 @@ def plan(root, form):
   proposal['citacoes'] = []
   source_map = {source['id']: source for source in data['fontes']}
   page_totals = {}
-  for citation in form['citacoes']:
+  for index, citation in enumerate(form['citacoes']):
     g.require(type(citation.get('conferido_visualmente')) is bool, 'Conferência deve ser booleano explícito')
     item = {k: citation.get(k) for k in ('fonte', 'pagina_pdf', 'localizador', 'transcricao', 'recortes')}
     if citation.get('imagem'):
@@ -118,9 +119,14 @@ def plan(root, form):
       if item.get('imagem'):
         visual['sha256_imagem'] = g.digest(g.safe_path(root, item['imagem']).read_bytes())
       item['revisao_visual'] = visual
+    elif include_missing:
+      # Editing a different citation must not silently reset an existing visual check.
+      previous = claim['citacoes'][index]
+      if previous.get('revisao_visual', {}).get('estado') == 'conferida' and all(previous.get(k) == item.get(k) for k in ('fonte', 'pagina_pdf', 'localizador', 'transcricao', 'imagem', 'recortes')):
+        item['revisao_visual'] = previous['revisao_visual']
     proposal['citacoes'].append(item)
   result = {'motivo': 'Revisão documental guiada de ' + claim['id'],
-    'alteracoes': [{'colecao': 'afirmacoes', 'id': claim['id'], 'antes': claim, 'depois': proposal}]}
+    'alteracoes': [{'colecao': 'afirmacoes', 'id': claim['id'], 'antes': claim if claim in data.get('afirmacoes', []) else None, 'depois': proposal}]}
   g.validate(g.apply_plan(data, result), root)
   return result
 

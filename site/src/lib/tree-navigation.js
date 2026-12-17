@@ -22,3 +22,16 @@ export const normalizeSearch = (value) => value.normalize('NFD').replace(/[\u030
 export function readableCountryPlace(birth, flagSupported) {
   return birth.flag && birth.country && !flagSupported ? birth.place.replace(birth.flag, `[${birth.country}]`) : birth.place;
 }
+
+// A recorded parent is not necessarily a biological parent. Only explicit tags qualify.
+export function perspective(relations, mode) {
+  const accepted = { biologica: ['biologica', 'genetica'], registral: ['registral', 'civil', 'legal'],
+    afetiva: ['afetiva', 'socioafetiva', 'criacao', 'de criacao'] };
+  if (!Object.hasOwn(accepted, mode)) return relations;
+  return relations.filter((r) => {
+    if (r.tipo !== 'filiacao') return true;
+    if (!['relato', 'documentado'].includes(r.estado)) return false;
+    const tags = normalizeSearch(r.natureza || '').split(/[,;/+]| e /).map((s) => s.trim());
+    return accepted[mode].some((value) => tags.includes(value));
+  });
+}
