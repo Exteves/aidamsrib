@@ -31,7 +31,7 @@ export function evidenceForPerson(root, id, relations) {
   const family = relations.filter((r) => r.progenitor === id || r.filho === id || r.pessoas?.includes(id));
   return readEvidence(root).filter((capture) => capture.relacoes?.some((relationId) => family.some((r) => r.id === relationId && r.fontes?.some((f) => f.id === capture.fonte))));
 }
-const mime = { '.pdf':'application/pdf', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.png':'image/png', '.m4a':'audio/mp4', '.mp3':'audio/mpeg', '.wav':'audio/wav', '.flac':'audio/flac', '.ogg':'audio/ogg', '.opus':'audio/ogg', '.md':'text/plain; charset=utf-8', '.ged':'text/plain; charset=utf-8', '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+const mime = { '.txt':'text/plain; charset=utf-8', '.pdf':'application/pdf', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.png':'image/png', '.m4a':'audio/mp4', '.mp3':'audio/mpeg', '.wav':'audio/wav', '.flac':'audio/flac', '.ogg':'audio/ogg', '.opus':'audio/ogg', '.md':'text/plain; charset=utf-8', '.ged':'text/plain; charset=utf-8', '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
 export function documentMiddleware(root) {
   return (req, res, next) => {
     const path = (req.url ?? '').split('?')[0];
@@ -62,7 +62,7 @@ export function documentMiddleware(root) {
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Cache-Control','private, no-store');
     res.setHeader('Content-Length',statSync(file).size);
-    res.setHeader('Content-Disposition',`${['.pdf','.jpg','.jpeg','.png','.m4a','.mp3','.wav','.flac','.ogg','.opus','.md','.ged'].includes(extension)?'inline':'attachment'}; filename="${id}${extension}"`);
+    res.setHeader('Content-Disposition',`${['.txt','.pdf','.jpg','.jpeg','.png','.m4a','.mp3','.wav','.flac','.ogg','.opus','.md','.ged'].includes(extension)?'inline':'attachment'}; filename="${id}${extension}"`);
     if (req.method==='HEAD') return res.end();
     const stream=createReadStream(file);
     stream.on('error',()=>res.destroy());

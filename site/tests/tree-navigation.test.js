@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { connectionsFor, sectorLabelBox, readingZoom, normalizeSearch, readableCountryPlace } from '../src/lib/tree-navigation.js';
+import { perspective, connectionsFor, sectorLabelBox, readingZoom, normalizeSearch, readableCountryPlace } from '../src/lib/tree-navigation.js';
 
 test('rótulos do leque permanecem dentro dos seus setores em todas as gerações', () => {
   for (let generation = 0; generation < 7; generation++) {
@@ -41,4 +41,15 @@ test('país explícito tem alternativa textual sem criar bandeira para local des
   assert.equal(readableCountryPlace(birth, false), '[BR] São Paulo, Brasil · relato');
   assert.equal(readableCountryPlace(birth, true), birth.place);
   assert.equal(readableCountryPlace({place:'Local desconhecido',flag:'',country:null},false),'Local desconhecido');
+});
+
+test('perspectivas separam naturezas explícitas sem apagar alternativas ou inferir filiação', () => {
+  const rows = ['biológica e registral', 'de criação', 'genética', null, 'socioafetiva', 'biológica'].map((natureza, i) =>
+    ({ tipo: 'filiacao', natureza, estado: i === 5 ? 'hipotese' : 'documentado', progenitor: String(i), filho: 'raiz' }));
+  rows.push({ tipo: 'uniao', pessoas: ['raiz', 'u'] });
+  const ids = (key) => connectionsFor('raiz', perspective(rows, key)).map((x) => x.id);
+  assert.deepEqual(ids('biologica'), ['0', '2', 'u']);
+  assert.deepEqual(ids('registral'), ['0', 'u']);
+  assert.deepEqual(ids('afetiva'), ['1', '4', 'u']);
+  assert.deepEqual(ids('investigativa'), ['0', '1', '2', '3', '4', '5', 'u']);
 });

@@ -94,3 +94,6 @@ Consulte o [guia de ferramentas](references/investigation-tools.md) para compara
 - [Distinguir homônimos e avaliar duplicatas por nome, filiação, lugar e cronologia.](skills/resolve-identity/SKILL.md)
 - [Pesquisar jornais históricos, obituários, proclamas e notícias na Hemeroteca.](skills/investigate-historical-newspapers/SKILL.md)
 - [Rastrear viagens de imigrantes, listas de passageiros, desembarque e naturalização.](skills/investigate-immigration/SKILL.md)
+
+## Mesa de pesquisa
+Para perspectivas de filiação, famílias em estudo, decisões, revisão por fonte, mapa e protocolos, consulte o [guia da mesa](references/workbench.md). Ao examinar livros não indexados ou retomar uma leitura use [livros históricos](skills/investigate-historical-registers/SKILL.md). Durante revisões periódicas e diagnósticos do acervo use [manutenção](skills/maintain-family-archive/SKILL.md).

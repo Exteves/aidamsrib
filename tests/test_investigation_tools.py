@@ -33,7 +33,10 @@ class InvestigationTests(unittest.TestCase):
 
   def test_alternatives_require_sources(self):
     row = {'pergunta': 'Quem?', 'candidato': 'A', 'pessoa': 'p001', 'favor': ['f001'], 'contra': [], 'teste': 'Conferir batismo'}
-    self.assertIn(row, run(self.root, {'alternativas': [row]})['alternativas'])
+    result = run(self.root, {'alternativas': [row]})['alternativas'][0]
+    self.assertTrue(result['chave'].startswith('caso-'))
+    self.assertEqual({k: v for k, v in result.items() if k != 'chave'}, row)
+    self.assertNotIn('chave', row)
     self.assertFalse((self.root / 'research/center.json').exists())
     with self.assertRaises(ValueError): run(self.root, {'alternativas': [{**row, 'contra': ['f999']}]})
 

@@ -211,3 +211,5 @@ O código e a documentação deste repositório estão sob a [licença de uso pe
 Na árvore local, abra **Investigação** para consultar as oportunidades, os testes de DNA, os contatos, a cobertura documental, os lugares e o livro da família. O [guia da central](references/research-center.md) explica como configurar revisões periódicas e guardar o histórico privado.
 
 Na central, explore também **Hipóteses**, **Colaterais**, **Identidades**, **Jornais e imigração**, **Colaboração** e o álbum **Até Adão**. O [guia das ferramentas](references/investigation-tools.md) explica como cruzar correspondências de DNA, proteger cópias com GnuPG e receber respostas familiares offline.
+
+O **Início** de cada genealogia mostra a próxima ação, mudanças por ramo, prazos e integridade do acervo. A [mesa de pesquisa](references/workbench.md) reúne a revisão por fonte, as famílias em estudo, as decisões, os livros históricos, o mapa por ano e os protocolos. Na **Árvore**, alterne a perspectiva de filiação nos dois gráficos.

@@ -23,3 +23,36 @@ test('a central só responde a leituras locais da mesma origem, sem cache', asyn
   assert.equal(res.data.pessoas[0].id, 'p001');
   assert.deepEqual(res.data.testes, []);
 });
+
+test('mesa aceita somente pedido JSON local e vincula a confirmação à simulação', async (t) => {
+  const { Readable } = await import('node:stream');
+  const { cpSync, mkdtempSync, existsSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const treesRoot = mkdtempSync(resolve(tmpdir(), 'desk-'));
+  t.after(() => rmSync(treesRoot, { recursive: true, force: true }));
+  const root = resolve(treesRoot, 'familia-exemplo');
+  cpSync(resolve(projectRoot, 'examples/familia-exemplo'), root, { recursive: true });
+  const api = researchMiddleware({ projectRoot, treesRoot });
+  const dados = { tipo: 'livro', id: 'livro', titulo: 'Livro de teste', alvo: 'Família fictícia', total: 20, inicio: 1, fim: 10, estado: 'legivel', nota: 'Folhas 1–10' };
+  async function post(body, headers = {}) {
+    const req = Object.assign(Readable.from([JSON.stringify(body)]), {
+      method: 'POST', url: '/api/research/familia-exemplo/desk', socket: { remoteAddress: '127.0.0.1' },
+      headers: { host: '127.0.0.1:4321', origin: 'http://127.0.0.1:4321', 'content-type': 'application/json',
+        'x-aidams-research': '1', 'sec-fetch-site': 'same-origin', ...headers }
+    });
+    const res = { statusCode: 200, setHeader() {}, end(text) { this.data = JSON.parse(text); } };
+    await api(req, res, () => assert.fail('Rota desconhecida'));
+    return res;
+  }
+  assert.equal((await post({ dados }, { origin: 'https://example.org' })).statusCode, 403);
+  assert.equal((await post({ dados }, { 'content-type': 'text/plain' })).statusCode, 415);
+  assert.equal((await post({ dados, extra: 'x'.repeat(256000) })).statusCode, 413);
+  const preview = await post({ dados });
+  assert.equal(preview.statusCode, 200);
+  const confirmacao = preview.data.simulacao;
+  assert.ok(confirmacao);
+  assert.equal((await post({ dados: { ...dados, fim: 12 }, confirmacao })).statusCode, 409);
+  assert.equal(existsSync(resolve(root, 'research/workbench.json')), false);
+  assert.ok((await post({ dados, confirmacao })).data.gravado);
+  assert.equal((await post({ dados, confirmacao })).statusCode, 409);
+});

@@ -1,12 +1,16 @@
 import { BufferGeometry, CanvasTexture, DoubleSide, Group, Line, LineBasicMaterial, LineDashedMaterial, LineLoop, MOUSE, Mesh, MeshBasicMaterial, OrthographicCamera, PlaneGeometry, Raycaster, RingGeometry, SRGBColorSpace, Scene, Sprite, SpriteMaterial, TOUCH, Vector2, Vector3, WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ancestorSlots, compactLandscape, fanAngles, profileUrl, birthSummary } from '../lib/model.js';
-import { connectionsFor, normalizeSearch, readingZoom, sectorLabelBox, readableCountryPlace } from '../lib/tree-navigation.js';
+import { perspective, connectionsFor, normalizeSearch, readingZoom, sectorLabelBox, readableCountryPlace } from '../lib/tree-navigation.js';
 
 const $ = (id) => document.getElementById(id);
 const data = JSON.parse($('tree-data').textContent);
+const allRelations = data.relacoes;
+const scope = $('perspective');
 const people = new Map(data.pessoas.map((person) => [person.id, person]));
 const params = new URLSearchParams(location.search);
+if ([...scope.options].some((opt) => opt.value === params.get('vinculos'))) scope.value = params.get('vinculos');
+data.relacoes = perspective(allRelations, scope.value);
 const state = { root: people.has(params.get('pessoa')) ? params.get('pessoa') : data.raiz,
   view: params.get('visao') === 'fan' ? 'fan' : 'landscape',
   generations: [3,4,5,6,7].includes(Number(params.get('geracoes'))) ? Number(params.get('geracoes')) : 4,
@@ -30,6 +34,10 @@ function supportsFlag(flag) {
 const sourceText = (refs = []) => refs.map((ref) => typeof ref === 'string' ? ref : ref.id).join(', ');
 function renderFamily() {
   const connections = connectionsFor(state.root, data.relacoes);
+  const count = data.relacoes.filter((r) => r.tipo === 'filiacao' && r.filho === state.root).length;
+  $('perspective-note').textContent = scope.value === 'investigativa'
+    ? 'Inclui hipóteses. Vínculos alternativos aparecem na lista de familiares.'
+    : (count ? 'Somente vínculos com natureza explícita.' : 'Sem filiação explícita nesta perspectiva para a pessoa central.') + ' Consulte o perfil para ver todas as relações.';
   $('family-context-name').textContent = personName(state.root);
   const items = connections.map(({ id, relation, role }) => {
     const item = document.createElement('li'), info = document.createElement('div');
@@ -51,6 +59,7 @@ function updateState() {
   $('perfil-central').href = profileUrl(state.root, data.arvore);
   const url = new URL(location.href);
   for (const [key, value] of Object.entries({ pessoa: state.root, visao: state.view, geracoes: state.generations, familia: state.family ? '1' : '0' })) url.searchParams.set(key, value);
+  url.searchParams.set('vinculos', scope.value);
   history.replaceState(null, '', url);
 }
 function closePanel(restore = false) {
@@ -109,6 +118,10 @@ $('family-connections').addEventListener('click', (event) => {
 });
 $('fechar-painel').onclick = () => closePanel(true);
 $('pessoa-painel').addEventListener('keydown', (event) => { if (event.key === 'Escape') { closePanel(true); event.preventDefault(); } });
+scope.onchange = () => {
+  data.relacoes = perspective(allRelations, scope.value);
+  changeCenter(state.root);
+};
 $('landscape').onclick = () => { state.view = 'landscape'; redraw(); };
 $('fan').onclick = () => { state.view = 'fan'; redraw(); };
 $('central').onchange = (event) => moveCenter(event.target.value);
