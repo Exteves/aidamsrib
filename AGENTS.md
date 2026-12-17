@@ -82,3 +82,6 @@ Siga o [protocolo de backup, avaliações e comparação](references/protecao-av
 
 ## Privacidade
 Não versione credenciais ou sessões. Respeite restrições das fontes. Proteja dados de pessoas vivas e obtenha autorização antes de publicá-los. Criar o site localmente não autoriza sua publicação.
+
+## Central de investigação
+Consulte o [guia da central](references/research-center.md) para acompanhar correspondência, DNA, cobertura, biografias e geografia histórica. Use [origens biológicas](skills/investigate-biological-origins/SKILL.md) para filiação desconhecida ou adoção, [história oral](skills/oral-history/SKILL.md) para entrevistas e gravações e [oportunidades](skills/research-opportunities/SKILL.md) para priorizar ou retomar pesquisas periódicas.

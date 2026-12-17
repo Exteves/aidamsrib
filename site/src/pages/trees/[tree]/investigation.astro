@@ -1,0 +1,26 @@
+---
+import { allTrees } from '../../../../lib/genealogies.js';
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/investigation.css';
+export function getStaticPaths() {
+  return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } }));
+}
+const { tree } = Astro.props;
+const sections = { opportunities: 'Oportunidades', dna: 'DNA', contacts: 'Correspondência', coverage: 'Cobertura', records: 'Documentos', places: 'Lugares', book: 'Livro da família' };
+---
+<Base tree={tree} title="Central de investigação">
+  <div class="investigation" data-tree={tree.slug}>
+    <div class="page-head"><div><h1>Central de investigação</h1><p>Consulta privada desta árvore. As pistas precisam de confirmação.</p></div></div>
+    <nav aria-label="Cadernos de investigação">{Object.entries(sections).map(([key, label]) => <a href={`#${key}`}>{label}</a>)}</nav>
+    <p role="status">Consultando os registros locais…</p>
+    <noscript>Ative o JavaScript para consultar os dados locais.</noscript>
+    <section aria-labelledby="section-title" hidden>
+      <h2 id="section-title" tabindex="-1"></h2>
+      <div class="chapter"></div>
+    </section>
+  </div>
+</Base>
+<script>
+  import { openResearch } from '../../../lib/research-center.js';
+  openResearch(document.querySelector('.investigation'));
+</script>

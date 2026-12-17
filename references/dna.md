@@ -35,3 +35,5 @@ Simule com `npm run dna -- --arvore trees/<id> --plano trees/<id>/research/dna/p
 Para investigar o ramo de uma correspondência, use [Investigar uma pessoa](../skills/investigate-person/SKILL.md) com os ancestrais identificados e as informações familiares autorizadas. Preserve a identidade do contato.
 
 Antes de escrever, consulte a pista pelo teste e ID da tarefa. Proponha uma mensagem breve perguntando por nomes de avós, localidades e períodos conhecidos. Só envie com autorização explícita para o destinatário e texto. Registre o retorno pelo [fluxo de investigação](fluxo-investigacao.md). Compare ramos alternativos com fontes documentais. A correspondência sustenta uma hipótese de parentesco, sem estabelecer o grau nem criar filiação.
+
+Veja a [central privada](research-center.md) para medidas por pista, grupos de correspondências, duplicatas e histórico de contato.
