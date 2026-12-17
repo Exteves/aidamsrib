@@ -25,6 +25,7 @@
 | | |
 | --- | --- |
 | **Entrevista guiada** | Uma pergunta por vez: quem é a família, o que você já sabe, as origens e migrações contadas e o que você quer descobrir. |
+| **[Investigação por pessoa](skills/investigate-person/SKILL.md)** | Pesquisa nomes de nascimento e de casamento em acervos históricos, confronta homônimos e mostra quais pessoas ainda têm lacunas de pesquisa. |
 | **Testes de DNA** | Organiza os testes de cada pessoa por ramo, orienta a transferência autorizada da Genera ao GEDmatch e cria tarefas para investigar possíveis parentes. [Fluxo privado de DNA](references/dna.md) |
 | **Lê seus documentos** | Certidões, fotos, PDFs, digitalizações (OCR em português), áudios (transcrição local), árvores GEDCOM e capturas de portais. |
 | **Propõe a árvore com evidências** | Cada pessoa e vínculo aponta para documento, página e trecho, com confiança, conflitos e argumentos contrários. Nada entra sem sua aprovação. |

@@ -32,4 +32,6 @@ Use IDs locais opacos e estáveis por teste e pista. Cada teste pode ter zero ou
 
 Simule com `npm run dna -- --arvore trees/<id> --plano trees/<id>/research/dna/plan.json`. Confira as contagens e apresente as ações propostas. Após confirmação, repita com `--gravar`. Confira `research/dna/register.json` e a fila de pesquisa. O comando registra dados locais com histórico. A transferência ocorre no navegador. Proteja também históricos e backups. Mantenha dados brutos, identificadores externos e contatos fora do Git, do site e dos artefatos.
 
+Para investigar o ramo de uma correspondência, use [Investigar uma pessoa](../skills/investigate-person/SKILL.md) com os ancestrais identificados e as informações familiares autorizadas. Preserve a identidade do contato.
+
 Antes de escrever, consulte a pista pelo teste e ID da tarefa. Proponha uma mensagem breve perguntando por nomes de avós, localidades e períodos conhecidos. Só envie com autorização explícita para o destinatário e texto. Registre o retorno pelo [fluxo de investigação](fluxo-investigacao.md). Compare ramos alternativos com fontes documentais. A correspondência sustenta uma hipótese de parentesco, sem estabelecer o grau nem criar filiação.

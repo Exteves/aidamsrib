@@ -30,6 +30,7 @@ Leia [o guia de investigação no Brasil](references/genealogia-brasileira.md). 
 Leia a skill aplicável antes de executar o trabalho:
 
 - [Criar árvore genealógica](skills/create-family-tree/SKILL.md): entrevista, definição da raiz, dados e site.
+- [Investigar uma pessoa](skills/investigate-person/SKILL.md) para buscas nominais na internet, nomes de solteira e de casada, novas pistas e revisões por ramo ou árvore.
 - [Adicionar membros](skills/add-family-members/SKILL.md): investigação, evidências e atualização de uma árvore existente.
 - [Conciliar com o FamilySearch](skills/reconcile-familysearch/SKILL.md): comparação, identificação, investigação e correções autorizadas.
 - [Gerar artefato genealógico](skills/generate-family-artifact/SKILL.md): gerar um HTML da árvore, de um ramo ou da linha do tempo com mapa, hospedar o recorte aprovado ou encaminhar o link pelo WhatsApp.

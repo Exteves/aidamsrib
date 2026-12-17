@@ -154,6 +154,20 @@ class ResearchTests(unittest.TestCase):
     with self.assertRaisesRegex(ValueError, 'Original mudou'):
       g.validate(data, self.root)
 
+  def test_coverage_includes_people_without_tasks_and_preserves_shared_scope(self):
+    people = [{'id': pid, 'nome': {'valor': pid}} for pid in ('p1', 'p2', 'p3')]
+    task = {'id': 't1', 'estado': 'concluida', 'pergunta': 'Quem se casou?', 'pessoas': ['p1', 'p2'],
+      'buscas': [{'id': 'b1', 'consulta': 'Somente p1'}]}
+    data = {'pessoas': people, 'tarefas': [task]}
+    self.assertEqual(research.coverage(data)['sem_buscas_registradas'], ['p3'])
+    rows = research.coverage(data, 'p2')['pessoas']
+    self.assertEqual(len(rows), 1)
+    self.assertEqual(rows[0]['buscas'][0]['pessoas_da_tarefa'], ['p1', 'p2'])
+    self.assertEqual(rows[0]['buscas'][0]['consulta'], 'Somente p1')
+    self.assertEqual(research.coverage({'pessoas': people})['sem_buscas_registradas'], ['p1', 'p2', 'p3'])
+    with self.assertRaisesRegex(ValueError, 'Pessoa inexistente'):
+      research.coverage(data, 'missing')
+
   def test_task_search_history_is_append_only_and_scoped(self):
     data = self.seeded()
     task = data['tarefas'][0]

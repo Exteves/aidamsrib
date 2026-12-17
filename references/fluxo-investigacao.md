@@ -2,6 +2,10 @@
 
 As três funções usam IDs estáveis. Tarefas e afirmações ficam em `data/`, fora do Git; nenhuma delas autoriza editar portais ou publicar documentos.
 
+## Cobertura de pesquisa por pessoa
+
+Use `npm run pesquisa -- --arvore trees/<id> cobertura` para localizar pessoas sem buscas registradas nas tarefas, inclusive perfis sem tarefa. Acrescente `--pessoa p001` para revisar um perfil. A consulta local inclui tarefas encerradas e mantém a lista de participantes de cada tarefa. Confira os nomes efetivamente buscados no campo `consulta`. Para novas buscas, registre as grafias literais e a pessoa investigada. Siga [Investigar uma pessoa](../skills/investigate-person/SKILL.md) para confrontar nomes de nascimento, de casamento e variantes.
+
 ## Correspondência com instituições
 
 Prepare assunto e corpo autossuficientes: identifique documentos por título, titular, data, emissor e localizadores arquivísticos conhecidos. Códigos internos de fontes/pessoas e caminhos locais ficam somente nos metadados de pesquisa, nunca no texto copiável. Preserve os identificadores públicos do acervo, como número de processo, cota e DGS.
