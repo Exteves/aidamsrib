@@ -1,3 +1,4 @@
+import researchApi from '../plugins/research-api.js';
 // Serves the static build with the same local middlewares as `astro dev`: original documents,
 // reviewed excerpts and the upload page. `astro preview` drops the project's Vite plugins
 // (Astro 7 builds its preview server from its own plugin set), so it cannot serve them.
@@ -22,6 +23,6 @@ const server = await preview({
   appType: 'mpa',
   build: { outDir },
   preview: { host: arg('--host', '127.0.0.1'), port: Number(arg('--port', 4321)), strictPort: true },
-  plugins: [localDocuments(treesRoot), inboxUpload({ treesRoot, projectRoot })],
+  plugins: [researchApi({ treesRoot, projectRoot }), localDocuments(treesRoot), inboxUpload({ treesRoot, projectRoot })],
 });
 server.printUrls();

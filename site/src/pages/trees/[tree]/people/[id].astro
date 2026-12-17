@@ -34,7 +34,7 @@ const chevron = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" str
   <nav class="crumbs" aria-label="Voltar"><a href={treeUrl(tree.slug, "#pessoas")}><Fragment set:html={chevron} />Todas as pessoas</a></nav>
   <div class="page-head">
     <div><h1>{p.nome.valor}</h1><p class="facts-line"><span class:list={['badge',p.nome.estado]}>{p.nome.estado}</span><span>Perfil individual {p.id}</span>{birth.place && <span data-birth-flag={birth.flag} data-birth-country={birth.country}>{plain(birth.place)}</span>}{birth.date && <span>{plain(birth.date)}</span>}</p></div>
-    <div class="head-actions"><a class="button-link" href={`${treeUrl(tree.slug)}?pessoa=${p.id}&visao=landscape`}>Abrir em Landscape</a><a class="button-link" href={`${treeUrl(tree.slug)}?pessoa=${p.id}&visao=fan`}>Abrir em Fan Chart</a></div>
+    <div class="head-actions"><a class="button-link" href={treeUrl(tree.slug, `investigation/#book-${p.id}`)}>Biografia</a><a class="button-link" href={`${treeUrl(tree.slug)}?pessoa=${p.id}&visao=landscape`}>Abrir em Landscape</a><a class="button-link" href={`${treeUrl(tree.slug)}?pessoa=${p.id}&visao=fan`}>Abrir em Fan Chart</a></div>
   </div>
   <div class="columns profile-columns"><div>
     <section class="panel"><h2>Dados e evidências</h2><dl>{claims.map(([label,c]) => <><dt>{label}</dt><dd>{label.includes('data') ? formatDate(c.valor) : c.valor} <span class:list={['badge',c.estado]}>{c.estado}</span><small>{citationText(c.fontes)}</small></dd></>)}</dl></section>

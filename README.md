@@ -205,3 +205,7 @@ O código e a documentação deste repositório estão sob a [licença de uso pe
 ## Marcas
 
 “Até Adão” é o nome do baralho de cartas ilustradas do AIdam’s Rib e marca de Renan, seu titular. A licença do código não concede uso do nome “Até Adão”, do nome AIdam’s Rib nem dos símbolos, exceto para identificar este projeto.
+
+## Central de investigação
+
+Na árvore local, abra **Investigação** para consultar as oportunidades, os testes de DNA, os contatos, a cobertura documental, os lugares e o livro da família. O [guia da central](references/research-center.md) explica como configurar revisões periódicas e guardar o histórico privado.

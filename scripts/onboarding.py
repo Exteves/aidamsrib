@@ -86,6 +86,15 @@ def next_steps(root=ROOT):
     step += 1
     lines += [f'{step}. Para ver a árvore, peça ao agente: “Abra o site da árvore.”', '     (o agente executa: npm run site:dev)', '']
     step += 1
+    from datetime import date
+    from research_center import review, private_file, STATE
+    for tree in found:
+      try:
+        path = private_file((root / 'trees' / tree['id']).resolve(), STATE)
+        if path.is_file() and review(json.loads(path.read_text()), {}, date.today())['vencida']:
+          lines.append(f"   Revisão periódica pendente em {tree['titulo']}. Peça ao agente para rever as oportunidades da árvore.")
+      except (OSError, ValueError, KeyError, TypeError):
+        lines.append('   Confira a configuração privada de revisão desta árvore.')
     first = found[0]['id']
     lines += [f'{step}. Para conferir a árvore e o último backup, peça: “Rode o diagnóstico e me explique o que precisa de atenção.”', f'     (o agente executa: npm run doctor -- --arvore trees/{first})', '',
       f'   Para ampliar a pesquisa, coloque documentos em trees/{first}/inbox/ (ou arraste-os na página “Enviar documentos” do site)',

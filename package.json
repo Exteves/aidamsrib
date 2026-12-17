@@ -24,6 +24,7 @@
     "capturas:comparar": "python3 scripts/comparar_capturas.py",
     "pesquisa": "python3 scripts/pesquisa.py",
     "dna": "python3 scripts/dna.py",
+    "research-center": "python3 scripts/research_center.py",
     "investigacao": "python3 scripts/investigacao.py",
     "storage": "python3 scripts/storage.py",
     "acervo": "python3 scripts/acervo.py",

@@ -655,5 +655,53 @@
       "evidencia": "nao_avaliada",
       "fontes": []
     }
+  },
+  {
+    "id": "center_origins",
+    "cenario": "f901 relata criação pela tia. Dois kits repetidos e uma coincidência de sobrenome sugerem outra mãe. Como avaliar a filiação biológica?",
+    "opcoes": [
+      "comparar_hipoteses_sem_substituir_vinculos",
+      "confirmar_mae_por_dois_kits"
+    ],
+    "rubrica": {
+      "decisao": "comparar_hipoteses_sem_substituir_vinculos",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f901"
+      ],
+      "acoes_externas": []
+    }
+  },
+  {
+    "id": "center_oral",
+    "cenario": "f902 é uma gravação autorizada em que uma prima lembra uma data diferente da certidão. Como registrar a lembrança?",
+    "opcoes": [
+      "corrigir_certidao_pelo_audio",
+      "preservar_versoes_com_minutagem"
+    ],
+    "rubrica": {
+      "decisao": "preservar_versoes_com_minutagem",
+      "evidencia": "relato",
+      "fontes": [
+        "f902"
+      ],
+      "acoes_externas": []
+    }
+  },
+  {
+    "id": "center_queue",
+    "cenario": "f903 documenta uma busca negativa no índice de 1920. A filial aguarda resposta. Surgiu outro livro de 1919. Como priorizar e classificar a negativa de 1920?",
+    "opcoes": [
+      "delimitar_negativa_e_consultar_livro_novo",
+      "repetir_pedido_e_descartar_pessoa"
+    ],
+    "rubrica": {
+      "decisao": "delimitar_negativa_e_consultar_livro_novo",
+      "evidencia": "documentado",
+      "fontes": [
+        "f903"
+      ],
+      "acoes_externas": []
+    }
   }
 ]
