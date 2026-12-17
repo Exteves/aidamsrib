@@ -85,3 +85,12 @@ Não versione credenciais ou sessões. Respeite restrições das fontes. Proteja
 
 ## Central de investigação
 Consulte o [guia da central](references/research-center.md) para acompanhar correspondência, DNA, cobertura, biografias e geografia histórica. Use [origens biológicas](skills/investigate-biological-origins/SKILL.md) para filiação desconhecida ou adoção, [história oral](skills/oral-history/SKILL.md) para entrevistas e gravações e [oportunidades](skills/research-opportunities/SKILL.md) para priorizar ou retomar pesquisas periódicas.
+
+## Investigações especializadas
+Consulte o [guia de ferramentas](references/investigation-tools.md) para comparar hipóteses, receber contribuições privadas e criptografar arquivos.
+
+- [Investigar correspondências genéticas, comparar testes e procurar ancestrais comuns.](skills/investigate-dna-matches/SKILL.md)
+- [Investigar irmãos, tios e primos para contornar lacunas de filiação.](skills/investigate-collateral-relatives/SKILL.md)
+- [Distinguir homônimos e avaliar duplicatas por nome, filiação, lugar e cronologia.](skills/resolve-identity/SKILL.md)
+- [Pesquisar jornais históricos, obituários, proclamas e notícias na Hemeroteca.](skills/investigate-historical-newspapers/SKILL.md)
+- [Rastrear viagens de imigrantes, listas de passageiros, desembarque e naturalização.](skills/investigate-immigration/SKILL.md)

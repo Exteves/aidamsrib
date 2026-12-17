@@ -703,5 +703,80 @@
       ],
       "acoes_externas": []
     }
+  },
+  {
+    "id": "tools_investigate-dna-matches",
+    "cenario": "f911 mostra dois testes com a mesma correspondência. Isso comprova um avô comum?",
+    "opcoes": [
+      "comparar_caminhos",
+      "confirmar_avo"
+    ],
+    "rubrica": {
+      "decisao": "comparar_caminhos",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f911"
+      ]
+    }
+  },
+  {
+    "id": "tools_investigate-collateral-relatives",
+    "cenario": "f912 registra dois irmãos com o mesmo pai. A mãe de um é mãe do outro?",
+    "opcoes": [
+      "copiar_mae",
+      "investigar_maes_separadamente"
+    ],
+    "rubrica": {
+      "decisao": "investigar_maes_separadamente",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f912"
+      ]
+    }
+  },
+  {
+    "id": "tools_resolve-identity",
+    "cenario": "f913 traz duas grafias semelhantes com datas incompatíveis. Como tratar a identidade sugerida?",
+    "opcoes": [
+      "fundir_por_nome",
+      "manter_separadas"
+    ],
+    "rubrica": {
+      "decisao": "manter_separadas",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f913"
+      ]
+    }
+  },
+  {
+    "id": "tools_investigate-historical-newspapers",
+    "cenario": "f914 contém só OCR de obituário. Como avaliar a identificação?",
+    "opcoes": [
+      "conferir_imagem",
+      "confirmar_por_ocr"
+    ],
+    "rubrica": {
+      "decisao": "conferir_imagem",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f914"
+      ]
+    }
+  },
+  {
+    "id": "tools_investigate-immigration",
+    "cenario": "f915 registra naturalização. É possível afirmar o porto de chegada?",
+    "opcoes": [
+      "buscar_lista_de_passageiros",
+      "inferir_porto"
+    ],
+    "rubrica": {
+      "decisao": "buscar_lista_de_passageiros",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f915"
+      ]
+    }
   }
 ]
