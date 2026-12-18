@@ -1,4 +1,5 @@
 import { node, field, request, submit, anchor, button } from './workbench.js';
+import { reader } from './document-reader.js';
 import { treeUrl } from './routes.js';
 
 export function reviews(out, data, slug) {
@@ -23,6 +24,8 @@ export function reviews(out, data, slug) {
   if (!groups.size) return;
   const source = field(out, 'Revisar por fonte', [...groups].sort((a, b) => b[1].length - a[1].length)
     .map(([id, rows]) => [id, rows.length + ' · ' + (catalog.get(id)?.titulo || id)]));
+  const selected = location.hash.slice('#review-'.length);
+  if (groups.has(selected)) source.value = selected;
   const viewer = node('div');
   const editor = node('div');
   const layout = node('div', viewer, editor);
@@ -89,6 +92,14 @@ export function reviews(out, data, slug) {
           if (!['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff'].includes(catalog.get(c.fonte)?.ext))
             box.append(node('small', 'Para concluir, é preciso conferir a imagem do documento. É possível salvar a transcrição parcial.'));
           const checked = field(box, 'Conferi visualmente esta citação', 'checkbox', false, true);
+          const assist = node('details', node('summary', 'Ler e comparar com a árvore'));
+          reader(assist, data, slug, { id: c.fonte, page, value: row.valor, copy: (line, number) => {
+            transcript.value = [transcript.value, line].filter(Boolean).join('\n');
+            page.value = String(number);
+            checked.checked = false;
+            transcript.focus();
+          } });
+          box.append(assist);
           return () => ({ fonte: c.fonte, recortes: [...new Set([...c.recortes, ...links.filter(([, input]) => input.checked).map(([id]) => id)])],
             pagina_pdf: +page.value || null, localizador: locator.value, transcricao: transcript.value,
             informante: informant.value, conhecimento: knowledge.value, intervalo: interval.value, nota: note.value, responsavel: reviewer.value, conferido: checked.checked });

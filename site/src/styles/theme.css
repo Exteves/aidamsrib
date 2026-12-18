@@ -469,3 +469,23 @@ body:has(> main > .catalog) > :is(.site-bar, .site-foot) { border: 0; }
   .select-control::after { display: none; }
   .select-control select { appearance: auto; padding-inline-end: var(--space-md); }
 }
+
+#open-search { margin-inline-start:auto; color:var(--color-on-field); background:transparent; border:1px solid var(--color-field-rule); padding:8px 14px; }
+#archive-search {
+  padding:clamp(16px,4vw,36px); width:min(44rem,94vw); max-height:85dvh;
+  background:var(--color-surface); color:var(--color-ink); border:1px solid var(--color-edge); overflow-wrap:anywhere;
+  &::backdrop { background:rgb(15 32 25 / 50%); }
+  & [data-close] { float:right; }
+  & h2 { font-size:var(--text-xl); margin-bottom:20px; }
+  & input { display:block; margin:6px 0 12px; width:100%; }
+  & summary { cursor:pointer; padding-block:12px; }
+  & details button { display:block; text-align:left; white-space:normal; background:none; color:var(--color-field); padding-left:0; text-decoration:underline; }
+  & article { border-top:1px solid var(--color-rule); padding-block:12px; }
+  & p { margin-block:6px; }
+}
+.plan-detail { border-left:3px solid var(--color-edge); padding-left:14px; margin-block:14px; overflow-wrap:anywhere; }
+.plan-detail small { display:block; margin-top:8px; color:var(--color-muted); }
+@media(max-width:480px) {
+  .site-bar-top:has(#open-search) { gap:8px; flex-wrap:wrap; }
+  .site-bar-top:has(#open-search) .tree-context { order:3; flex-basis:100%; border:0; padding:0; }
+}

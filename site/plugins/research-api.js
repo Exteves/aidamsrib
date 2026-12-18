@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { resolve } from 'node:path';
@@ -6,7 +7,8 @@ import { localRequest } from './inbox-upload.js';
 
 function desk(projectRoot, folder, body) {
   return new Promise((resolveResult) => {
-    const child = execFile(process.env.AIDAMS_PYTHON || 'python3',
+    const env = resolve(projectRoot, '.venv/bin/python');
+    const child = execFile(process.env.AIDAMS_PYTHON || (existsSync(env) ? env : 'python3'),
       [resolve(projectRoot, 'scripts/workbench.py'), '--arvore', folder, '--web'],
       { cwd: projectRoot, timeout: 90000, maxBuffer: 8 * 1024 * 1024 }, (error, stdout) => {
         try { resolveResult({ status: error ? 409 : 200, result: JSON.parse(stdout) }); }

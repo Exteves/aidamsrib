@@ -217,8 +217,7 @@ def recent(root):
   return rows
 
 
-def enrich(root, data, report, today):
-  state = json.loads(read(root, DESK) or '{}')
+def enrich(root, data, report, today, state):
   memory(data, state, report)
   families = list(state.get('familias', {}).values())
   names = {p['id']: p['nome']['valor'] for p in data['pessoas']}
@@ -397,6 +396,9 @@ def execute(root, row, write=False, token=None):
       report['verificacoes']['dados_do_site'] = 'ok' if site_digest(root) == row['site'] else 'aviso'
     return report
   g.require(not (root / '.history/PENDENTE').exists(), 'Revisão interrompida. Confira o histórico antes de continuar.')
+  if kind in ('pistas', 'consulta', 'dossie', 'leitura'):
+    from research_evidence import consult
+    return consult(root, row)
   if kind == 'ficha': return form_for(root, row['id'])
   expected = g.snapshots(root)
   for key in (CENTER, DESK): expected[key] = read(root, key)
@@ -405,7 +407,10 @@ def execute(root, row, write=False, token=None):
   data = g.read_tree(root)
   today = date.today().isoformat()
   files, plan = {}, None
-  if kind == 'revisao':
+  if kind in ('projeto', 'objetivo', 'acervo', 'pista'):
+    from research_hub import save
+    message = save(state, row, data, today, root)
+  elif kind == 'revisao':
     plan = prepare_review(root, state, row, today)
     message = 'Concluir revisão das citações conferidas.' if row['concluir'] else 'Guardar transcrição em revisão. Os fatos permanecem iguais.'
   elif kind == 'pedido':

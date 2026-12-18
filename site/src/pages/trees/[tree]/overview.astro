@@ -27,6 +27,9 @@ const dataHash = hash(['arvore', 'pessoas', 'relacoes', 'fontes', 'tarefas', 'af
   </div>
 </Base>
 <script>
+  import { onResearchChange } from '../../../lib/planner.js';
   import { overview } from '../../../lib/overview.js';
-  overview(document.querySelector('.overview'));
+  const root = document.querySelector<HTMLElement>('.overview')!;
+  overview(root);
+  onResearchChange(root.dataset.tree, () => overview(root));
 </script>

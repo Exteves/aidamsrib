@@ -64,7 +64,8 @@ def ancestry(data, root):
 
 
 def queue(data, root=None, person=None, limit=20):
-  g.require(1 <= limit <= 100, 'Limite da fila: 1–100')
+  if limit is None: limit = max(1, len(data.get('tarefas', [])))
+  else: g.require(1 <= limit <= 100, 'Limite da fila: 1–100')
   people = {p['id'] for p in data['pessoas']}
   g.require(person is None or person in people, 'Pessoa da fila inexistente')
   paths = ancestry(data, root) if root else {}

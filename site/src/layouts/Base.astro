@@ -33,9 +33,25 @@ const description = tree ? `${title}: ${tree.arvore.titulo}, consulta local da g
           AIdam’s Rib
         </a>
         {tree ? <nav class="tree-context" aria-label="Genealogia atual"><GenealogySwitcher trees={trees} selected={tree} /></nav> : <nav class="site-links" aria-label="Principal"><a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Genealogias</a><a href="/inbox/" aria-current={Astro.url.pathname === '/inbox/' ? 'page' : undefined}>Enviar documentos</a></nav>}
+        {tree && <button type="button" id="open-search" aria-haspopup="dialog">Buscar</button>}
       </div>
       {tree && <nav class="tree-tabs" aria-label="Principal">{navigation.map((item) => <a href={item.href} aria-current={current(item.href) ? 'page' : undefined}>{item.label}</a>)}</nav>}
     </header>
+    {tree && <dialog id="archive-search" data-tree={tree.slug} aria-labelledby="search-title">
+      <button type="button" data-close>Fechar</button>
+      <h2 id="search-title">Pesquisar nesta árvore</h2>
+      <form autocomplete="off">
+        <label>Pergunta, nome ou trecho<input type="search" required maxlength="250" placeholder="Quais documentos mencionam a família Moreira?" /></label>
+        <button>Pesquisar</button>
+      </form>
+      <details><summary>Perguntas frequentes</summary></details>
+      <div aria-live="polite"></div>
+    </dialog>}
+    <script>
+      import { archiveSearch } from '../lib/archive-search.js';
+      const dialog = document.getElementById('archive-search');
+      if (dialog) archiveSearch(dialog);
+    </script>
     <main id="conteudo" tabindex="-1"><slot /></main>
     <footer class="site-foot"><p>Genealogias brasileiras</p><p>Pesquisa em andamento</p><p>Consulta local; publicação não autorizada</p></footer>
   </body>

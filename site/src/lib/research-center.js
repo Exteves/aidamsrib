@@ -1,3 +1,6 @@
+import { reader } from './document-reader.js';
+import { catalog, leads, projects, matrix } from './research-assistant.js';
+import { plannerSummary, planDetails, objectives, loadResearch, onResearchChange, taskLink } from './planner.js';
 import { books, families, protocols, decision } from './workbench.js';
 import { reviews } from './review-desk.js';
 import { historicalMap } from './historical-map.js';
@@ -55,13 +58,16 @@ function renderers(data, slug) {
     if (Object.keys(mudancas).length) out.append(el('h3', 'Novos registros ou alterações locais'),
       ...Object.entries(mudancas).map(([k, v]) => el('p', k, ' · ', Array.isArray(v) ? v.join(', ') : v)));
     out.append(el('p', 'A ordem considera o ganho esperado da busca. A pontuação não estima parentesco. ', link('Abrir próximas ações', url('research/'))));
+    objectives(out, data, slug);
+    out.append(plannerSummary(data, slug));
     for (const [title, rows] of [['Investigar agora', data.fila], ['Em espera', data.espera]]) {
       out.append(el('h3', title + ' · ' + rows.length));
       for (const r of rows) {
         const detail = el('details', el('summary', r.pergunta, el('small', r.pontos + ' pontos')),
-          el('p', r.acervo, r.rever_em ? ' · Rever em ' + date(r.rever_em) : ''),
+          el('p', r.acervo), planDetails(data, slug, r),
           r.anterior && el('p', 'Último resultado — ', r.anterior), el('p', r.espera || r.passo),
-          el('small', Object.entries(r.motivos).map(([k, n]) => clean(k) + ' ' + (n > 0 ? '+' : '') + n).join(' · ')));
+          taskLink(slug, { ...r, pergunta: 'Ver ficha em Próximas ações' }));
+        detail.id = 'opportunities-' + r.id;
         detail.open = rows === data.fila && r === rows[0];
         out.append(detail);
       }
@@ -142,6 +148,7 @@ function renderers(data, slug) {
     for (const t of testes) {
       out.append(el('h3', profile(t.pessoa), ' · ', t.laboratorio), el('p', t.id, ' · ', t.ramo, t.duplicado_de && ' · Repetição de ' + t.duplicado_de));
       if (!t.pistas.length) { out.append(el('p', 'Nenhuma correspondência registrada.')); continue; }
+      matrix(out, data.grupos.find((kit) => kit.teste === t.id), table, profile);
       const groups = new Map();
       for (const m of t.pistas) {
         if (!m.grupo) continue;
@@ -242,7 +249,8 @@ function renderers(data, slug) {
       out.append(page);
     }
   }
-  return { review: (out) => reviews(out, data, slug), registers: (out) => books(out, data, slug),
+  return { leads: (out) => leads(out, data, slug), reader: (out) => reader(out, data, slug),
+    projects: (out) => projects(out, data, slug), catalog: (out) => catalog(out, data, slug), review: (out) => reviews(out, data, slug), registers: (out) => books(out, data, slug),
     map: (out) => historicalMap(out, data, slug), branches: (out) => families(out, data, slug), cases, collateral, identities, archives, family: (out) => familyForm(out, el), opportunities, dna, contacts, coverage, records, places, book };
 }
 
@@ -250,9 +258,7 @@ export async function openResearch(root) {
   const status = root.querySelector('[role=status]');
   const slug = root.dataset.tree;
   try {
-    const response = await fetch('/api/research/' + slug, { headers: { 'X-Aidams-Research': '1' }, cache: 'no-store' });
-    if (!response.ok) throw new Error();
-    const sections = renderers(await response.json(), slug);
+    let sections = renderers(await loadResearch(slug), slug);
     const menu = root.querySelector('.mobile-chapter select');
     menu.onchange = () => {
       if (menu.value === 'album') location.assign(treeUrl(slug, 'album/'));
@@ -282,6 +288,20 @@ export async function openResearch(root) {
     };
     show();
     window.addEventListener('hashchange', show);
+    onResearchChange(slug, async () => {
+      try { sections = renderers(await loadResearch(slug), slug); }
+      catch {
+        status.hidden = false;
+        status.textContent = 'A atualização falhou. Recarregue a central para conferir as alterações.';
+        return;
+      }
+      if (root.querySelector('.chapter').dataset.section === 'opportunities' && !root.querySelector('#opportunities-plan[open]')) show();
+      else {
+        status.hidden = false;
+        status.replaceChildren('Há mudanças na pesquisa. ', link('Recarregar a central', location.pathname + location.hash));
+        status.querySelector('a').onclick = (event) => { event.preventDefault(); location.reload(); };
+      }
+    });
   } catch {
     status.textContent = 'A central precisa do servidor local e do harness. Verifique a conexão e recarregue a página.';
   }

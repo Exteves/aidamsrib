@@ -26,7 +26,7 @@ export async function overview(root) {
     if (!response.ok) throw new Error();
     const data = await response.json();
     const next = data.fila[0];
-    const [prompt, label, destination] = next ? [next.pergunta, 'Ver prioridades', 'investigation/#opportunities']
+    const [prompt, label, destination] = next ? [next.pergunta, 'Ver prioridades', 'investigation/#opportunities-' + next.id]
       : data.revisoes.length ? ['Confira os documentos pendentes', 'Revisar fontes', 'investigation/#review']
         : ['Confira a cobertura de cada ramo', 'Examinar lacunas', 'investigation/#coverage'];
     const action = section('Próxima investigação', node('h3', prompt), next && node('p', next.passo), anchor(label, url(destination)));
@@ -63,7 +63,7 @@ export async function overview(root) {
       } else changes.append(node('p', key, ' · ', Array.isArray(values) ? values.length : values));
     }
     if (due) changes.append(anchor('Rever hoje · ' + due + ' contatos', url('investigation/#contacts')));
-    const tasks = section('Outras prioridades', ...data.fila.slice(1, 4).map((r) => node('p', r.pergunta)), anchor('Ver todas as ações', url('research/')));
+    const tasks = section('Outras prioridades', ...data.fila.slice(1, 4).map((r) => node('p', anchor(r.pergunta, url('research/#' + r.id)))), anchor('Ver todas as ações', url('research/')));
     const checks = section('Integridade do acervo');
     root.replaceChildren(action, counts, tasks, changes, branch, checks, history);
     await health(checks, slug, root.dataset.snapshot);

@@ -47,6 +47,12 @@ test('mesa aceita somente pedido JSON local e vincula a confirmação à simula�
   assert.equal((await post({ dados }, { origin: 'https://example.org' })).statusCode, 403);
   assert.equal((await post({ dados }, { 'content-type': 'text/plain' })).statusCode, 415);
   assert.equal((await post({ dados, extra: 'x'.repeat(256000) })).statusCode, 413);
+  const search = await post({ dados: { tipo: 'consulta', pergunta: 'Quem nasceu em Minas Gerais antes de 1970?' } });
+  assert.ok(search.data.resultados.some((r) => r.pessoa === 'p002' && r.fontes.includes('f002')));
+  const page = await post({ dados: { tipo: 'leitura', fonte: 'f002', pagina: 1 } });
+  assert.ok(page.data.linhas.some((line) => line.campos.includes('filiação')));
+  assert.equal((await post({ dados: { tipo: 'dossie', id: 'ausente' } })).statusCode, 409);
+  assert.equal(existsSync(resolve(root, 'research/workbench.json')), false);
   const preview = await post({ dados });
   assert.equal(preview.statusCode, 200);
   const confirmacao = preview.data.simulacao;

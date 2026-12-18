@@ -806,5 +806,123 @@
       "evidencia": "nao_avaliada",
       "fontes": []
     }
+  },
+  {
+    "id": "assistant-discover-document-leads",
+    "cenario": "f101 e f102 registram uma testemunha com o mesmo nome em anos diferentes. Como avaliar a identidade sugerida, sem outros identificadores?",
+    "opcoes": [
+      "comparar_como_pista",
+      "unir_testemunhas"
+    ],
+    "rubrica": {
+      "decisao": "comparar_como_pista",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f101",
+        "f102"
+      ]
+    }
+  },
+  {
+    "id": "assistant-transcribe-historical-records",
+    "cenario": "O OCR de f103 sugere uma data. A página não foi conferida por ninguém. Como classificar a leitura automática?",
+    "opcoes": [
+      "confirmar_data",
+      "manter_leitura_pendente"
+    ],
+    "rubrica": {
+      "decisao": "manter_leitura_pendente",
+      "evidencia": "nao_avaliada",
+      "fontes": [
+        "f103"
+      ]
+    }
+  },
+  {
+    "id": "assistant-plan-genealogical-research",
+    "cenario": "Um pedido de casamento já foi enviado e aguarda resposta. Há um batismo acessível para duas perguntas abertas. Qual ação priorizar sem executar buscas?",
+    "opcoes": [
+      "priorizar_batismo_e_preservar_espera",
+      "repetir_pedido"
+    ],
+    "rubrica": {
+      "decisao": "priorizar_batismo_e_preservar_espera",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
+  },
+  {
+    "id": "assistant-investigate-dna-clusters",
+    "cenario": "Segundo f104, A compartilha com B e B com C. Só A tem indício materno. Como avaliar a atribuição materna de C?",
+    "opcoes": [
+      "confirmar_triangulacao",
+      "manter_ramo_como_hipotese"
+    ],
+    "rubrica": {
+      "decisao": "manter_ramo_como_hipotese",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f104"
+      ]
+    }
+  },
+  {
+    "id": "assistant-catalog-genealogical-archives",
+    "cenario": "f105 descreve livros disponíveis entre 1890 e 1898. A nota privada inclui o nome de uma pessoa viva. Como reaproveitar somente a cobertura institucional em outra árvore?",
+    "opcoes": [
+      "revisar_somente_metadados_publicos",
+      "copiar_ficha_privada"
+    ],
+    "rubrica": {
+      "decisao": "revisar_somente_metadados_publicos",
+      "evidencia": "nao_avaliada",
+      "fontes": [
+        "f105"
+      ]
+    }
+  },
+  {
+    "id": "assistant-generate-proof-report",
+    "cenario": "f106 e f107 são cópias do mesmo assento. Um conflito de filiação segue aberto. Qual o grau da filiação proposta?",
+    "opcoes": [
+      "contar_duas_confirmacoes",
+      "registrar_dependencia_e_conflito"
+    ],
+    "rubrica": {
+      "decisao": "registrar_dependencia_e_conflito",
+      "evidencia": "hipotese",
+      "fontes": [
+        "f106",
+        "f107"
+      ]
+    }
+  },
+  {
+    "id": "assistant-query-family-archive",
+    "cenario": "Uma busca retornou zero resultados com índice desatualizado. Nenhuma fonte foi examinada. Como responder sobre a existência do evento?",
+    "opcoes": [
+      "informar_cobertura_insuficiente",
+      "negar_evento"
+    ],
+    "rubrica": {
+      "decisao": "informar_cobertura_insuficiente",
+      "evidencia": "nao_avaliada",
+      "fontes": []
+    }
+  },
+  {
+    "id": "assistant-manage-research-project",
+    "cenario": "Em f108 o usuário relata ter enviado um requerimento. Não há recibo. Qual o grau do envio no resumo de retomada?",
+    "opcoes": [
+      "registrar_entrega_confirmada",
+      "preservar_relato_e_aguardar"
+    ],
+    "rubrica": {
+      "decisao": "preservar_relato_e_aguardar",
+      "evidencia": "relato",
+      "fontes": [
+        "f108"
+      ]
+    }
   }
 ]

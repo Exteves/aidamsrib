@@ -4,17 +4,13 @@ import { allTrees } from '../../../../lib/genealogies.js';
 import { treeUrl } from '../../../lib/routes.js';
 export function getStaticPaths() { return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } })); }
 const { tree } = Astro.props;
-const { pessoas, relacoes, fontes, hipoteses, divergencias, arvore, tarefas } = tree;
+const { pessoas, relacoes, fontes, hipoteses, divergencias, arvore } = tree;
 import Base from '../../../layouts/Base.astro';
 import TreeToolbar from '../../../components/TreeToolbar.astro';
 import FamilyContext from '../../../components/FamilyContext.astro';
 import SourceLinks from '../../../components/SourceLinks.astro';
-import ResearchTask from '../../../components/ResearchTask.astro';
 import { reconciliationSummary } from '../../../lib/data.js';
-import { ancestorIds, concernsAncestors, rankTasks, isActive } from '../../../lib/research.js';
 import { profileUrl, birthSummary } from '../../../lib/model.js';
-const ancestors = ancestorIds(arvore.raiz, relacoes);
-const suggestions = rankTasks(tarefas.filter(isActive), ancestors).slice(0, 3);
 const format = new Intl.NumberFormat('pt-BR');
 // birthSummary joins the value and its evidence state with a dot; the register sets the state in parentheses.
 const plain = (text) => text.replace(/ · (\S+)$/, ' ($1)');
@@ -64,7 +60,13 @@ const payload = JSON.stringify({ pessoas: pessoas.map((p) => ({ id:p.id, nome:p.
       <section id="proximas-acoes" class="research-preview">
         <div class="research-heading"><h2>Por onde continuar</h2><a class="research-all" href={treeUrl(tree.slug, "research/")}>Ver todas as ações</a></div>
         <p class="muted">Próximos passos registrados para investigar a ascendência e conferir as conexões da árvore.</p>
-        {suggestions.length ? suggestions.map((task) => <ResearchTask tree={tree} task={task} ancestor={concernsAncestors(task, ancestors)} preview />) : <p>Nenhuma tarefa em aberto. Registre uma nova pergunta de pesquisa para orientar os próximos passos.</p>}
+        <div data-planner-preview data-tree={tree.slug}>Consulte a fila completa em Ver todas as ações.</div>
+        <script>
+          import { previewTasks, onResearchChange } from '../../../lib/planner.js';
+          const root = document.querySelector<HTMLElement>('[data-planner-preview]')!;
+          previewTasks(root);
+          onResearchChange(root.dataset.tree, () => previewTasks(root));
+        </script>
       </section>
       <section><h2>Perguntas da pesquisa</h2>{!hipoteses.length && <p class="muted">Nenhuma hipótese registrada.</p>}{hipoteses.map((h) => <p class="note divergence"><span class:list={['badge',h.estado]}>{h.estado}</span>{h.descricao}</p>)}</section>
       <section><h2>Divergências preservadas</h2>{!divergencias.length && <p class="muted">Nenhuma divergência registrada.</p>}{divergencias.map((d) => <p class="note divergence">{d.decisao}<small>{reconciliationSummary(d)}</small><small>Alternativa importada: {d.importado}{d.xref && ` (${d.xref})`}</small></p>)}</section>

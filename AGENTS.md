@@ -97,3 +97,15 @@ Consulte o [guia de ferramentas](references/investigation-tools.md) para compara
 
 ## Mesa de pesquisa
 Para perspectivas de filiação, famílias em estudo, decisões, revisão por fonte, mapa e protocolos, consulte o [guia da mesa](references/workbench.md). Ao examinar livros não indexados ou retomar uma leitura use [livros históricos](skills/investigate-historical-registers/SKILL.md). Durante revisões periódicas e diagnósticos do acervo use [manutenção](skills/maintain-family-archive/SKILL.md).
+
+## Assistente de investigação
+Consulte o [guia de pesquisa](references/research-assistant.md) e a skill da atividade.
+
+- [Pistas documentais](skills/discover-document-leads/SKILL.md)
+- [Leitura de registros históricos](skills/transcribe-historical-records/SKILL.md)
+- [Planejar pesquisas](skills/plan-genealogical-research/SKILL.md)
+- [Agrupamentos de correspondências](skills/investigate-dna-clusters/SKILL.md)
+- [Catálogo de acervos](skills/catalog-genealogical-archives/SKILL.md)
+- [Dossiê de comprovação](skills/generate-proof-report/SKILL.md)
+- [Busca na genealogia](skills/query-family-archive/SKILL.md)
+- [Projetos e sessões](skills/manage-research-project/SKILL.md)
