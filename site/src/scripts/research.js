@@ -1,4 +1,4 @@
-import { plannerSummary, loadResearch, onResearchChange, planDetails } from '../lib/planner.js';
+import { plannerSummary, loadResearch, onResearchChange, planDetails, scoreReasons } from '../lib/planner.js';
 import { node, anchor } from '../lib/workbench.js';
 import { treeUrl } from '../lib/routes.js';
 import { matchesTask, statusLabels } from '../lib/research.js';
@@ -33,6 +33,7 @@ if (form) {
     form.reset();
     form.elements.namedItem('status').value = 'todas';
     filterTasks();
+    target.open = true;
     target.scrollIntoView({ block: 'start' });
   }
   filterTasks();
@@ -61,15 +62,24 @@ if (form) {
         row.dataset.search = [search.get(r.id), r.passo, r.espera, ...r.documentos.map((d) => d.documento)].join(' ');
         row.dataset.priority = r.prioridade;
         row.dataset.ancestor = String(r.direta);
-        row.querySelector('.research-task-meta span:nth-child(2)').textContent = (r.espera ? 'Em espera' : 'Investigar agora') + ' · ' + statusLabels[r.estado];
+        row.querySelector('.research-state').textContent = (r.espera ? 'Em espera' : 'Investigar agora') + ' · ' + statusLabels[r.estado];
         row.querySelector('.research-next').replaceChildren(node('strong', r.espera ? 'Em espera' : 'Próxima ação'), r.espera || r.passo);
-        row.querySelector('.plan-detail')?.remove();
-        row.querySelector('h3').after(planDetails(data, slug, r));
+        row.querySelector('.research-plan').replaceChildren(planDetails(data, slug, r, { foldScore: false }));
+        const reasons = row.querySelector('.opportunity-reasons');
+        reasons.replaceChildren(...scoreReasons(r));
+        reasons.hidden = false;
+        const score = row.querySelector('.opportunity-score');
+        score.querySelector('strong').textContent = r.pontos;
+        score.hidden = false;
         row.parentElement.prepend(row);
       }
-      note.textContent = data.fila.length + ' para investigar agora · ' + data.espera.length + ' em espera. A pontuação explica a ordem da central e não mede parentesco.';
+      data.fila.forEach((r, index) => { byId.get(r.id).querySelector('.opportunity-rank').textContent = index + 1; });
+      document.querySelector('#figure-now').textContent = data.fila.length;
+      document.querySelector('#figure-wait').textContent = data.espera.length;
+      if (!location.hash && data.fila[0]) byId.get(data.fila[0].id).open = true;
+      note.replaceChildren('Ordem da fila da central: quanto mais pontos, mais a busca pode avançar a árvore agora. A pontuação não mede parentesco. ', anchor('Como a pontuação é formada', treeUrl(slug, 'investigation/#opportunities')));
       filterTasks();
-      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) { if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView(); } }
     } catch { note.textContent = 'Planejamento indisponível. A lista salva não indica a prioridade atual.'; }
   }
   refresh();

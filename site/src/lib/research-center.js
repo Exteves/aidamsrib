@@ -1,6 +1,6 @@
 import { reader } from './document-reader.js';
 import { catalog, leads, projects, matrix } from './research-assistant.js';
-import { plannerSummary, planDetails, objectives, loadResearch, onResearchChange, taskLink, SCORE_CRITERIA, scoreLabel } from './planner.js';
+import { plannerSummary, planDetails, objectives, loadResearch, onResearchChange, taskLink, SCORE_CRITERIA, scoreReasons } from './planner.js';
 import { books, families, protocols, decision } from './workbench.js';
 import { reviews } from './review-desk.js';
 import { historicalMap } from './historical-map.js';
@@ -70,19 +70,15 @@ function renderers(data, slug) {
       const queue = el('ol');
       queue.className = 'opportunity-queue';
       rows.forEach((r, index) => {
-        const parts = Object.entries(r.motivos).sort((a, b) => b[1] - a[1]);
-        const shown = parts.slice(0, 4).map(([key, n]) => {
-          const part = el('span', scoreLabel(key) + ' ' + (n > 0 ? '+' : '−') + Math.abs(n));
-          if (n < 0) part.dataset.negative = '';
-          return part;
-        });
-        const reasons = parts.length > 4 ? [...shown, el('span', 'mais ' + (parts.length - 4) + ' critério' + (parts.length > 5 ? 's' : ''))] : shown;
+        const reasons = scoreReasons(r);
         const score = el('span', el('strong', String(r.pontos)), el('small', 'pontos'));
         score.className = 'opportunity-score';
         const rank = el('span', String(index + 1));
         rank.className = 'opportunity-rank';
         rank.setAttribute('aria-hidden', 'true');
-        const heading = el('span', el('strong', r.pergunta), reasons.length ? el('small', ...reasons) : null);
+        const why = reasons.length ? el('small', ...reasons) : null;
+        if (why) why.className = 'opportunity-reasons';
+        const heading = el('span', el('strong', r.pergunta), why);
         heading.className = 'opportunity-title';
         const fact = (label, ...value) => value.some(Boolean) ? el('div', el('dt', label), el('dd', ...value)) : null;
         const body = el('dl', fact('Onde procurar', r.acervo), fact(r.espera ? 'Em espera' : 'Próximo passo', r.espera || r.passo),

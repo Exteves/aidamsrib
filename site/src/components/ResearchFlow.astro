@@ -1,0 +1,24 @@
+---
+// The three research pages feed one another: reports find what is missing, the center ranks and
+// examines it, next actions say where to act. Each page shows the same strip with itself marked.
+import { treeUrl } from '../lib/routes.js';
+const { tree, current } = Astro.props;
+const steps = [
+  { id: 'reports', href: treeUrl(tree.slug, 'reports/'), title: 'Relatórios', text: 'Mostram o que falta: registros, lacunas e conflitos.' },
+  { id: 'investigation', href: treeUrl(tree.slug, 'investigation/'), title: 'Central de investigação', text: 'Transforma as lacunas em perguntas, pontua e ordena a fila.' },
+  { id: 'research', href: treeUrl(tree.slug, 'research/'), title: 'Próximas ações', text: 'Diz onde agir em cada pergunta e o que registrar depois.' }
+];
+---
+<nav class="research-flow" aria-label="Etapas da investigação">
+  <ol>
+    {steps.map((step, index) => (
+      <li>
+        <a href={step.href} aria-current={step.id === current ? 'page' : undefined}>
+          <span class="research-flow-step" aria-hidden="true">{index + 1}</span>
+          <span><strong>{step.title}{step.id === current && <span class="sr-only"> (esta página)</span>}</strong><small>{step.text}</small></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <p>O resultado registrado em cada busca atualiza os relatórios e a próxima ordem da fila.</p>
+</nav>

@@ -1,6 +1,7 @@
 ---
 import { allTrees } from '../../../../lib/genealogies.js';
 import Base from '../../../layouts/Base.astro';
+import ResearchFlow from '../../../components/ResearchFlow.astro';
 import '../../../styles/investigation.css';
 import '../../../styles/workbench.css';
 export function getStaticPaths() {
@@ -20,14 +21,15 @@ const album = `/trees/${tree.slug}/album/`;
 ---
 <Base tree={tree} title="Central de investigação">
   <div class="investigation" data-tree={tree.slug}>
-    <div class="page-head"><div><h1>Central de investigação</h1><p>Consulta privada desta árvore. As pistas precisam de confirmação.</p></div></div>
+    <div class="page-head"><div><h1>Central de investigação</h1><p>Ferramentas para examinar pistas e ordenar as perguntas da árvore. Consulta privada; as pistas precisam de confirmação.</p></div></div>
+    <ResearchFlow tree={tree} current="investigation" />
     <div class="investigation-desk">
       <label class="mobile-chapter">Caderno
         <select>
           {groups.map(([group, items]) => <optgroup label={group}>{Object.entries(items).map(([key, label]) => <option value={key}>{label}</option>)}{group === 'Compartilhar e manter' && <option value="album">Álbum Até Adão</option>}</optgroup>)}
         </select>
       </label>
-      <nav class="notebooks" aria-label="Cadernos de investigação">
+      <nav class="notebooks side-index" aria-label="Cadernos de investigação">
         {groups.map(([group, items]) => (
           <div>
             <h2>{group}</h2>

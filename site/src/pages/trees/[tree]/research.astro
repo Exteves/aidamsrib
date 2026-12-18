@@ -6,6 +6,7 @@ const { tree } = Astro.props;
 const { pessoas, relacoes, fontes, hipoteses, divergencias, arvore, tarefas, historico } = tree;
 import Base from '../../../layouts/Base.astro';
 import ResearchTask from '../../../components/ResearchTask.astro';
+import ResearchFlow from '../../../components/ResearchFlow.astro';
 import { reconciliationSummary } from '../../../lib/data.js';
 import { ancestorIds, concernsAncestors, isActive } from '../../../lib/research.js';
 const ancestors = ancestorIds(arvore.raiz, relacoes);
@@ -14,25 +15,48 @@ const activeCount = tarefas.filter(isActive).length;
 ---
 <Base tree={tree} title="Próximas ações">
   <div class="page-head">
-    <div><h1>Próximas ações</h1><p>Documentos a localizar, identidades a conferir e lacunas a investigar para avançar na árvore.</p><p><a href={treeUrl(tree.slug, 'reports/#documentos')}>Conferir registros disponíveis e planejar os documentos que faltam</a></p></div>
-    <dl class="figures" aria-label="Tarefas"><div><dt>Em aberto</dt><dd>{activeCount}</dd></div><div><dt>Registradas</dt><dd>{tarefas.length}</dd></div></dl>
+    <div><h1>Próximas ações</h1><p>Onde buscar cada documento, identidade ou lacuna, na ordem da fila da central.</p></div>
+    <dl class="figures" aria-label="Tarefas"><div><dt>Em aberto</dt><dd>{activeCount}</dd></div><div><dt>Investigar agora</dt><dd id="figure-now">—</dd></div><div><dt>Em espera</dt><dd id="figure-wait">—</dd></div><div><dt>Registradas</dt><dd>{tarefas.length}</dd></div></dl>
   </div>
-  <p class="muted" id="plan-state" data-tree={tree.slug}>Lista salva. Ative o JavaScript para ver a ordem da central e os motivos da espera.</p>
-  <p><a href={treeUrl(tree.slug, 'investigation/#opportunities-plan')}>Planejar documentos e estimar custos</a></p>
-  <form class="filter-fields" id="research-filters" role="search" aria-label="Filtrar tarefas" hidden>
-    <label class="field">Buscar pessoa, documento ou local<span class="search-control"><input type="search" name="query" placeholder="Ex.: Benedita, batismo, Bahia" /></span></label>
-    <label class="field">Prioridade<span class="select-control"><select name="priority"><option value="">Todas</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></span></label>
-    <label class="field">Situação<span class="select-control"><select name="status"><option value="ativas">Em aberto</option><option value="agora">Investigar agora</option><option value="espera">Em espera</option><option value="aberta">A fazer</option><option value="em_andamento">Em andamento</option><option value="bloqueada">Bloqueadas</option><option value="concluida">Concluídas</option><option value="cancelada">Canceladas</option><option value="todas">Todas</option></select></span></label>
-    <label class="check-field"><input type="checkbox" name="ancestorsOnly" /> Somente ascendência registrada</label>
-    <button type="reset">Limpar filtros</button>
-  </form>
-  <p id="research-count" class="field-status" role="status" aria-live="polite">{activeCount} {activeCount === 1 ? 'tarefa em aberto' : 'tarefas em aberto'} de {tarefas.length} {tarefas.length === 1 ? 'registrada' : 'registradas'}.</p>
-  <section class="research-list" aria-labelledby="research-list-title">
-    <h2 id="research-list-title" class="sr-only">Tarefas de investigação</h2>
-    {tarefas.map((task) => <ResearchTask tree={tree} task={task} ancestor={concernsAncestors(task, ancestors)} />)}
-    <p id="research-empty" hidden={activeCount > 0}>Nenhuma tarefa para mostrar. Se houver filtros ativos, limpe-os para consultar outras ações.</p>
-  </section>
-  <noscript><p>As tarefas em aberto estão disponíveis acima. Ative JavaScript para filtrar e consultar as tarefas encerradas.</p></noscript>
-  <p class="research-disclaimer">Esta lista reflete a pesquisa salva no acervo local. Para atualizar o andamento, registre o resultado da investigação no repositório. Uma sugestão não confirma parentescos nem executa buscas, pedidos de certidão ou alterações no FamilySearch.</p>
+  <ResearchFlow tree={tree} current="research" />
+  <div class="research-desk">
+    <aside class="side-index research-side" aria-label="Filtros e planejamento">
+      <form class="research-filters" id="research-filters" role="search" aria-label="Filtrar tarefas" hidden>
+        <h2>Filtrar</h2>
+        <label class="field">Pessoa, documento ou local<span class="search-control"><input type="search" name="query" placeholder="Ex.: Benedita, batismo, Bahia" /></span></label>
+        <label class="field">Situação<span class="select-control"><select name="status"><option value="ativas">Em aberto</option><option value="agora">Investigar agora</option><option value="espera">Em espera</option><option value="aberta">A fazer</option><option value="em_andamento">Em andamento</option><option value="bloqueada">Bloqueadas</option><option value="concluida">Concluídas</option><option value="cancelada">Canceladas</option><option value="todas">Todas</option></select></span></label>
+        <label class="field">Prioridade<span class="select-control"><select name="priority"><option value="">Todas</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></span></label>
+        <label class="check-field"><input type="checkbox" name="ancestorsOnly" /> Somente ascendência registrada</label>
+        <button type="reset">Limpar filtros</button>
+      </form>
+      <div>
+        <h2>Planejar na central</h2>
+        <ul>
+          <li><a href={treeUrl(tree.slug, 'investigation/#opportunities')}>Fila com a pontuação</a></li>
+          <li><a href={treeUrl(tree.slug, 'investigation/#opportunities-plan')}>Planejar documentos e estimar custos</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Conferir nos relatórios</h2>
+        <ul>
+          <li><a href={treeUrl(tree.slug, 'reports/#documentos')}>Registros que temos e que faltam</a></li>
+          <li><a href={treeUrl(tree.slug, 'reports/#lacunas')}>Lacunas dos ascendentes</a></li>
+        </ul>
+      </div>
+    </aside>
+    <div class="research-main">
+      <p class="muted" id="plan-state" data-tree={tree.slug}>Lista salva. Ative o JavaScript para ver a ordem da central e os motivos da espera.</p>
+      <p id="research-count" class="field-status" role="status" aria-live="polite">{activeCount} {activeCount === 1 ? 'tarefa em aberto' : 'tarefas em aberto'} de {tarefas.length} {tarefas.length === 1 ? 'registrada' : 'registradas'}.</p>
+      <section class="research-list" aria-labelledby="research-list-title">
+        <h2 id="research-list-title" class="sr-only">Tarefas de investigação</h2>
+        <div class="opportunity-queue">
+          {tarefas.map((task) => <ResearchTask tree={tree} task={task} ancestor={concernsAncestors(task, ancestors)} />)}
+        </div>
+        <p id="research-empty" hidden={activeCount > 0}>Nenhuma tarefa para mostrar. Se houver filtros ativos, limpe-os para consultar outras ações.</p>
+      </section>
+      <noscript><p>As tarefas em aberto estão disponíveis acima. Ative JavaScript para filtrar e consultar as tarefas encerradas.</p></noscript>
+      <p class="research-disclaimer">Esta lista reflete a pesquisa salva no acervo local. Para atualizar o andamento, registre o resultado da investigação no repositório. Uma sugestão não confirma parentescos nem executa buscas, pedidos de certidão ou alterações no FamilySearch.</p>
+    </div>
+  </div>
   <script>import '../../../scripts/research.js';</script>
 </Base>
