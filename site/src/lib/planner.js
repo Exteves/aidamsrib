@@ -12,13 +12,50 @@ export function choices(form, label, options, selected = []) {
   form.append(box);
   return () => inputs.filter(([, input]) => input.checked).map(([id]) => id);
 }
-export function planDetails(data, slug, row) {
+// The order of the queue comes from these criteria (scripts/planejamento.py and scripts/research_hub.py).
+// Each entry names what earns the points and the range it can add, so a total can be read back into reasons.
+export const SCORE_CRITERIA = [
+  ['linha_direta', 'Linha direta', 'Alguém da pergunta está na ascendência aceita da raiz.', '+100'],
+  ['prioridade', 'Prioridade da tarefa', 'Alta, média ou baixa, definida na tarefa.', '+10 a +30'],
+  ['ganho_esperado', 'Ganho esperado', 'Quanto a busca pode esclarecer, segundo o plano.', '0 a +20'],
+  ['filiação incompleta', 'Filiação incompleta', 'Falta pai ou mãe de uma pessoa da pergunta.', '+15'],
+  ['perguntas em comum', 'Perguntas em comum', 'O mesmo documento responde a outras perguntas.', 'até +24'],
+  ['original no acervo', 'Original no acervo', 'O registro completo já está catalogado.', '+12'],
+  ['cobertura', 'Cobertura do acervo', 'O acervo cobre o lugar e o período, ou não.', '−20 a +10'],
+  ['divergência', 'Divergência', 'Há conflito registrado para uma pessoa da pergunta.', '+8'],
+  ['pista de DNA', 'Pista de DNA', 'A pergunta parte de uma correspondência genética.', '+8'],
+  ['planejamento_delimitado', 'Plano delimitado', 'Objetivo, documento e critérios já definidos.', '+5'],
+  ['acesso disponível', 'Acesso disponível', 'O acervo pode ser consultado agora.', '+5'],
+  ['custo estimado', 'Custo estimado', 'Gratuito soma; pedidos pagos descontam.', '−12 a +3'],
+  ['buscas anteriores', 'Buscas anteriores', 'Cada busca já feita desconta 2 pontos.', 'até −10']
+];
+const criteria = new Map(SCORE_CRITERIA.map(([key, label, hint]) => [key, { label, hint }]));
+export const scoreLabel = (key) => criteria.get(key)?.label ?? key.replaceAll('_', ' ');
+const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+export function scoreBreakdown(row) {
+  const entries = Object.entries(row.motivos).sort((a, b) => b[1] - a[1]);
+  const top = Math.max(1, ...entries.map(([, n]) => Math.abs(n)));
+  const list = node('ul', ...entries.map(([key, n]) => {
+    const bar = node('span');
+    bar.className = 'score-bar';
+    bar.style.setProperty('--share', (Math.abs(n) / top).toFixed(3));
+    const item = node('li', node('span', scoreLabel(key), criteria.has(key) ? node('small', criteria.get(key).hint) : null), bar, node('strong', signed(n)));
+    if (n < 0) item.dataset.negative = '';
+    return item;
+  }));
+  const box = node('div', node('p', node('strong', row.pontos + ' pontos'), ' = soma dos critérios abaixo'), list);
+  box.className = 'score-breakdown';
+  return box;
+}
+export function planDetails(data, slug, row, { foldScore = true } = {}) {
   const box = node('div');
   box.className = 'plan-detail';
   const tasks = new Map(data.fila.map((r) => [r.id, r]));
   const names = new Map(data.pessoas.map((p) => [p.id, p.nome]));
   for (const d of row.documentos) {
-    const details = node('div', node('strong', d.documento, d.titulares?.length ? ' · ' + d.titulares.map((id) => names.get(id)).join(', ') : ''),
+    const label = node('small', 'Documento alvo');
+    label.className = 'plan-label';
+    const details = node('div', label, node('strong', d.documento, d.titulares?.length ? ' · ' + d.titulares.map((id) => names.get(id)).join(', ') : ''),
       d.custo != null && node('span', ' · Estimativa de ' + money(d.custo)));
     if (d.locais.length) details.append(node('p', 'Registro no acervo ', ...d.locais.flatMap((id) => [sourceLink(slug, id), ' '])));
     const others = d.perguntas.filter((id) => id !== row.id && tasks.has(id));
@@ -31,8 +68,8 @@ export function planDetails(data, slug, row) {
     }
     box.append(details);
   }
-  box.append(node('small', row.pontos + ' pontos · ', Object.entries(row.motivos)
-    .map(([k, n]) => k.replaceAll('_', ' ') + ' ' + (n > 0 ? '+' : '') + n).join(' · ')));
+  const score = scoreBreakdown(row);
+  box.append(foldScore ? node('details', node('summary', 'Por que ' + row.pontos + ' pontos'), score) : score);
   if (row.rever_em) box.append(node('p', 'Rever em ', dateLabel(row.rever_em)));
   return box;
 }

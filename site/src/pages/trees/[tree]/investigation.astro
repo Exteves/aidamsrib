@@ -7,21 +7,46 @@ export function getStaticPaths() {
   return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } }));
 }
 const { tree } = Astro.props;
-const sections = { opportunities: 'Oportunidades', projects: 'Projetos e dossiês', leads: 'Pistas documentais', catalog: 'Catálogo de acervos', reader: 'Leitor documental', review: 'Revisão por fonte', branches: 'Famílias em estudo', registers: 'Livros', map: 'Mapa histórico', cases: 'Hipóteses', collateral: 'Colaterais', identities: 'Identidades', dna: 'DNA', archives: 'Jornais e imigração', family: 'Colaboração', contacts: 'Correspondência', coverage: 'Cobertura', records: 'Documentos', places: 'Lugares', book: 'Livro da família' };
+// Each notebook belongs to one stage of the work, so the menu reads as a sequence instead of a wall of links.
+const groups = [
+  ['Planejar', { opportunities: 'Oportunidades', projects: 'Projetos e dossiês', cases: 'Hipóteses' }],
+  ['Documentos', { leads: 'Pistas documentais', reader: 'Leitor documental', review: 'Revisão por fonte', registers: 'Livros', records: 'Documentos a pedir', catalog: 'Catálogo de acervos', archives: 'Jornais e imigração' }],
+  ['Pessoas e evidências', { identities: 'Identidades', collateral: 'Colaterais', branches: 'Famílias em estudo', coverage: 'Cobertura' }],
+  ['Lugares', { map: 'Mapa histórico', places: 'Lugares' }],
+  ['DNA e contatos', { dna: 'DNA', contacts: 'Correspondência', family: 'Colaboração' }],
+  ['Compartilhar e manter', { book: 'Livro da família' }]
+];
+const album = `/trees/${tree.slug}/album/`;
 ---
 <Base tree={tree} title="Central de investigação">
   <div class="investigation" data-tree={tree.slug}>
     <div class="page-head"><div><h1>Central de investigação</h1><p>Consulta privada desta árvore. As pistas precisam de confirmação.</p></div></div>
-    <label class="mobile-chapter">Consultar
-      <select>{Object.entries(sections).map(([key, label]) => <option value={key}>{label}</option>)}<option value="album">Álbum Até Adão</option></select>
-    </label>
-    <nav aria-label="Cadernos de investigação">{Object.entries(sections).map(([key, label]) => <a href={`#${key}`}>{label}</a>)}<a href={`/trees/${tree.slug}/album/`}>Álbum Até Adão</a></nav>
-    <p role="status">Consultando os registros locais…</p>
-    <noscript>Ative o JavaScript para consultar os dados locais.</noscript>
-    <section aria-labelledby="section-title" hidden>
-      <h2 id="section-title" tabindex="-1"></h2>
-      <div class="chapter"></div>
-    </section>
+    <div class="investigation-desk">
+      <label class="mobile-chapter">Caderno
+        <select>
+          {groups.map(([group, items]) => <optgroup label={group}>{Object.entries(items).map(([key, label]) => <option value={key}>{label}</option>)}{group === 'Compartilhar e manter' && <option value="album">Álbum Até Adão</option>}</optgroup>)}
+        </select>
+      </label>
+      <nav class="notebooks" aria-label="Cadernos de investigação">
+        {groups.map(([group, items]) => (
+          <div>
+            <h2>{group}</h2>
+            <ul>
+              {Object.entries(items).map(([key, label]) => <li><a href={`#${key}`}>{label}</a></li>)}
+              {group === 'Compartilhar e manter' && <li><a href={album}>Álbum Até Adão</a></li>}
+            </ul>
+          </div>
+        ))}
+      </nav>
+      <div class="notebook">
+        <p role="status">Consultando os registros locais…</p>
+        <noscript>Ative o JavaScript para consultar os dados locais.</noscript>
+        <section aria-labelledby="section-title" hidden>
+          <h2 id="section-title" tabindex="-1"></h2>
+          <div class="chapter"></div>
+        </section>
+      </div>
+    </div>
   </div>
 </Base>
 <script>

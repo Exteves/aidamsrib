@@ -1,6 +1,6 @@
 import { reader } from './document-reader.js';
 import { catalog, leads, projects, matrix } from './research-assistant.js';
-import { plannerSummary, planDetails, objectives, loadResearch, onResearchChange, taskLink } from './planner.js';
+import { plannerSummary, planDetails, objectives, loadResearch, onResearchChange, taskLink, SCORE_CRITERIA, scoreLabel } from './planner.js';
 import { books, families, protocols, decision } from './workbench.js';
 import { reviews } from './review-desk.js';
 import { historicalMap } from './historical-map.js';
@@ -57,20 +57,45 @@ function renderers(data, slug) {
       proxima ? (vencida ? 'Revisão pendente desde ' : 'Próxima revisão em ') + date(proxima) + '.' : 'Para repetir a pesquisa, informe ao agente o intervalo em dias.'));
     if (Object.keys(mudancas).length) out.append(el('h3', 'Novos registros ou alterações locais'),
       ...Object.entries(mudancas).map(([k, v]) => el('p', k, ' · ', Array.isArray(v) ? v.join(', ') : v)));
-    out.append(el('p', 'A ordem considera o ganho esperado da busca. A pontuação não estima parentesco. ', link('Abrir próximas ações', url('research/'))));
+    out.append(el('p', 'A fila segue a pontuação: quanto mais pontos, mais a busca pode avançar a árvore agora. A pontuação não estima parentesco. ', link('Abrir próximas ações', url('research/'))));
+    const legend = el('details', el('summary', 'Como a pontuação é formada'),
+      el('p', 'Cada pergunta soma os critérios que se aplicam a ela. Abra uma pergunta para ver a sua composição.'),
+      table(['Critério', 'Quando conta', 'Pontos'], SCORE_CRITERIA.map(([, label, hint, range]) => [label, hint, range])));
+    legend.className = 'score-legend';
+    out.append(legend);
     objectives(out, data, slug);
     out.append(plannerSummary(data, slug));
-    for (const [title, rows] of [['Investigar agora', data.fila], ['Em espera', data.espera]]) {
-      out.append(el('h3', title + ' · ' + rows.length));
-      for (const r of rows) {
-        const detail = el('details', el('summary', r.pergunta, el('small', r.pontos + ' pontos')),
-          el('p', r.acervo), planDetails(data, slug, r),
-          r.anterior && el('p', 'Último resultado — ', r.anterior), el('p', r.espera || r.passo),
+    for (const [title, rows, note] of [['Investigar agora', data.fila, 'Perguntas prontas para busca, da maior para a menor pontuação.'], ['Em espera', data.espera, 'Aguardam resposta, data de revisão ou outra condição antes de nova busca.']]) {
+      out.append(el('h3', title, el('small', String(rows.length))), el('p', note));
+      const queue = el('ol');
+      queue.className = 'opportunity-queue';
+      rows.forEach((r, index) => {
+        const parts = Object.entries(r.motivos).sort((a, b) => b[1] - a[1]);
+        const shown = parts.slice(0, 4).map(([key, n]) => {
+          const part = el('span', scoreLabel(key) + ' ' + (n > 0 ? '+' : '−') + Math.abs(n));
+          if (n < 0) part.dataset.negative = '';
+          return part;
+        });
+        const reasons = parts.length > 4 ? [...shown, el('span', 'mais ' + (parts.length - 4) + ' critério' + (parts.length > 5 ? 's' : ''))] : shown;
+        const score = el('span', el('strong', String(r.pontos)), el('small', 'pontos'));
+        score.className = 'opportunity-score';
+        const rank = el('span', String(index + 1));
+        rank.className = 'opportunity-rank';
+        rank.setAttribute('aria-hidden', 'true');
+        const heading = el('span', el('strong', r.pergunta), reasons.length ? el('small', ...reasons) : null);
+        heading.className = 'opportunity-title';
+        const fact = (label, ...value) => value.some(Boolean) ? el('div', el('dt', label), el('dd', ...value)) : null;
+        const body = el('dl', fact('Onde procurar', r.acervo), fact(r.espera ? 'Em espera' : 'Próximo passo', r.espera || r.passo),
+          fact('Último resultado', r.anterior));
+        body.className = 'opportunity-facts';
+        const detail = el('details', el('summary', rank, heading, score), body, planDetails(data, slug, r, { foldScore: false }),
           taskLink(slug, { ...r, pergunta: 'Ver ficha em Próximas ações' }));
         detail.id = 'opportunities-' + r.id;
-        detail.open = rows === data.fila && r === rows[0];
-        out.append(detail);
-      }
+        detail.className = 'opportunity';
+        detail.open = rows === data.fila && index === 0;
+        queue.append(el('li', detail));
+      });
+      out.append(rows.length ? queue : el('p', 'Nenhuma pergunta nesta fila.'));
     }
     if (Object.values(data.omitidos).some(Boolean)) out.append(el('p', 'Exibição limitada às primeiras 100 tarefas de cada fila.'));
   }
@@ -271,7 +296,13 @@ export async function openResearch(root) {
       const section = root.querySelector('section');
       const title = section.querySelector('h2');
       for (const a of root.querySelectorAll('nav a')) {
-        if (a.hash === '#' + key) { a.setAttribute('aria-current', 'page'); title.textContent = a.textContent; }
+        if (a.hash === '#' + key) {
+          a.setAttribute('aria-current', 'page');
+          title.textContent = a.textContent;
+          const list = a.closest('.notebooks');
+          if (list && (a.offsetTop < list.scrollTop || a.offsetTop + a.offsetHeight > list.scrollTop + list.clientHeight))
+            list.scrollTop = a.offsetTop - list.clientHeight / 3;
+        }
         else a.removeAttribute('aria-current');
       }
       const out = section.querySelector('.chapter');
