@@ -18,6 +18,15 @@ const { blocks, warnings } = sourceContent(tree, source);
     <dl class="figures" aria-label="Registros desta fonte"><div><dt>Pessoas vinculadas</dt><dd>{people.length}</dd></div><div><dt>Menções sem identidade</dt><dd>{unresolved.length}</dd></div></dl>
   </div>
   <p class="muted">Contagens dos registros catalogados, não de todas as pessoas do documento. Menções distintas podem representar a mesma pessoa.</p>
+  {source.caminho && <p><a href={treeUrl(tree.slug, 'investigation/#reader-' + source.id)}>Ler e comparar este documento</a></p>}
+  {tree.afirmacoes.some((a) => a.citacoes.some((c) => c.fonte === source.id)) && <section>
+    <h2>Afirmações que citam esta fonte</h2>
+    {tree.afirmacoes.filter((a) => a.citacoes.some((c) => c.fonte === source.id)).map((a) =>
+      <details id={'claim-' + a.id}>
+        <summary>{tree.pessoas.find((p) => p.id === a.alvo.id)?.nome.valor || a.alvo.id} · {a.alvo.campo} · {a.estado}</summary>
+        {a.citacoes.filter((c) => c.fonte === source.id).map((c) => <p>{c.pagina_pdf && source.caminho && <a href={treeUrl(tree.slug, 'documents/' + source.id + '#page=' + c.pagina_pdf)}>Página {c.pagina_pdf}</a>} {c.localizador} · {c.transcricao || 'Transcrição pendente'}</p>)}
+      </details>)}
+  </section>}
   <div class="columns"><section class="panel"><h2>Conteúdo escrito</h2>
     {warnings.map((w) => <p>{w}</p>)}
     {!blocks.length && <p>Transcrição ainda não disponível. Consulte o documento original; a leitura e a conferência visual estão pendentes.</p>}

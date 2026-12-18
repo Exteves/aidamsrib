@@ -53,3 +53,16 @@
   .mobile-chapter { display:block; margin-bottom:20px; }
   .mobile-chapter select { display:block; width:100%; margin-top:4px; }
 }
+.investigation {
+  & .check-list { max-height:14rem; overflow:auto; }
+  & .check-list label { display:flex; align-items:baseline; gap:8px; padding:6px 0; margin:0; }
+  & .check-list input { flex:none; margin:0; }
+  & .reading-page { background:white; border:1px solid var(--color-edge); max-height:55vh; overflow:auto; }
+  & .reading-page > div { position:relative; }
+  & .reading-page img { display:block; width:100%; height:auto; max-width:none; max-height:none; margin:0; }
+  & .reading-page span { position:absolute; outline:2px solid var(--color-field); background:rgb(255 217 36 / 25%); }
+  & canvas { max-width:100%; height:auto; }
+  & blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--color-edge); white-space:pre-wrap; }
+  & .proof-sheet { max-width:76ch; padding:16px; background:var(--color-surface); }
+  & .proof-sheet p { white-space:pre-line; }
+}

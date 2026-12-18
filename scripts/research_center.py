@@ -11,7 +11,7 @@ import dna
 from investigation_tools import check_tools, tools_view, import_metrics, simulate
 import genealogia as g
 from research_profiles import profiles
-from planejamento import queue
+import research_hub
 
 STATE = 'research/center.json'
 STAGES = ('identificado', 'preparado', 'enviado', 'aguardando', 'respondido', 'incorporado', 'sem_resposta')
@@ -78,7 +78,7 @@ def tests_view(kits, state, legacy):
   for key, kit in kits.items():
     metrics = state.get('medidas', {}).get(key, {})
     links = {ref: metrics.get(ref, {}).get('compartilhadas', []) for ref in kit['pistas']}
-    clusters = groups(links)
+    clusters = groups({ref: others for ref, others in links.items() if not metrics.get(ref, {}).get('duplicada_de')})
     matches = []
     for ref, item in kit['pistas'].items():
       values = metrics.get(ref, {})
@@ -164,28 +164,6 @@ def review(state, current, today):
     'mudancas': changes if 'base' in state else {}}
 
 
-def priorities(data, contacts, people, today):
-  agenda = queue(data, data['arvore'].get('raiz'), limit=100)
-  gaps = {p['id'] for p in people if p['pais'] < 2}
-  conflicts = {d['pessoa'] for d in data.get('conciliacao', {}).get('divergencias', []) if not d.get('data_resolucao')}
-  result, waiting = [], []
-  for task in agenda['fila'] + agenda['aguardando']:
-    tid = task['id']
-    latest = contacts.get(tid, [{}])[-1]
-    ids = set(task['pessoas'])
-    plan = task['planejamento']
-    reasons = {**task['criterios_prioridade'], 'filiação incompleta': 15 if ids & gaps else 0,
-      'divergência': 8 if ids & conflicts else 0, 'pista de DNA': 8 if tid.startswith('dna-') else 0,
-      'acesso disponível': 5 if plan['acesso'] == 'disponivel' else 0, 'buscas anteriores': -min(10, task['total_buscas'] * 2)}
-    target = latest.get('rever_em') or plan.get('rever_em')
-    blocked = task.get('motivo_espera') or latest.get('estado') in WAIT or (target and target > today.isoformat())
-    row = {'id': tid, 'pergunta': task['pergunta'], 'acervo': task['acervo'], 'passo': task['proximo_passo'],
-      'pontos': sum(reasons.values()), 'motivos': {k: v for k, v in reasons.items() if v}, 'rever_em': target,
-      'anterior': (task['ultima_busca'] or {}).get('resultado'), 'espera': task.get('motivo_espera')}
-    (waiting if blocked else result).append(row)
-  return {'fila': sorted(result, key=lambda r: -r['pontos']), 'espera': waiting, 'omitidos': agenda['omitidos']}
-
-
 def run(root, plan=None, finish=False, write=False, today=None):
   root = root.resolve()
   today = today or date.today()
@@ -206,9 +184,12 @@ def run(root, plan=None, finish=False, write=False, today=None):
   contacts = {t['id']: history for t in data.get('tarefas', []) if (history := contact_history(t, state))}
   result = {**tools_view(data, state, tests), 'revisao': review(state, current, today), 'testes': tests, 'pessoas': people, 'lugares': places,
     'contatos': [{'id': t['id'], 'assunto': t['pergunta'], 'historico': contacts[t['id']]} for t in data.get('tarefas', []) if t['id'] in contacts],
-    **priorities(data, contacts, people, today)}
-  from workbench import enrich
-  enrich(root, data, result, today)
+    }
+  from workbench import enrich, read, DESK
+  desk = json.loads(read(root, DESK) or '{}')
+  result.update(research_hub.planning(data, contacts, people, today, desk))
+  enrich(root, data, result, today, desk)
+  research_hub.enrich(data, desk, result)
   if plan is not None:
     result['simulacao'] = {k: len(v) if isinstance(v, (list, dict)) else v for k, v in plan.items()}
   if finish or plan is not None:

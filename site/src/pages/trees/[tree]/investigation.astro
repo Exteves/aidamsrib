@@ -7,7 +7,7 @@ export function getStaticPaths() {
   return allTrees().map((tree) => ({ params: { tree: tree.slug }, props: { tree } }));
 }
 const { tree } = Astro.props;
-const sections = { opportunities: 'Oportunidades', review: 'Revisão por fonte', branches: 'Famílias em estudo', registers: 'Livros', map: 'Mapa histórico', cases: 'Hipóteses', collateral: 'Colaterais', identities: 'Identidades', dna: 'DNA', archives: 'Jornais e imigração', family: 'Colaboração', contacts: 'Correspondência', coverage: 'Cobertura', records: 'Documentos', places: 'Lugares', book: 'Livro da família' };
+const sections = { opportunities: 'Oportunidades', projects: 'Projetos e dossiês', leads: 'Pistas documentais', catalog: 'Catálogo de acervos', reader: 'Leitor documental', review: 'Revisão por fonte', branches: 'Famílias em estudo', registers: 'Livros', map: 'Mapa histórico', cases: 'Hipóteses', collateral: 'Colaterais', identities: 'Identidades', dna: 'DNA', archives: 'Jornais e imigração', family: 'Colaboração', contacts: 'Correspondência', coverage: 'Cobertura', records: 'Documentos', places: 'Lugares', book: 'Livro da família' };
 ---
 <Base tree={tree} title="Central de investigação">
   <div class="investigation" data-tree={tree.slug}>

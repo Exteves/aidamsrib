@@ -48,7 +48,14 @@ export function submit(form, slug, read) {
       status.textContent = preview.mensagem;
       if (!preview.mudou || !window.confirm(preview.mensagem + '\n\nConfirmar gravação privada com histórico?')) return;
       const result = await request(slug, plan, preview.simulacao);
-      if (result.gravado) location.reload();
+      if (result.gravado) {
+        if ('BroadcastChannel' in window) {
+          const channel = new BroadcastChannel('research-' + slug);
+          channel.postMessage('refresh');
+          channel.close();
+        }
+        location.reload();
+      }
     } catch (error) { status.textContent = error.message; }
     finally { send.disabled = false; }
   };
