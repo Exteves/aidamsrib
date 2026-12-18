@@ -1,13 +1,9 @@
 .investigation {
-  & nav { display: flex; flex-wrap: wrap; gap: 4px 18px; border-bottom: 1px solid var(--color-edge); margin-bottom: var(--space-lg); }
-  & nav a { padding: 10px 0; text-decoration: none; border-bottom: 3px solid transparent; }
-  & nav a[aria-current], & nav a:hover { border-color: var(--color-field); font-weight: 700; }
   & h2 { font-size: var(--text-section); }
   & h3 { margin: var(--space-lg) 0 var(--space-xs); font-size: var(--text-xl); }
   & p { margin: var(--space-xs) 0; max-width: 80ch; }
   & small { color: var(--color-muted); font-size: var(--text-sm); }
   & details, & article { border-top: 1px solid var(--color-rule); padding-block: var(--space-sm); overflow-wrap: anywhere; }
-  & summary { font-weight: 620; cursor: pointer; }
   & summary small { display: inline-block; padding-inline-start: 1em; font-weight: 450; }
   & input { margin: var(--space-md) 0; width: min(100%, 28rem); }
   & .ledger { overflow: auto; max-height: 70vh; margin-block: var(--space-sm); }
@@ -34,6 +30,8 @@
   @page { margin: 18mm; }
   body:has(.investigation) :is(.site-bar, .site-foot, .page-head, nav, button, .skip-link, [data-section="book"] > div) { display: none; }
   body:has(.investigation), .investigation { background: white; font-size: 11pt; color: black; }
+  .investigation-desk { display: block; }
+  .investigation .mobile-chapter { display: none; }
   .investigation main, body:has(.investigation) main { margin: 0; padding: 0; max-width: none; }
   .investigation h3:not(:first-of-type) { break-before: page; }
   .investigation :is(h2, h3, h4) { break-after: avoid; }
@@ -49,3 +47,82 @@
 .investigation .case-board { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:24px; }
 .investigation .case-board article { padding:16px 20px; border-left:3px solid var(--color-field); background:var(--color-surface); }
 .investigation meter { width:min(30vw,18rem); }
+
+/* Desk: grouped notebooks on the left, the open notebook on the right. */
+.investigation-desk { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
+.investigation .notebooks {
+  position: sticky; top: var(--space-md); max-height: calc(100vh - 2 * var(--space-md)); overflow: auto;
+  padding-block: var(--space-2xs) var(--space-md); scrollbar-width: thin; scrollbar-color: var(--color-scroll) transparent;
+  & > div + div { margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+  & h2 { margin: 0 0 var(--space-2xs); font-size: var(--text-sm); font-weight: 700; color: var(--color-muted); letter-spacing: 0; }
+  & ul { list-style: none; margin: 0; padding: 0; }
+  & a { display: block; padding: 5px var(--space-xs); margin-inline: calc(-1 * var(--space-xs)); border-radius: var(--radius-control); color: var(--color-ink); text-decoration: none; line-height: 1.3; }
+  & a:hover { background: var(--color-hover); color: var(--color-field); }
+  & a[aria-current] { background: var(--color-or-wash); color: var(--color-field); font-weight: 700; box-shadow: inset 0 0 0 1px var(--color-brass-light); }
+}
+.investigation .notebook { min-width: 0; }
+.investigation .notebook > section > h2 { margin-top: 0; }
+/* The title receives focus only to announce the change of notebook; it is not a control. */
+.investigation #section-title:focus { outline: none; }
+.investigation .chapter .ledger :is(th, td) { overflow-wrap: normal; word-break: normal; hyphens: manual; min-width: 6ch; }
+.investigation .chapter .ledger tbody th { min-width: 16ch; }
+
+/* Every folded item: a full-width row with a drawn chevron, so it reads as something to open. */
+.investigation .chapter details > summary {
+  display: flex; align-items: baseline; gap: var(--space-xs); list-style: none; cursor: pointer;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-2xs); margin-inline: calc(-1 * var(--space-2xs));
+  border-radius: var(--radius-control); font-weight: 620; transition: background-color var(--dur-micro) var(--ease-out);
+}
+.investigation .chapter details > summary::-webkit-details-marker { display: none; }
+.investigation .chapter details > summary::before {
+  content: ""; flex: none; width: 0.45em; height: 0.45em; margin: 0 0.35em 0.12em 0.2em; align-self: center;
+  border-right: 2px solid var(--color-field); border-bottom: 2px solid var(--color-field);
+  transform: rotate(-45deg); transition: transform var(--dur-short) var(--ease-out);
+}
+.investigation .chapter details[open] > summary::before { transform: rotate(45deg); }
+.investigation .chapter details > summary:hover { background: var(--color-hover); }
+.investigation .chapter details[open] > summary { color: var(--color-field); }
+.investigation .chapter details > summary small { margin-left: auto; padding-inline-start: var(--space-sm); white-space: nowrap; }
+
+/* Scoring legend. */
+.investigation .score-legend { margin-top: var(--space-md); }
+.investigation .score-legend .ledger { max-height: none; }
+.investigation .score-legend :is(th, td) { max-width: 40ch; }
+
+/* The queue: rank, question with its strongest reasons, and the total. */
+.investigation .chapter h3 small { display: inline; margin-left: var(--space-xs); font-size: var(--text-md); font-weight: 500; font-variant-numeric: tabular-nums; }
+.investigation .opportunity-queue { list-style: none; margin: var(--space-sm) 0 0; padding: 0; border-bottom: 1px solid var(--color-rule); }
+.investigation .opportunity { padding-block: var(--space-2xs); }
+.investigation .chapter .opportunity > summary { display: grid; grid-template-columns: auto 2.25rem minmax(0, 1fr) auto; align-items: start; gap: var(--space-sm); padding-block: var(--space-sm); }
+.investigation .chapter .opportunity > summary::before { align-self: start; margin-top: 0.5em; }
+.investigation .opportunity-rank { color: var(--color-muted); font-variant-numeric: tabular-nums; font-weight: 500; text-align: right; }
+.investigation .opportunity-title { min-width: 0; }
+.investigation .opportunity-title strong { display: block; font-weight: 620; line-height: 1.35; text-wrap: pretty; }
+.investigation .chapter .opportunity-title small { display: block; margin: 2px 0 0; padding: 0; white-space: normal; color: var(--color-muted); font-weight: 450; }
+.investigation .opportunity-title small span { font-variant-numeric: tabular-nums; }
+.investigation .opportunity-title small span + span::before { content: " · "; color: var(--color-edge); }
+.investigation .opportunity-title small span[data-negative] { color: var(--color-gules); }
+.investigation .opportunity-score { display: flex; flex-direction: column; align-items: flex-end; min-width: 4.5rem; }
+.investigation .opportunity-score strong { font-size: var(--text-xl); font-weight: 600; line-height: 1.1; color: var(--color-field); font-variant-numeric: tabular-nums; }
+.investigation .chapter .opportunity-score small { margin: 0; padding: 0; font-size: var(--text-xs); }
+.investigation .opportunity[open] { background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-rule); border-radius: var(--radius-card); border-top-color: transparent; padding: var(--space-2xs) var(--space-md) var(--space-md); margin-inline: calc(-1 * var(--space-md)); }
+.investigation .opportunity[open] + * { border-top-color: transparent; }
+.investigation .opportunity > :not(summary) { margin-left: calc(2.25rem + 0.9em + 2 * var(--space-sm)); max-width: 80ch; }
+.investigation .opportunity-facts { display: grid; gap: var(--space-sm); margin: var(--space-xs) 0 var(--space-md); }
+.investigation .opportunity-facts dt { font-size: var(--text-sm); font-weight: 700; color: var(--color-muted); }
+.investigation .opportunity-facts dd { margin: 2px 0 0; }
+.investigation .opportunity .plan-detail { border: 0; padding: 0; margin-block: var(--space-md); }
+.investigation .opportunity .plan-detail > div > strong { display: block; }
+.investigation .opportunity .plan-detail .plan-label { margin: 0 0 2px; font-size: var(--text-sm); font-weight: 700; color: var(--color-muted); }
+.investigation .opportunity > a { display: inline-block; margin-top: var(--space-xs); }
+
+@media (max-width: 760px) {
+  .investigation-desk { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .investigation .chapter .opportunity > summary { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .investigation .opportunity-rank { display: none; }
+  .investigation .opportunity > :not(summary) { margin-left: 0; }
+  .investigation .opportunity[open] { margin-inline: calc(-1 * var(--space-sm)); padding-inline: var(--space-sm); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .investigation .chapter details > summary, .investigation .chapter details > summary::before { transition: none; }
+}

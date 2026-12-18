@@ -49,7 +49,7 @@
 }
 .mobile-chapter { display:none; }
 @media(max-width:760px) {
-  .investigation > nav { display:none; }
+  .investigation .notebooks { display:none; }
   .mobile-chapter { display:block; margin-bottom:20px; }
   .mobile-chapter select { display:block; width:100%; margin-top:4px; }
 }
