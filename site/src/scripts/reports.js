@@ -30,3 +30,13 @@ if (form instanceof HTMLFormElement) {
   query.addEventListener('input', update);
   form.addEventListener('reset', () => { query.value = ''; update(); query.focus(); });
 }
+
+const indexLinks = document.querySelectorAll('.report-index a[href^="#"]');
+function markSelectedSection() {
+  for (const link of indexLinks) {
+    if (link.hash === window.location.hash) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+markSelectedSection();
+window.addEventListener('hashchange', markSelectedSection);

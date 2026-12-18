@@ -23,13 +23,37 @@ const generated = new Date(report.gerado_em).toLocaleString('pt-BR', { timeZone:
 const activeConflicts = cronologia.divergencias.filter((row) => row.aberta);
 const resolvedConflicts = cronologia.divergencias.filter((row) => !row.aberta);
 const gaps = lacunas.pessoas.filter((row) => row.quantidade > 0);
-const contents = [{ id: 'documentos', title: 'Registros próprios', detail: `${documentos.com_registro} pessoas com registros · ${documentos.sem_registro} sem registro identificado` }, { id: 'lacunas', title: 'Lacunas', detail: `${lacunas.com_lacunas} pessoas com pendências` }, { id: 'cronologia', title: 'Cronologia e conflitos', detail: `${cronologia.alertas.length} alertas · ${activeConflicts.length} divergências em aberto` }, { id: 'evidencias', title: 'Cobertura das evidências', detail: `${evidencias.fontes_citadas} fontes citadas` }, { id: 'geografia', title: 'Distribuição geográfica', detail: `${geografia.locais_citados.length} topônimos citados` }];
+const countLabel = (count, singular, plural) => `${format.format(count)} ${count === 1 ? singular : plural}`;
+const contents = [
+  { id: 'documentos', title: 'Registros próprios', detail: `${documentos.com_registro} com registro, ${documentos.sem_registro} sem registro` },
+  { id: 'lacunas', title: 'Lacunas', detail: `${countLabel(lacunas.com_lacunas, 'pessoa com pendências', 'pessoas com pendências')}` },
+  { id: 'cronologia', title: 'Cronologia e conflitos', detail: `${countLabel(cronologia.alertas.length, 'alerta', 'alertas')}, ${countLabel(activeConflicts.length, 'divergência em aberto', 'divergências em aberto')}` },
+  { id: 'evidencias', title: 'Cobertura das evidências', detail: `${countLabel(evidencias.fontes_citadas, 'fonte citada', 'fontes citadas')}` },
+  { id: 'geografia', title: 'Distribuição geográfica', detail: `${countLabel(geografia.locais_citados.length, 'topônimo citado', 'topônimos citados')}` },
+];
 ---
 <Base tree={tree} title="Relatórios de investigação" reports>
-  <div class="report-heading"><div><h1>Relatórios de investigação</h1><p>Onde falta evidência, o que precisa ser conferido e quais conexões merecem a próxima pesquisa.</p></div><div class="report-scope"><span>Escopo da análise</span><div><a href={reportRoot} aria-current={scope === 'ascendentes' ? 'page' : undefined}>Ascendência registrada</a><a href={reportRoot + 'all/'} aria-current={scope === 'todos' ? 'page' : undefined}>Árvore inteira</a></div></div></div>
-  <nav class="report-index" aria-label="Índice dos relatórios">{contents.map((item) => <a href={`#${item.id}`}><strong>{item.title}</strong><span>{item.detail}</span></a>)}</nav>
+  <header class="report-heading">
+    <div>
+      <h1>Relatórios de investigação</h1>
+      <p>Consulte registros, encontre lacunas e confira as evidências da genealogia.</p>
+    </div>
+    <nav class="report-scope" aria-label="Escopo da análise">
+      <span>Escopo da análise</span>
+      <div>
+        <a href={reportRoot} aria-current={scope === 'ascendentes' ? 'page' : undefined}>Ascendência registrada</a>
+        <a href={reportRoot + 'all/'} aria-current={scope === 'todos' ? 'page' : undefined}>Árvore inteira</a>
+      </div>
+    </nav>
+  </header>
+  <div class="report-workspace">
+    <nav class="report-index" id="indice-relatorios" aria-label="Índice dos relatórios">
+      <h2>Neste relatório</h2>
+      {contents.map((item) => <a href={`#${item.id}`}><strong>{item.title}</strong><span>{item.detail}</span></a>)}
+    </nav>
+    <div class="report-body">
   <p class="report-provenance">{scope === 'ascendentes' ? `${data.total_pessoas} pessoas: ${rootPerson.nome.valor} e seus ascendentes nos vínculos aceitos.` : `${data.total_pessoas} pessoas da genealogia, incluindo ramos colaterais.`} Análise de {generated}, horário de Brasília.</p>
-  <p class="report-scope-note">Filiações por relato e vínculos registrais ou adotivos permanecem identificados. Esta seleção não certifica ascendência biológica.</p>
+  <details class="report-limits"><summary>Limites da análise</summary><p class="report-scope-note">Filiações por relato e vínculos registrais ou adotivos permanecem identificados. Esta seleção não certifica ascendência biológica.</p></details>
   <form class="report-search field" role="search" aria-label="Filtrar listas do relatório" id="report-search" hidden><label for="report-query">Filtrar pessoas, locais e pendências nas listas</label><div class="field-row"><span class="search-control"><input id="report-query" type="search" placeholder="Nome, local, data ou fonte" /></span><button type="reset">Limpar busca</button></div><p id="report-search-status" class="field-status" role="status" aria-live="polite">Os totais representam o escopo escolhido; a busca filtra as listas abaixo.</p></form>
 
   <VitalRecords tree={tree} inventory={documentos} />
@@ -59,5 +83,8 @@ const contents = [{ id: 'documentos', title: 'Registros próprios', detail: `${d
     <h3 class="report-subheading">Sequências de locais para investigar</h3><p>Eventos da mesma pessoa em locais citados diferentes e períodos sem sobreposição. A sequência sugere uma pergunta de pesquisa; não comprova deslocamento ou residência.</p><ReportList tree={tree} rows={geografia.sequencias} kind="sequence" label="sequências" />
   </section>
   <details class="report-methodology"><summary>Como interpretar estes relatórios</summary><p>Os relatórios são derivados dos registros locais e podem mudar quando novas evidências forem incorporadas. Uma hipótese não é promovida a fato pelo cálculo. Uma pessoa compartilhada entre ramos mantém o mesmo ID; eventos com vários participantes são contados uma vez nos totais geográficos.</p><p>As fontes permanecem vinculadas por ID. Confira os documentos, suas páginas e as revisões antes de transformar um achado em conclusão. Nenhuma correção, busca externa ou pedido de certidão é executado por esta página.</p></details>
+  <a class="report-return" href="#indice-relatorios">Voltar ao índice</a>
+    </div>
+  </div>
   <script>import '../../../../scripts/reports.js';</script>
 </Base>
