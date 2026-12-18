@@ -3,6 +3,7 @@ import { allTrees } from '../../../../../lib/genealogies.js';
 import { loadReports } from '../../../../../lib/reports.js';
 import Base from '../../../../layouts/Base.astro';
 import { treeUrl } from '../../../../lib/routes.js';
+import ResearchFlow from '../../../../components/ResearchFlow.astro';
 import ReportList from '../../../../components/ReportList.astro';
 import ReportBars from '../../../../components/ReportBars.astro';
 import VitalRecords from '../../../../components/VitalRecords.astro';
@@ -46,6 +47,7 @@ const contents = [
       </div>
     </nav>
   </header>
+  <ResearchFlow tree={tree} current="reports" />
   <div class="report-workspace">
     <nav class="report-index" id="indice-relatorios" aria-label="Índice dos relatórios">
       <h2>Neste relatório</h2>

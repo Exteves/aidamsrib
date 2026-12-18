@@ -32,6 +32,17 @@ export const SCORE_CRITERIA = [
 const criteria = new Map(SCORE_CRITERIA.map(([key, label, hint]) => [key, { label, hint }]));
 export const scoreLabel = (key) => criteria.get(key)?.label ?? key.replaceAll('_', ' ');
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+// The strongest criteria of a row, with their values, for the folded line of the queue.
+export function scoreReasons(row, limit = 4) {
+  const parts = Object.entries(row.motivos).sort((a, b) => b[1] - a[1]);
+  const shown = parts.slice(0, limit).map(([key, n]) => {
+    const part = node('span', scoreLabel(key) + ' ' + signed(n));
+    if (n < 0) part.dataset.negative = '';
+    return part;
+  });
+  const rest = parts.length - limit;
+  return rest > 0 ? [...shown, node('span', 'mais ' + rest + ' critério' + (rest > 1 ? 's' : ''))] : shown;
+}
 export function scoreBreakdown(row) {
   const entries = Object.entries(row.motivos).sort((a, b) => b[1] - a[1]);
   const top = Math.max(1, ...entries.map(([, n]) => Math.abs(n)));
